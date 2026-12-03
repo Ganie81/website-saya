@@ -3478,32 +3478,17 @@ setStatus("⏳ Menghubungkan ke Supabase...");
 try{
 
 /*
-   NAMA KOLOM ASLI DI TABEL SUPABASE (snake_case):
-   id, tgl_p1, roll_id, kode_prod, jumlah_pcs, jenis_defect,
-   mesin, motif, blok_isian, grup, operator.
-   Header tampilan tetap memakai nama seperti di dashboard lama.
+   Ambil seluruh kolom dengan select=* agar tidak gagal
+   karena perbedaan nama kolom antara header dan PostgreSQL.
+   Data dipetakan ke header dashboard di bawah.
 */
-const sourceColumns = [
-"id",
-"tgl_p1",
-"roll_id",
-"kode_prod",
-"jumlah_pcs",
-"jenis_defect",
-"mesin",
-"motif",
-"blok_isian",
-"grup",
-"operator"
-];
-
 let records = [];
 let offset = 0;
 
 while(true){
 
 const params = new URLSearchParams();
-params.set("select", sourceColumns.join(","));
+params.set("select", "*");
 params.set("order", "id.asc");
 
 const url =
@@ -3535,38 +3520,42 @@ throw new Error("Format data Supabase tidak sesuai");
 
 records = records.concat(page);
 
-/*
-   Ambil halaman berikutnya sampai Supabase mengembalikan
-   kurang dari 1.000 baris. Jika jumlah data kelipatan 1.000,
-   permintaan berikutnya akan mengembalikan array kosong dan berhenti.
-*/
 if(page.length < SUPABASE_PAGE_SIZE) break;
 offset += page.length;
-
 }
 
-const headers = [
-"ID",
-"TGL P1",
-"ROLL ID",
-"KODE PROD",
-"JUMLAH (Pcs)",
-"JENIS DEFECT",
-"MESIN",
-"MOTIF",
-"BLOK + ISIAN",
-"GRUP",
-"OPERATOR"
-];
+function dbValue(row, aliases){
+    const normalize = value => String(value == null ? "" : value)
+        .toLowerCase().replace(/[^a-z0-9]/g,"");
+    const keys = Object.keys(row || {});
+    for(const alias of aliases){
+        const wanted = normalize(alias);
+        const found = keys.find(key => normalize(key) === wanted);
+        if(found !== undefined) return row[found] == null ? "" : row[found];
+    }
+    return "";
+}
 
-const data = [headers].concat(records.map(row => sourceColumns.map(key =>
-    row[key] == null ? "" : row[key]
-)));
+const data = [[
+"ID","TGL P1","ROLL ID","KODE PROD","JUMLAH (Pcs)",
+"JENIS DEFECT","MESIN","MOTIF","BLOK + ISIAN","GRUP","OPERATOR"
+]].concat(records.map(row => [
+dbValue(row,["id"]),
+dbValue(row,["tgl_p1","tgl p1"]),
+dbValue(row,["roll_id","roll id"]),
+dbValue(row,["kode_prod","kode prod"]),
+dbValue(row,["jumlah_pcs","jumlah pcs","qty"]),
+dbValue(row,["jenis_defect","jenis defect"]),
+dbValue(row,["mesin"]),
+dbValue(row,["motif"]),
+dbValue(row,["blok_isian","blok_plus_isian","blok + isian","blok"]),
+dbValue(row,["grup","group"]),
+dbValue(row,["operator"])
+]));
 
 cacheData(data);
 setDefectData(data,true);
 setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
-
 }catch(error){
 
 console.error("Gagal mengambil data Supabase:",error);
@@ -3579,7 +3568,6 @@ setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
 }
 
 }
-
 }
 
 /* =====================================================
@@ -6116,11 +6104,27 @@ bar.firstChild
    DASHBOARD
 ===================================================== */
 
+function rowContainsNA(row){
+    const values = [
+        row.tgl,row.roll,row.kode,row.qty,row.defect,
+        row.mesin,row.motif,row.blok,row.grup,row.operator
+    ];
+    return values.some(value =>
+        String(value == null ? "" : value).trim().toUpperCase() === "NA"
+    );
+}
+
+function getDashboardData(){
+    return filteredData.filter(row => !rowContainsNA(row));
+}
+
 function renderDashboard(){
+
+const dashboardData = getDashboardData();
 
 const aggregate =
 buildDashboardAggregate(
-filteredData
+dashboardData
 );
 
 
@@ -6171,7 +6175,9 @@ function generateAIAnalysis(){
         return;
     }
 
-    if(!filteredData || filteredData.length === 0){
+    const dashboardData = getDashboardData();
+
+    if(!dashboardData || dashboardData.length === 0){
 
         box.innerHTML =
             "TIDAK ADA DATA PADA FILTER YANG DIPILIH.";
@@ -6187,7 +6193,7 @@ function generateAIAnalysis(){
       const groupMap = new Map();
 
 
-    filteredData.forEach(row => {
+    dashboardData.forEach(row => {
 
         const qty =
             Number(row.qty) || 0;
@@ -6284,34 +6290,10 @@ ${topGroups.map((item,index) => `
 
       }
 /* =====================================================
-   VALIDASI DATA UNTUK KPI DAN MATRIX
-   Baris yang memiliki nilai NA tidak dihitung pada KPI
-   dan tabel kombinasi mesin × jenis defect.
-===================================================== */
-
-function rowHasNA(row){
-
-    return Object.keys(row || {}).some(function(key){
-
-        return String(row[key] == null ? "" : row[key])
-            .trim()
-            .toUpperCase() === "NA";
-
-    });
-
-}
-
-
-/* =====================================================
    BUILD DASHBOARD AGGREGATE
 ===================================================== */
 
 function buildDashboardAggregate(data){
-
-// Baris yang mengandung NA tidak ikut perhitungan KPI.
-data = data.filter(function(row){
-    return !rowHasNA(row);
-});
 
 const defectMap =
 new Map();
@@ -6835,6 +6817,8 @@ fragment
 
 function renderDefectMachineMatrix(){
 
+    const dashboardData = getDashboardData();
+
     const header =
         document.getElementById("matrixHeader");
 
@@ -6848,11 +6832,6 @@ function renderDefectMachineMatrix(){
 
     }
 
-    // Baris yang mengandung NA tidak ditampilkan dalam matrix.
-    const matrixData = filteredData.filter(function(row){
-        return !rowHasNA(row);
-    });
-
 
     /* =================================================
        AMBIL MESIN AKTIF DARI DATA HASIL FILTER
@@ -6865,13 +6844,13 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < matrixData.length;
+        i < dashboardData.length;
         i++
     ){
 
         const machine =
             normalizeMachineName(
-                matrixData[i].mesin
+                dashboardData[i].mesin
             );
 
 
@@ -6944,12 +6923,12 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < matrixData.length;
+        i < dashboardData.length;
         i++
     ){
 
         const row =
-            matrixData[i];
+            dashboardData[i];
 
 
         const defect =
