@@ -1654,6 +1654,11 @@ tbody tr:hover td{
 <div class="multi-select" id="filterMesin"></div>
 </div>
 
+<div class="filter-item">
+<label>SAMPLE</label>
+<div class="multi-select" id="filterSampel"></div>
+</div>
+
 </div>
 
 <div class="filter-buttons">
@@ -1886,15 +1891,23 @@ Menunggu data...
 <tr>
 
 <th>Timestamp</th>
-<th>Grup Washing</th>
-<th>Shift</th>
 <th>Kode Produk</th>
 <th>No Roll</th>
 <th>Motif</th>
 <th>Warna Blok</th>
 <th>Mesin Washing</th>
-<th>PCS Ke-</th>
+<th>SAMPLE</th>
+<th>Grup Washing</th>
 <th>Hasil Uji</th>
+<th>Rubbing Dry</th>
+<th>Rubbing Wet</th>
+<th>Sublimasi</th>
+<th>Rayon Acetate</th>
+<th>Cotton</th>
+<th>Polyamide</th>
+<th>Polyester</th>
+<th>Polyacrylic</th>
+<th>Operator Pengujian</th>
 <th>Kebijakan</th>
 
 </tr>
@@ -1905,7 +1918,7 @@ Menunggu data...
 
 <tr>
 
-<td colspan="11"
+<td colspan="19"
     class="loading">
 
 ⏳ SABAR..,biar di sayang Allah ﷻ
@@ -2211,10 +2224,11 @@ async function exportDashboardJPG() {
    KONFIGURASI
 ===================================================== */
 
-const API_URL =
-"https://script.google.com/macros/s/AKfycbwJ9bH0_V1p--6hRJqXO7yi2k4GY4jLfONJMGxIGcqfh8UmLTxphSNFhAY9ifdFhCpnag/exec?action=cuci";
+const SUPABASE_URL = "https://gdsjfhrysequkzgsadzy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
+const SUPABASE_TABLE = "summary_pengujian_kain";
 
-const STORAGE_KEY="dashboardCuciFilter_v2";
+const STORAGE_KEY="dashboardCuciFilter_v3"; // Mulai tanpa filter lama agar semua data terlihat.
 
 let allData=[];
 let filteredData=[];
@@ -2225,37 +2239,13 @@ let filteredData=[];
 ===================================================== */
 
 const FILTERS={
-
-    filterGrup:{
-        index:1,
-        label:"Grup Washing"
-    },
-
-    filterKode:{
-        index:3,
-        label:"Kode Produk"
-    },
-
-    filterRoll:{
-        index:4,
-        label:"No Roll"
-    },
-
-    filterMotif:{
-        index:5,
-        label:"Motif"
-    },
-
-    filterWarna:{
-        index:6,
-        label:"Warna Blok"
-    },
-
-    filterMesin:{
-        index:7,
-        label:"Mesin Washing"
-    }
-
+    filterGrup:{label:"Grup Washing"},
+    filterKode:{label:"Kode Produk"},
+    filterRoll:{label:"No Roll"},
+    filterMotif:{label:"Motif"},
+    filterWarna:{label:"Warna Blok"},
+    filterMesin:{label:"Mesin Washing"},
+    filterSampel:{label:"SAMPLE"}
 };
 
 
@@ -2277,47 +2267,39 @@ function isEmptyOrNA(value){
 ===================================================== */
 
 function prepareData(rows){
+    return rows.map(record=>{
+        // Susunan array internal mengikuti 19 kolom tampilan,
+        // dipetakan berdasarkan NAMA kolom Supabase.
+        const row=[
+            record.timestamp, record.kode_roduk, record.no_roll,
+            record.motif, record.warna_blok, record.mesin_washing,
+            record.sampel, record.grup_washing, record.hasil_uji,
+            record.rubbing_dry, record.rubbing_wet, record.sublimasi,
+            record.rayon_acetate, record.cotton, record.polyamide,
+            record.polyester, record.polyacrylic, record.operator_pengujian,
+            record.kebijakan
+        ].map(value=>String(value ?? "").trim());
 
-    return rows
-        .map(row=>{
+        // Jangan buang baris hanya karena Grup Washing atau Mesin Washing kosong.
+        // Semua record dari Supabase tetap ditampilkan.
+        const grup=row[7];
+        const mesin=row[5];
 
-            const grup = String(row[1] ?? "").trim();
-            const mesin = String(row[7] ?? "").trim();
+        const hasil=row[8];
+        const kebijakan=row[18];
+        const hasilLower=hasil.toLowerCase();
+        const kebijakanLower=kebijakan.toLowerCase();
 
-            if (isEmptyOrNA(grup) || isEmptyOrNA(mesin)) {
-                return null;
-            }
-
-            const hasil = String(row[9] ?? "").trim();
-            const kebijakan = String(row[10] ?? "").trim();
-
-            const hasilLower = hasil.toLowerCase();
-            const kebijakanLower = kebijakan.toLowerCase();
-
-            const status = detectStatus(
-                hasilLower,
-                kebijakanLower
-            );
-
-            return {
-                row:row,
-                date:getDateOnly(row[0]),
-                grup:grup,
-                kode:String(row[3] ?? "").trim(),
-                roll:String(row[4] ?? "").trim(),
-                motif:String(row[5] ?? "").trim(),
-                warna:String(row[6] ?? "").trim(),
-                mesin:mesin,
-                hasil:hasil,
-                kebijakan:kebijakan,
-                hasilLower:hasilLower,
-                kebijakanLower:kebijakanLower,
-                status:status
-            };
-
-        })
-        .filter(Boolean);
-
+        return {
+            row,
+            date:getDateOnly(row[0]),
+            kode:row[1], roll:row[2], motif:row[3],
+            warna:row[4], mesin, sampel:row[6], grup,
+            hasil, kebijakan,
+            hasilLower, kebijakanLower,
+            status:detectStatus(hasilLower,kebijakanLower)
+        };
+    }).filter(Boolean);
 }
 
 
@@ -2509,7 +2491,8 @@ function buildFilters(){
         filterRoll:"roll",
         filterMotif:"motif",
         filterWarna:"warna",
-        filterMesin:"mesin"
+        filterMesin:"mesin",
+        filterSampel:"sampel"
     };
     const searchableFilters=[
     "filterKode",
@@ -2956,6 +2939,9 @@ function applyFilter(){
     const selectedMesin=
         new Set(getSelected("filterMesin"));
 
+    const selectedSampel=
+        new Set(getSelected("filterSampel"));
+
 
     const startDate=
         dateInputToTime(dari);
@@ -2967,9 +2953,7 @@ function applyFilter(){
     filteredData=
         allData.filter(item=>{
 
-            if(isEmptyOrNA(item.grup) || isEmptyOrNA(item.mesin)){
-                return false;
-            }
+            // Jangan sembunyikan record hanya karena Grup Washing atau Mesin Washing kosong.
 
             if(
                 startDate!==null &&
@@ -3036,6 +3020,13 @@ function applyFilter(){
             if(
                 selectedMesin.size &&
                 !selectedMesin.has(item.mesin)
+            ){
+                return false;
+            }
+
+            if(
+                selectedSampel.size &&
+                !selectedSampel.has(item.sampel)
             ){
                 return false;
             }
@@ -3904,38 +3895,18 @@ function renderBigPie(
 ===================================================== */
 
 const DETAIL_HEADERS = [
-    "Timestamp",
-    "Grup Washing",
-    "Shift",
-    "Kode Produk",
-    "No Roll",
-    "Motif",
-    "Warna Blok",
-    "Mesin Washing",
-    "PCS Ke-",
-    "Hasil Uji",
-    "Kebijakan"
+    "Timestamp","Kode Produk","No Roll","Motif","Warna Blok",
+    "Mesin Washing","SAMPLE","Grup Washing","Hasil Uji",
+    "Rubbing Dry","Rubbing Wet","Sublimasi","Rayon Acetate",
+    "Cotton","Polyamide","Polyester","Polyacrylic",
+    "Operator Pengujian","Kebijakan"
 ];
 
 function getDetailExportRows(){
-    return filteredData.map(item => {
-        const row = item.row || [];
-        const timestamp = item.date !== null
-            ? formatDate(item.date)
-            : String(row[0] ?? "");
-        return [
-            timestamp,
-            row[1] ?? "",
-            row[2] ?? "",
-            row[3] ?? "",
-            row[4] ?? "",
-            row[5] ?? "",
-            row[6] ?? "",
-            row[7] ?? "",
-            row[8] ?? "",
-            row[9] ?? "",
-            row[10] ?? ""
-        ].map(value => String(value ?? ""));
+    return filteredData.map(item=>{
+        const row=item.row||[];
+        const timestamp=item.date!==null?formatDate(item.date):String(row[0]??"");
+        return [timestamp,...row.slice(1)].map(value=>String(value??""));
     });
 }
 
@@ -3997,127 +3968,21 @@ function downloadDetailCSV(){
 ===================================================== */
 
 function renderTable(){
-
-    const tbody=
-        document.getElementById(
-            "tableBody"
-        );
-
-
+    const tbody=document.getElementById("tableBody");
     if(!filteredData.length){
-
-        tbody.innerHTML=`
-
-            <tr>
-
-                <td
-                    colspan="11"
-                    class="empty">
-
-                    Tidak ada data yang sesuai filter.
-
-                </td>
-
-            </tr>
-
-        `;
-
+        tbody.innerHTML=`<tr><td colspan="19" class="empty">Tidak ada data yang sesuai filter.</td></tr>`;
         return;
-
     }
 
-
-    const html=
-        new Array(filteredData.length);
-
-
-    for(let i=0;i<filteredData.length;i++){
-
-        const item=
-            filteredData[i];
-
-        const row=
-            item.row;
-
-
-        let badgeClass=
-            "badge-lain";
-
-        if(item.status==="layak")
-            badgeClass="badge-layak";
-
-        else if(item.status==="tidak")
-            badgeClass="badge-tidak";
-
-
-        let timestamp=
-            item.date!==null
-            ?formatDate(item.date)
-            :String(row[0]??"");
-
-
-        html[i]=`
-
-            <tr>
-
-                <td>
-                    ${escapeHtml(timestamp)}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[1])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[2])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[3])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[4])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[5])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[6])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[7])}
-                </td>
-
-                <td>
-                    ${escapeHtml(row[8])}
-                </td>
-
-                <td>
-
-                    <span class="badge ${badgeClass}">
-                        ${escapeHtml(row[9])}
-                    </span>
-
-                </td>
-
-                <td>
-                    ${escapeHtml(row[10])}
-                </td>
-
-            </tr>
-
-        `;
-
-    }
-
-
-    tbody.innerHTML=
-        html.join("");
-
+    const html=filteredData.map(item=>{
+        const row=item.row;
+        const cells=row.map((value,index)=>{
+            const content=escapeHtml(index===0 && item.date!==null?formatDate(item.date):value);
+            return index===8?`<td><span class="badge ${item.status==="layak"?"badge-layak":item.status==="tidak"?"badge-tidak":"badge-lain"}">${content}</span></td>`:`<td>${content}</td>`;
+        });
+        return `<tr>${cells.join("")}</tr>`;
+    });
+    tbody.innerHTML=html.join("");
 }
 
 
@@ -4126,119 +3991,46 @@ function renderTable(){
 ===================================================== */
 
 async function loadData(){
-
-    const tbody=
-        document.getElementById(
-            "tableBody"
-        );
-
-
+    const tbody=document.getElementById("tableBody");
     try{
-
-        const response=
-            await fetch(
-                API_URL,
-                {
-                    cache:"no-store"
+        let records=[];
+        const pageSize=1000;
+        let offset=0;
+        while(true){
+            const url=SUPABASE_URL+"/rest/v1/"+SUPABASE_TABLE+
+                "?select=timestamp,kode_roduk,no_roll,motif,warna_blok,mesin_washing,sampel,grup_washing,hasil_uji,rubbing_dry,rubbing_wet,sublimasi,rayon_acetate,cotton,polyamide,polyester,polyacrylic,operator_pengujian,kebijakan&order=id.asc";
+            const response=await fetch(url,{
+                method:"GET",cache:"no-store",
+                headers:{
+                    // Publishable key dikirim melalui header apikey.
+                    // Jangan kirim sebagai Bearer token karena bukan JWT.
+                    "apikey":SUPABASE_KEY,
+                    "Range":offset+"-"+(offset+pageSize-1),
+                    "Range-Unit":"items"
                 }
-            );
-
-
-        if(!response.ok)
-            throw new Error(
-                "Gagal mengambil data"
-            );
-
-
-        const data=
-            await response.json();
-
-
-        if(!Array.isArray(data))
-            throw new Error(
-                "Format data tidak valid"
-            );
-
-
-        let rows=data;
-
-
-        if(
-            rows.length>0 &&
-            Array.isArray(rows[0]) &&
-            String(rows[0][0])
-                .toLowerCase()
-                .includes("timestamp")
-        ){
-
-            rows=rows.slice(1);
-
+            });
+            if(!response.ok){
+                const detail=await response.text();
+                throw new Error("Supabase "+response.status+": "+detail);
+            }
+            const page=await response.json();
+            if(!Array.isArray(page)) throw new Error("Format data Supabase tidak valid");
+            records=records.concat(page);
+            if(page.length<pageSize) break;
+            offset+=pageSize;
         }
 
-
-        allData=
-            prepareData(rows);
-
-
-        for(let i=0;i<allData.length;i++){
-
-            allData[i].rollLower=
-                allData[i].roll.toLowerCase();
-
-        }
-
-
-        filteredData=
-            allData.slice();
-
-
+        allData=prepareData(records);
+        for(let i=0;i<allData.length;i++) allData[i].rollLower=allData[i].roll.toLowerCase();
+        filteredData=allData.slice();
         buildFilters();
-
         loadFilterState();
-
         applyFilter();
-
-
     }catch(error){
-
         console.error(error);
-
-
-        tbody.innerHTML=`
-
-            <tr>
-
-                <td
-                    colspan="11"
-                    class="empty">
-
-                    ❌ Data tidak dapat dimuat.
-
-                    <br><br>
-
-                    Periksa Apps Script
-                    dan parameter
-                    <b>?action=cuci</b>.
-
-                </td>
-
-            </tr>
-
-        `;
-
-
-        document.getElementById(
-            "summaryTags"
-        ).innerHTML=`
-
-            <span class="summary-tag">
-                ❌ Gagal memuat data
-            </span>
-
-        `;
-
+        tbody.innerHTML=`<tr><td colspan="19" class="empty">❌ Data Supabase tidak dapat dimuat.<br><br>${escapeHtml(error.message)}<br><br>Periksa Project URL, publishable key, dan izin SELECT (RLS) tabel summary_pengujian_kain.</td></tr>`;
+        document.getElementById("summaryTags").innerHTML=`<span class="summary-tag">❌ Gagal memuat data Supabase</span>`;
     }
-
 }
 
 
