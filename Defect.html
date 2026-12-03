@@ -3429,7 +3429,7 @@ function loadCachedData(){
 try{
 
 const cached =
-sessionStorage.getItem(
+localStorage.getItem(
 DATA_CACHE_KEY
 );
 
@@ -3496,17 +3496,24 @@ const sourceColumns = [
 {id:"operator", label:"OPERATOR"}
 ];
 
+/*
+   PERCEPATAN:
+   Ambil beberapa halaman Supabase secara paralel.
+   Batas setiap halaman tetap 1.000 baris agar sesuai
+   konfigurasi standar Supabase/PostgREST.
+*/
+const totalPagesPerBatch = 5;
 let records = [];
 let offset = 0;
+let selesai = false;
 
-while(true){
+async function ambilHalaman(pageOffset){
 
 const params = new URLSearchParams();
 params.set("select", sourceColumns.map(column => column.id).join(","));
 params.set("order", "id.asc");
 
-const url =
-SUPABASE_URL +
+const url = SUPABASE_URL +
 "/rest/v1/" + SUPABASE_TABLE +
 "?" + params.toString();
 
@@ -3518,7 +3525,7 @@ headers:{
 "Authorization":"Bearer " + SUPABASE_KEY,
 "Accept":"application/json",
 "Range-Unit":"items",
-"Range":offset + "-" + (offset + SUPABASE_PAGE_SIZE - 1)
+"Range":pageOffset + "-" + (pageOffset + SUPABASE_PAGE_SIZE - 1)
 }
 });
 
@@ -3531,21 +3538,34 @@ const page = await response.json();
 if(!Array.isArray(page)){
 throw new Error("Format data Supabase tidak sesuai");
 }
+return page;
 
+}
+
+while(!selesai){
+
+const offsets = [];
+for(let i=0; i<totalPagesPerBatch; i++){
+offsets.push(offset + (i * SUPABASE_PAGE_SIZE));
+}
+
+const pages = await Promise.all(offsets.map(ambilHalaman));
+
+for(let i=0; i<pages.length; i++){
+const page = pages[i];
 records = records.concat(page);
 
-/*
-   Ambil halaman berikutnya sampai Supabase mengembalikan
-   kurang dari 1.000 baris. Jika jumlah data kelipatan 1.000,
-   permintaan berikutnya akan mengembalikan array kosong dan berhenti.
-*/
-if(page.length < SUPABASE_PAGE_SIZE) break;
-offset += page.length;
+if(page.length < SUPABASE_PAGE_SIZE){
+selesai = true;
+break;
+}
+}
+
+offset += totalPagesPerBatch * SUPABASE_PAGE_SIZE;
 
 }
 
 const headers = sourceColumns.map(column => column.label);
-
 const data = [headers].concat(records.map(row => sourceColumns.map(column =>
     row[column.id] == null ? "" : row[column.id]
 )));
@@ -3582,7 +3602,7 @@ JSON.stringify(data);
 
 if(text.length < 2500000){
 
-sessionStorage.setItem(
+localStorage.setItem(
 DATA_CACHE_KEY,
 text
 );
@@ -3818,6 +3838,26 @@ headers,
 
 
 /* =====================================================
+   NORMALIZE NAMA GRUP
+   Menyatukan perbedaan huruf besar/kecil dan spasi.
+   Contoh: grup c, Grup C, GRUP C -> Grup C.
+===================================================== */
+function normalizeGroupName(value){
+const text = String(value == null ? "" : value)
+.trim()
+.replace(/\s+/g, " ");
+
+if(!text) return "";
+
+const match = text.match(/^grup\s*([a-z])$/i);
+if(match) return "Grup " + match[1].toUpperCase();
+
+if(text.toUpperCase() === "NA") return "NA";
+return text;
+}
+
+
+/* =====================================================
    NORMALIZE ROW
 ===================================================== */
 
@@ -3905,9 +3945,9 @@ getCell(row,idx.blok)
 ).trim();
 
 const grup =
-String(
+normalizeGroupName(
 getCell(row,idx.grup)
-).trim();
+);
 
 const operator =
 String(
