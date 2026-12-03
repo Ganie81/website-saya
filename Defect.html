@@ -6288,10 +6288,34 @@ ${topGroups.map((item,index) => `
 
       }
 /* =====================================================
+   VALIDASI DATA UNTUK KPI DAN MATRIX
+   Baris yang memiliki nilai NA tidak dihitung pada KPI
+   dan tabel kombinasi mesin × jenis defect.
+===================================================== */
+
+function rowHasNA(row){
+
+    return Object.keys(row || {}).some(function(key){
+
+        return String(row[key] == null ? "" : row[key])
+            .trim()
+            .toUpperCase() === "NA";
+
+    });
+
+}
+
+
+/* =====================================================
    BUILD DASHBOARD AGGREGATE
 ===================================================== */
 
 function buildDashboardAggregate(data){
+
+// Baris yang mengandung NA tidak ikut perhitungan KPI.
+data = data.filter(function(row){
+    return !rowHasNA(row);
+});
 
 const defectMap =
 new Map();
@@ -6828,6 +6852,11 @@ function renderDefectMachineMatrix(){
 
     }
 
+    // Baris yang mengandung NA tidak ditampilkan dalam matrix.
+    const matrixData = filteredData.filter(function(row){
+        return !rowHasNA(row);
+    });
+
 
     /* =================================================
        AMBIL MESIN AKTIF DARI DATA HASIL FILTER
@@ -6840,13 +6869,13 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < filteredData.length;
+        i < matrixData.length;
         i++
     ){
 
         const machine =
             normalizeMachineName(
-                filteredData[i].mesin
+                matrixData[i].mesin
             );
 
 
@@ -6919,12 +6948,12 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < filteredData.length;
+        i < matrixData.length;
         i++
     ){
 
         const row =
-            filteredData[i];
+            matrixData[i];
 
 
         const defect =
