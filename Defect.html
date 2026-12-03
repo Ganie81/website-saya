@@ -3549,7 +3549,7 @@ const pages = await Promise.all(offsets.map(ambilHalaman));
 
 for(let i=0; i<pages.length; i++){
 const page = pages[i];
-records = records.concat(page);
+records.push(...page);
 
 if(page.length < SUPABASE_PAGE_SIZE){
 selesai = true;
@@ -3558,6 +3558,9 @@ break;
 }
 
 offset += totalPagesPerBatch * SUPABASE_PAGE_SIZE;
+if(!selesai){
+    setStatus("⏳ Memuat data DEFECT... " + formatNumber(records.length) + " baris diterima");
+}
 
 }
 
@@ -3601,9 +3604,15 @@ tx.onabort = function(){ reject(tx.error); };
 });
 db.close();
 
-const text = JSON.stringify(data);
-if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
-else localStorage.removeItem(DATA_CACHE_KEY);
+// IndexedDB is the primary cache. Avoid serializing a large 45k-row dataset
+// into localStorage merely to discover that it exceeds the storage threshold.
+if(data.length <= 5000){
+    const text = JSON.stringify(data);
+    if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
+    else localStorage.removeItem(DATA_CACHE_KEY);
+}else{
+    localStorage.removeItem(DATA_CACHE_KEY);
+}
 }catch(error){ console.warn("Cache IndexedDB gagal disimpan",error); }
 }
 
@@ -3824,29 +3833,11 @@ headers,
 };
 
 
-/* =====================================================
-   NORMALIZE NAMA GRUP
-   Menyatukan perbedaan huruf besar/kecil dan spasi.
-   Contoh: grup c, Grup C, GRUP C -> Grup C.
-===================================================== */
-function normalizeGroupName(value){
-const text = String(value == null ? "" : value)
-.trim()
-.replace(/\s+/g, " ");
-
-if(!text) return "";
-
-const match = text.match(/^(?:grup\s*)?([abc])$/i);
-if(match) return "Grup " + match[1].toUpperCase();
-
-if(text.toUpperCase() === "NA") return "NA";
-return text;
-}
 
 function normalizeFilterText(value){
     return String(value == null ? "" : value)
         .trim()
-        .replace(/\\s+/g, " ")
+        .replace(/\s+/g, " ")
         .toLocaleLowerCase("id-ID");
 }
 
@@ -3911,32 +3902,32 @@ formatDisplayDate(tglRaw);
 const roll =
 String(
 getCell(row,idx.roll)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const kode =
 String(
 getCell(row,idx.kode)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const defect =
 String(
 getCell(row,idx.defect)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const mesin =
 String(
 getCell(row,idx.mesin)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const motif =
 String(
 getCell(row,idx.motif)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const blok =
 String(
 getCell(row,idx.blok)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const grup =
 normalizeGroupName(
@@ -3946,7 +3937,7 @@ getCell(row,idx.grup)
 const operator =
 String(
 getCell(row,idx.operator)
-).trim().replace(/\\s+/g, " ");
+).trim().replace(/\s+/g, " ");
 
 const qty =
 parseQty(
@@ -5139,7 +5130,7 @@ sortSet(sets.rollId),
 function sortSet(set){
 const unique = new Map();
 [...set].forEach(function(value){
-    const display = String(value == null ? "" : value).trim().replace(/\\s+/g, " ");
+    const display = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
     const key = normalizeFilterText(display);
     if(key && !unique.has(key)) unique.set(key, display);
 });
@@ -6211,9 +6202,9 @@ Number(value) || 0
    C/c/Grup C/grup c dihitung sebagai GRUP C
 ===================================================== */
 function normalizeGroupName(value){
-    const text = String(value == null ? "" : value).trim().replace(/\\s+/g, " ");
+    const text = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
     if(!text) return "";
-    const match = text.match(/^(?:grup\\s*)?([abc])$/i);
+    const match = text.match(/^(?:grup\s*)?([abc])$/i);
     if(match) return "Grup " + match[1].toUpperCase();
     if(text.toUpperCase() === "NA") return "NA";
     return text;
@@ -7054,28 +7045,6 @@ function renderDefectMachineMatrix(){
     `;
 
 
-    /* =================================================
-       HEADER
-    ================================================= */
-
-    header.innerHTML = `
-    <th style="font-size:20px !important;">JENIS DEFECT</th>
-        ${machineOrder
-            .map(
-                function(machine){
-
- return `
-    <th style="font-size:20px !important;">
-        ${escapeHtml(machine)}
-    </th>
-`;
-
-                }
-            )
-            .join("")
-        }
-        <th style="font-size:20px !important;">TOTAL</th>
-    `;
 
 
     /* =================================================
