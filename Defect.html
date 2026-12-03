@@ -3478,25 +3478,23 @@ setStatus("⏳ Menghubungkan ke Supabase...");
 try{
 
 /*
-   NAMA KOLOM SESUAI TABEL SUPABASE:
-   id, "TGL P1", "ROLL ID", "KODE PROD", "JUMLAH (Pcs)",
-   "JENIS DEFECT", "MESIN", "MOTIF", "BLOK + ISIAN", "GRUP", "OPERATOR"
-
-   Kolom dibuat dengan tanda kutip dan spasi di PostgreSQL,
-   sehingga nama kolom harus dipanggil persis seperti di bawah.
+   NAMA KOLOM ASLI DI TABEL SUPABASE (snake_case):
+   id, tgl_p1, roll_id, kode_prod, jumlah_pcs, jenis_defect,
+   mesin, motif, blok_isian, grup, operator.
+   Header tampilan tetap memakai nama seperti di dashboard lama.
 */
 const sourceColumns = [
 "id",
-"TGL P1",
-"ROLL ID",
-"KODE PROD",
-"JUMLAH (Pcs)",
-"JENIS DEFECT",
-"MESIN",
-"MOTIF",
-"BLOK + ISIAN",
-"GRUP",
-"OPERATOR"
+"tgl_p1",
+"roll_id",
+"kode_prod",
+"jumlah_pcs",
+"jenis_defect",
+"mesin",
+"motif",
+"blok_isian",
+"grup",
+"operator"
 ];
 
 let records = [];
@@ -3505,9 +3503,7 @@ let offset = 0;
 while(true){
 
 const params = new URLSearchParams();
-params.set("select", sourceColumns.map(name =>
-    name === "id" ? name : '"' + name + '"'
-).join(","));
+params.set("select", sourceColumns.join(","));
 params.set("order", "id.asc");
 
 const url =
