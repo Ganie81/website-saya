@@ -1382,7 +1382,7 @@ body{
 }
 
 /* =====================================================
-   MATRIX MESIN × JENIS DEFECT (FIT LEBAR LAYAR TANPA SCROLL)
+   MATRIX MESIN × JENIS DEFECT (KOLOM DEFECT PAS & ANGKA +3PX)
 ===================================================== */
 
 .matrix-card{
@@ -1472,7 +1472,7 @@ body{
     position:relative;
     z-index:1;
     width:100%;
-    overflow:hidden;
+    overflow-x:auto;
     border-radius:12px;
     box-shadow:0 5px 12px rgba(65,42,5,.22);
 }
@@ -1480,7 +1480,7 @@ body{
 .matrix-table{
     width:100%;
     min-width:0 !important;
-    table-layout:fixed;
+    table-layout:auto;
     border-collapse:separate;
     border-spacing:0;
     background:#ffe98a;
@@ -1488,7 +1488,7 @@ body{
 }
 
 .matrix-table th{
-    padding:9px 4px;
+    padding:9px 5px;
     background:
         linear-gradient(
             180deg,
@@ -1505,19 +1505,19 @@ body{
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,.20),
         0 2px 3px rgba(70,40,0,.25);
-    word-break:break-word;
-    overflow-wrap:break-word;
     line-height:1.15;
 }
 
+/* Kolom Jenis Defect disempitkan agar pas dengan huruf jenis defect terpanjang */
 .matrix-table th:first-child{
-    width:28%;
+    width:1%;
+    white-space:nowrap;
     text-align:left;
-    padding-left:8px;
+    padding:9px 10px;
 }
 
 .matrix-table td{
-    padding:7px 3px;
+    padding:7px 4px;
     background:
         linear-gradient(
             180deg,
@@ -1525,7 +1525,7 @@ body{
             #ffe47a 100%
         );
     color:#513500;
-    font-size:13px;
+    font-size:16px;
     font-weight:850;
     text-align:center;
     border-right:1px solid rgba(116,77,12,.45);
@@ -1533,33 +1533,32 @@ body{
     vertical-align:middle;
 }
 
-/* Kolom Jenis Defect di-wrap agar muat lebar layar */
 .matrix-table td:first-child{
-    width:28%;
+    width:1%;
+    white-space:nowrap !important;
     text-align:left;
-    padding:7px 6px 7px 8px;
+    padding:7px 10px;
     background:
         linear-gradient(
             180deg,
             #ffe98f 0%,
             #f5cf54 100%
         );
+    font-size:13.5px;
     font-weight:1000;
-    white-space:normal !important;
-    word-break:break-word;
-    overflow-wrap:anywhere;
-    line-height:1.22;
+    line-height:1.2;
 }
 
+/* Angka tabel kombinasi ranking (+3px: 13px -> 16px) */
 .matrix-value{
     display:inline-flex;
-    font-size:13px;
+    font-size:16px;
     align-items:center;
     justify-content:center;
     width:100%;
     max-width:100%;
-    min-height:26px;
-    padding:3px 3px;
+    min-height:29px;
+    padding:3px 5px;
     border-radius:6px;
     background:
         linear-gradient(
@@ -1573,9 +1572,9 @@ body{
         inset 0 1px 0 rgba(255,255,255,.8),
         0 2px 3px rgba(70,45,5,.20);
     color:#3a2400;
-    font-weight:900;
+    font-weight:800;
     line-height:1.1;
-    word-break:break-word;
+    white-space:nowrap;
 }
 
 .matrix-value.zero{
@@ -1598,19 +1597,22 @@ body{
 .matrix-table thead th:last-child{
     background:linear-gradient(180deg,#9a7025 0%,#704b0d 45%,#4d3107 100%) !important;
     color:#fffdf2 !important;
+    font-weight:900 !important;
 }
 
 .matrix-table tbody td:last-child{
     background:linear-gradient(180deg,#ffe98f 0%,#f5cf54 100%) !important;
     color:#513500 !important;
-    font-weight:1000;
+    font-weight:900 !important;
 }
 
+/* Kolom Total (+3px dari 16px -> 19px & bold) */
 .matrix-grand-total .matrix-value{
     background:linear-gradient(145deg,#fffdf0 0%,#f1df9b 100%);
     border-color:#b28a32;
-    color:#3a2400;
-    font-weight:1000;
+    color:#000000 !important;
+    font-size:19px !important;
+    font-weight:900 !important;
 }
 
 .matrix-empty{
@@ -1620,7 +1622,7 @@ body{
     font-weight:900 !important;
 }
 
-/* Baris Total Matrix — Angka & Teks Warna Hitam */
+/* Baris Total Matrix (+3px -> 19px & bold) */
 .matrix-table .matrix-total-row td{
     background:
         linear-gradient(
@@ -1629,9 +1631,15 @@ body{
             #d6a734
         ) !important;
     color:#000000 !important;
-    font-weight:950 !important;
+    font-weight:900 !important;
     border-top:2px solid #70451f !important;
     border-bottom:2px solid #70451f !important;
+}
+
+.matrix-table tbody tr.matrix-total-row td:first-child{
+    font-size:15px !important;
+    font-weight:900 !important;
+    color:#000000 !important;
 }
 
 .matrix-table tbody tr.matrix-total-row td:first-child,
@@ -1647,7 +1655,8 @@ body{
 
 .matrix-table tbody tr.matrix-total-row .matrix-value{
     color:#000000 !important;
-    font-weight:1000 !important;
+    font-size:19px !important;
+    font-weight:900 !important;
     background:linear-gradient(145deg,#ffffff 0%,#fef3c7 100%) !important;
     border-color:#5c3d08 !important;
     text-shadow:none !important;
@@ -1674,66 +1683,70 @@ body{
     .matrix-table{
         width:100% !important;
         min-width:0 !important;
-        table-layout:fixed;
+        table-layout:auto;
     }
 
     .matrix-table th{
-        font-size:10px !important;
+        font-size:10.5px !important;
         line-height:1.15;
-        padding:7px 2px;
+        padding:7px 3px;
         letter-spacing:0;
     }
 
     .matrix-table th:first-child{
-        width:26% !important;
-        min-width:0 !important;
-        max-width:none !important;
-        padding-left:5px;
-        font-size:10px !important;
-        white-space:normal;
-        word-break:break-word;
+        width:1% !important;
+        white-space:nowrap !important;
+        padding:7px 6px;
+        font-size:10.5px !important;
     }
 
     .matrix-table td{
-        font-size:10.5px !important;
+        font-size:13px !important;
         padding:5px 2px;
     }
 
     .matrix-table td:first-child{
-        width:26% !important;
-        min-width:0 !important;
-        max-width:none !important;
-        padding:5px 3px 5px 5px;
-        white-space:normal !important;
-        word-break:break-word;
-        overflow-wrap:anywhere;
+        width:1% !important;
+        white-space:nowrap !important;
+        padding:5px 6px;
         line-height:1.18;
         font-size:10.5px !important;
     }
 
     .matrix-value{
-        font-size:10px !important;
-        font-weight:900;
+        font-size:13px !important;
+        font-weight:800;
         min-width:0;
         width:100%;
-        min-height:22px;
-        padding:2px 2px;
+        min-height:24px;
+        padding:2px 3px;
         border-radius:5px;
+    }
+
+    .matrix-grand-total .matrix-value,
+    .matrix-table tbody tr.matrix-total-row .matrix-value{
+        font-size:16px !important;
+        font-weight:900 !important;
     }
 }
 
 @media(max-width:400px){
     .matrix-table th{
-        font-size:9px !important;
-        padding:6px 1px;
+        font-size:9.5px !important;
+        padding:6px 2px;
     }
     .matrix-table td:first-child{
         font-size:9.5px !important;
-        padding:4px 2px 4px 4px;
+        padding:4px 5px;
     }
     .matrix-value{
-        font-size:9px !important;
-        padding:2px 1px;
+        font-size:12px !important;
+        padding:2px 2px;
+    }
+    .matrix-grand-total .matrix-value,
+    .matrix-table tbody tr.matrix-total-row .matrix-value{
+        font-size:15px !important;
+        font-weight:900 !important;
     }
 }
 
@@ -2185,12 +2198,6 @@ body{
     </div>
 
 <div class="nav">
-
-    <a href="javascript:void(0)" onclick="exportJPG(); return false;">
-        <button type="button">
-            🖼 JPG
-        </button>
-    </a>
 
     <a href="javascript:void(0)" onclick="toggleFilter(); return false;">
         <button type="button">
@@ -2795,86 +2802,7 @@ class="page-buttons">
 
 </div>
 
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
-
 <script>
-
-/* =====================================================
-   EXPORT DASHBOARD KE JPG
-===================================================== */
-
-async function exportJPG(){
-
-    if(typeof html2canvas !== "function"){
-        alert("Fitur JPG belum termuat. Periksa koneksi internet lalu coba lagi.");
-        return;
-    }
-
-    const target = document.querySelector(".container");
-    const nav = document.querySelector(".nav");
-    const filter = document.querySelector(".filter-card");
-    const status = document.getElementById("status");
-
-    const oldNavDisplay = nav ? nav.style.display : "";
-    const oldFilterDisplay = filter ? filter.style.display : "";
-    const oldStatusText = status ? status.textContent : "";
-
-    const oldBackgroundImage = target.style.backgroundImage;
-    const oldBackgroundSize = target.style.backgroundSize;
-    const oldBackgroundPosition = target.style.backgroundPosition;
-    const oldBackgroundRepeat = target.style.backgroundRepeat;
-    const oldBackgroundColor = target.style.backgroundColor;
-
-    try{
-        if(nav) nav.style.display = "none";
-        if(filter) filter.style.display = "none";
-
-        if(status) status.textContent = "⏳ Menyiapkan gambar JPG...";
-
-        const pageBackground = getComputedStyle(document.body).backgroundImage;
-        if(pageBackground && pageBackground !== "none"){
-            target.style.backgroundImage = pageBackground;
-            target.style.backgroundSize = "cover";
-            target.style.backgroundPosition = "center";
-            target.style.backgroundRepeat = "no-repeat";
-            target.style.backgroundColor = "transparent";
-        }
-
-        await new Promise(resolve => setTimeout(resolve, 250));
-
-        const canvas = await html2canvas(target, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: false,
-            backgroundColor: null,
-            logging: false,
-            scrollX: 0,
-            scrollY: -window.scrollY,
-            windowWidth: window.innerWidth
-        });
-
-        const link = document.createElement("a");
-        const tanggal = new Date().toISOString().slice(0,10);
-        link.download = "DASHBOARD_DEFECT_FLAT_" + tanggal + ".jpg";
-        link.href = canvas.toDataURL("image/jpeg", 0.95);
-        link.click();
-
-    }catch(error){
-        console.error("Export JPG gagal:", error);
-        alert("Export JPG gagal. Silakan coba kembali.");
-    }finally{
-        if(nav) nav.style.display = oldNavDisplay;
-        if(filter) filter.style.display = oldFilterDisplay;
-        if(status) status.textContent = oldStatusText;
-
-        target.style.backgroundImage = oldBackgroundImage;
-        target.style.backgroundSize = oldBackgroundSize;
-        target.style.backgroundPosition = oldBackgroundPosition;
-        target.style.backgroundRepeat = oldBackgroundRepeat;
-        target.style.backgroundColor = oldBackgroundColor;
-    }
-}
 
 /* =====================================================
    CONFIG
@@ -3052,7 +2980,7 @@ function toggleDropdown(id){
         if(cfg && cfg.input){
             const searchInput = document.getElementById(cfg.input);
             if(searchInput){
-                setTimeout(function(){ searchInput.focus(); }, 30);
+                requestAnimationFrame(function(){ searchInput.focus(); });
             }
         }
     }
@@ -3071,7 +2999,7 @@ document.addEventListener("click", function(e){
 });
 
 function clearSingleMultiFilter(id){
-    filterSelectedState[id] = new Set();
+    filterSelectedState[id].clear();
     const cfg = FILTER_SEARCH_CONFIG[id];
     if(cfg && cfg.input){
         const input = document.getElementById(cfg.input);
@@ -3130,7 +3058,7 @@ async function loadCachedData(){
 
 
 /* =====================================================
-   LOAD DATA
+   LOAD DATA (OPTIMIZED CONCURRENT FETCH)
 ===================================================== */
 
 async function loadDefectData(){
@@ -3155,22 +3083,16 @@ async function loadDefectData(){
             {id:"operator", label:"OPERATOR"}
         ];
 
-        const totalPagesPerBatch = 5;
+        const selectStr = sourceColumns.map(column => column.id).join(",");
+        const baseUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=${encodeURIComponent(selectStr)}&order=id.asc`;
+
+        const totalPagesPerBatch = 10;
         let records = [];
         let offset = 0;
         let selesai = false;
 
         async function ambilHalaman(pageOffset){
-
-            const params = new URLSearchParams();
-            params.set("select", sourceColumns.map(column => column.id).join(","));
-            params.set("order", "id.asc");
-
-            const url = SUPABASE_URL +
-                "/rest/v1/" + SUPABASE_TABLE +
-                "?" + params.toString();
-
-            const response = await fetch(url,{
+            const response = await fetch(baseUrl,{
                 method:"GET",
                 cache:"no-store",
                 headers:{
@@ -3205,8 +3127,11 @@ async function loadDefectData(){
 
             for(let i=0; i<pages.length; i++){
                 const page = pages[i];
-                records = records.concat(page);
-
+                if(page.length > 0){
+                    for(let j=0; j<page.length; j++){
+                        records.push(page[j]);
+                    }
+                }
                 if(page.length < SUPABASE_PAGE_SIZE){
                     selesai = true;
                     break;
@@ -3217,9 +3142,21 @@ async function loadDefectData(){
         }
 
         const headers = sourceColumns.map(column => column.label);
-        const data = [headers].concat(records.map(row => sourceColumns.map(column =>
-            row[column.id] == null ? "" : row[column.id]
-        )));
+        const colIds = sourceColumns.map(column => column.id);
+        const colLen = colIds.length;
+        const rows = new Array(records.length);
+
+        for(let r = 0; r < records.length; r++){
+            const rec = records[r];
+            const rowArr = new Array(colLen);
+            for(let c = 0; c < colLen; c++){
+                const val = rec[colIds[c]];
+                rowArr[c] = val == null ? "" : val;
+            }
+            rows[r] = rowArr;
+        }
+
+        const data = [headers].concat(rows);
 
         cacheData(data);
         setDefectData(data,true);
@@ -3316,7 +3253,7 @@ function normalizeFilterText(value){
     return String(value == null ? "" : value)
         .trim()
         .replace(/\s+/g, " ")
-        .toLocaleLowerCase("id-ID");
+        .toLowerCase();
 }
 
 
@@ -3356,15 +3293,13 @@ function setDefectData(data, fresh){
 
         const row = rows[i];
 
-        const hasNA = row.some(function(value){
-            return String(value == null ? "" : value).trim().toUpperCase() === "NA";
-        });
-
+        let hasNA = false;
         let hasValue = false;
         for(let j = 0; j < row.length; j++){
-            if(String(row[j] == null ? "" : row[j]).trim() !== ""){
+            const strVal = String(row[j] == null ? "" : row[j]).trim();
+            if(strVal !== ""){
                 hasValue = true;
-                break;
+                if(strVal.toUpperCase() === "NA") hasNA = true;
             }
         }
         if(!hasValue) continue;
@@ -3387,13 +3322,19 @@ function setDefectData(data, fresh){
             tgl:tglDisplay,
             dateNorm:tglNorm,
             roll:roll,
+            rollNorm:normalizeFilterText(roll),
             kode:kode,
+            kodeNorm:normalizeFilterText(kode),
             qty:qty,
             defect:defect,
+            defectNorm:normalizeFilterText(defect),
             mesin:mesin,
+            mesinNorm:normalizeFilterText(mesin),
             motif:motif,
+            motifNorm:normalizeFilterText(motif),
             blok:blok,
             grup:grup,
+            grupNorm:normalizeFilterText(grup),
             operator:operator,
             hasNA:hasNA,
             searchText:[
@@ -3433,6 +3374,7 @@ function setDefectData(data, fresh){
 ===================================================== */
 
 function parseQty(value){
+    if(typeof value === "number") return isNaN(value) ? 0 : value;
     if(value === null || value === undefined || value === ""){
         return 0;
     }
@@ -3577,18 +3519,44 @@ function formatDisplayDate(value){
 
 
 /* =====================================================
-   SETUP FILTER CONTROLS & COMPACT DROPDOWN RENDER
+   SETUP FILTER CONTROLS & FAST DROPDOWN RENDER
 ===================================================== */
 
 function setupFilterControls(){
     Object.keys(FILTER_SEARCH_CONFIG).forEach(function(id){
         const config = FILTER_SEARCH_CONFIG[id];
+
+        // Event delegation untuk checkbox agar jauh lebih cepat & hemat memori
+        const listEl = document.getElementById(id + "List");
+        if(listEl){
+            listEl.addEventListener("change", function(e){
+                if(e.target && e.target.type === "checkbox"){
+                    const val = e.target.value;
+                    const item = e.target.closest(".multi-option-item");
+                    if(e.target.checked){
+                        filterSelectedState[id].add(val);
+                        if(item) item.classList.add("selected");
+                    }else{
+                        filterSelectedState[id].delete(val);
+                        if(item) item.classList.remove("selected");
+                    }
+                    updateTriggerLabel(id);
+                    renderFilterChips();
+                }
+            });
+        }
+
         if(!config || !config.input) return;
         const input = document.getElementById(config.input);
         if(!input) return;
 
+        let debounceTimer = null;
         input.addEventListener("input", function(){
-            renderDropdownOptions(id, this.value);
+            const val = this.value;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function(){
+                renderDropdownOptions(id, val);
+            }, 60);
         });
     });
 }
@@ -3630,53 +3598,32 @@ function renderDropdownOptions(selectId, searchQuery){
         })
         : masterValues;
 
-    const fragment = document.createDocumentFragment();
+    const MAX_VISIBLE_OPTIONS = 250;
+    const renderLimit = Math.min(filteredValues.length, MAX_VISIBLE_OPTIONS);
 
     if(filteredValues.length === 0){
-        const emptyDiv = document.createElement("div");
-        emptyDiv.className = "multi-empty-msg";
-        emptyDiv.textContent = masterValues.length === 0
-            ? "⏳ Memuat data..."
-            : "Tidak ada pilihan cocok";
-        fragment.appendChild(emptyDiv);
+        const msg = masterValues.length === 0 ? "⏳ Memuat data..." : "Tidak ada pilihan cocok";
+        listEl.innerHTML = `<div class="multi-empty-msg">${msg}</div>`;
     }else{
-        for(let i = 0; i < filteredValues.length; i++){
+        const htmlParts = new Array(renderLimit);
+        for(let i = 0; i < renderLimit; i++){
             const val = filteredValues[i];
             const isChecked = selectedSet.has(val);
-
-            const item = document.createElement("label");
-            item.className = "multi-option-item" + (isChecked ? " selected" : "");
-
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.checked = isChecked;
-            cb.value = val;
-
-            cb.addEventListener("change", function(){
-                if(this.checked){
-                    filterSelectedState[selectId].add(val);
-                    item.classList.add("selected");
-                }else{
-                    filterSelectedState[selectId].delete(val);
-                    item.classList.remove("selected");
-                }
-                updateTriggerLabel(selectId);
-                renderFilterChips();
-            });
-
-            const span = document.createElement("span");
-            span.textContent = (selectId === "grup")
+            const displayLabel = (selectId === "grup")
                 ? String(val).replace(/^grup\s*/i, "")
                 : val;
 
-            item.appendChild(cb);
-            item.appendChild(span);
-            fragment.appendChild(item);
+            htmlParts[i] =
+                `<label class="multi-option-item${isChecked ? " selected" : ""}">` +
+                `<input type="checkbox" value="${escapeHtml(val)}"${isChecked ? " checked" : ""}>` +
+                `<span>${escapeHtml(displayLabel)}</span>` +
+                `</label>`;
         }
+        if(filteredValues.length > MAX_VISIBLE_OPTIONS){
+            htmlParts.push(`<div class="multi-empty-msg">Menampilkan ${MAX_VISIBLE_OPTIONS} dari ${filteredValues.length} opsi — ketik untuk mencari lebih spesifik</div>`);
+        }
+        listEl.innerHTML = htmlParts.join("");
     }
-
-    listEl.innerHTML = "";
-    listEl.appendChild(fragment);
 
     const badge = document.getElementById(selectId + "Badge");
     if(badge){
@@ -3843,42 +3790,52 @@ function getFilter(){
 
 
 /* =====================================================
-   MATCH MULTI & ROW FILTER
+   FAST SET-BASED FILTER EXECUTION
 ===================================================== */
 
-function matchesMulti(selected, value){
-    if(!Array.isArray(selected) || selected.length === 0){
-        return true;
-    }
-    const target = normalizeFilterText(value);
-    return selected.some(function(item){
-        return normalizeFilterText(item) === target;
-    });
+function buildCompiledFilter(f){
+    const toNormSet = (arr) => (Array.isArray(arr) && arr.length > 0)
+        ? new Set(arr.map(normalizeFilterText))
+        : null;
+
+    const grupSet = toNormSet(f.grup);
+    return {
+        dateFrom: f.dateFrom || "",
+        dateTo: f.dateTo || "",
+        kodeSet: toNormSet(f.kodeProduk),
+        motifSet: toNormSet(f.motif),
+        defectSet: toNormSet(f.jenisDefect),
+        mesinSet: toNormSet(f.mesin),
+        grupSet: grupSet,
+        rollSet: toNormSet(f.rollId),
+        allowNA: grupSet ? grupSet.has("na") : false
+    };
 }
 
-function rowMatchesFilter(row, f){
-    if(f.dateFrom && (!row.dateNorm || row.dateNorm < f.dateFrom)) return false;
-    if(f.dateTo && (!row.dateNorm || row.dateNorm > f.dateTo)) return false;
-    if(!matchesMulti(f.kodeProduk, row.kode)) return false;
-    if(!matchesMulti(f.motif, row.motif)) return false;
-    if(!matchesMulti(f.jenisDefect, row.defect)) return false;
-    if(!matchesMulti(f.mesin, row.mesin)) return false;
-    if(!matchesMulti(f.grup, row.grup)) return false;
+function filterRowsFast(data, f){
+    const cf = buildCompiledFilter(f);
+    const result = [];
 
-    const tampilkanGrupNA =
-        Array.isArray(f.grup) &&
-        f.grup.some(function(value){
-            return String(value).trim().toUpperCase() === "NA";
-        }) &&
-        String(row.grup || "").trim().toUpperCase() === "NA";
+    for(let i = 0; i < data.length; i++){
+        const row = data[i];
 
-    if(row.hasNA && !tampilkanGrupNA){
-        return false;
+        if(cf.dateFrom && (!row.dateNorm || row.dateNorm < cf.dateFrom)) continue;
+        if(cf.dateTo && (!row.dateNorm || row.dateNorm > cf.dateTo)) continue;
+        if(cf.kodeSet && !cf.kodeSet.has(row.kodeNorm)) continue;
+        if(cf.motifSet && !cf.motifSet.has(row.motifNorm)) continue;
+        if(cf.defectSet && !cf.defectSet.has(row.defectNorm)) continue;
+        if(cf.mesinSet && !cf.mesinSet.has(row.mesinNorm)) continue;
+        if(cf.grupSet && !cf.grupSet.has(row.grupNorm)) continue;
+
+        if(row.hasNA && !(cf.allowNA && row.grupNorm === "na")){
+            continue;
+        }
+
+        if(cf.rollSet && !cf.rollSet.has(row.rollNorm)) continue;
+
+        result.push(row);
     }
-
-    if(!matchesMulti(f.rollId, row.roll)) return false;
-
-    return true;
+    return result;
 }
 
 
@@ -3894,9 +3851,7 @@ function applyFilter(){
     savedFilterLoaded = true;
     saveFilter(f);
 
-    filteredData = allData.filter(function(row){
-        return rowMatchesFilter(row, f);
-    });
+    filteredData = filterRowsFast(allData, f);
 
     currentPage = 1;
     currentSearch = "";
@@ -3924,7 +3879,7 @@ function clearFilter(){
     document.getElementById("dateTo").value = "";
 
     MULTI_FILTER_IDS.forEach(function(id){
-        filterSelectedState[id] = new Set();
+        filterSelectedState[id].clear();
 
         const config = FILTER_SEARCH_CONFIG[id];
         if(config && config.input){
@@ -4003,9 +3958,7 @@ function setFilterValues(f){
     }
     const filter = normalizeFilter(f);
     setBasicFilterValues(filter);
-    filteredData = allData.filter(function(row){
-        return rowMatchesFilter(row, filter);
-    });
+    filteredData = filterRowsFast(allData, filter);
 }
 
 function resetSavedFilter(){
@@ -4023,7 +3976,7 @@ function resetSavedFilter(){
     document.getElementById("dateTo").value = "";
 
     MULTI_FILTER_IDS.forEach(function(id){
-        filterSelectedState[id] = new Set();
+        filterSelectedState[id].clear();
 
         const config = FILTER_SEARCH_CONFIG[id];
         if(config && config.input){
@@ -4119,7 +4072,7 @@ function renderDashboard(){
     renderFocus(aggregate);
     renderRanking(aggregate);
     renderDefectMachineMatrix();
-    generateAIAnalysis();
+    generateAIAnalysis(aggregate);
     renderFilterChips();
     renderTable();
 }
@@ -4133,35 +4086,19 @@ function formatNumber(value){
    ANALISA AI — BERDASARKAN DATA FILTER
 ===================================================== */
 
-function generateAIAnalysis(){
+function generateAIAnalysis(aggregate){
     const box = document.getElementById("aiAnalysisContent");
     if(!box) return;
 
-    if(!filteredData || filteredData.length === 0){
+    if(!filteredData || filteredData.length === 0 || !aggregate.defect.length){
         box.innerHTML = "TIDAK ADA DATA PADA FILTER YANG DIPILIH.";
         return;
     }
 
-    let totalDefect = 0;
-    const defectMap = new Map();
-    const machineMap = new Map();
-    const groupMap = new Map();
-
-    filteredData.forEach(row => {
-        const qty = Number(row.qty) || 0;
-        const defect = String(row.defect || "TIDAK DIKETAHUI").trim();
-        const machine = String(row.mesin || "TIDAK DIKETAHUI").trim();
-        const grup = normalizeGroupName(row.grup) || "TIDAK DIKETAHUI";
-
-        totalDefect += qty;
-        defectMap.set(defect, (defectMap.get(defect) || 0) + qty);
-        machineMap.set(machine, (machineMap.get(machine) || 0) + qty);
-        groupMap.set(grup, (groupMap.get(grup) || 0) + qty);
-    });
-
-    const topDefect = [...defectMap.entries()].sort((a,b) => b[1] - a[1])[0];
-    const topMachine = [...machineMap.entries()].sort((a,b) => b[1] - a[1])[0];
-    const topGroups = [...groupMap.entries()].sort((a,b) => b[1] - a[1]).slice(0,3);
+    const totalDefect = aggregate.totalPcs;
+    const topDefect = aggregate.defect[0];
+    const topMachine = aggregate.mesin[0] || ["TIDAK DIKETAHUI", 0];
+    const topGroups = aggregate.grup.slice(0, 3);
 
     box.innerHTML = `
         <strong>RINGKASAN PENCAPAIAN</strong><br><br>
@@ -4215,9 +4152,9 @@ function buildDashboardAggregate(data){
         if(row.roll) rollSet.add(row.roll);
         if(row.defect) defectSet.add(row.defect);
 
-        const defect = String(row.defect || "(Kosong)").trim() || "(Kosong)";
-        const mesin = normalizeMachineName(row.mesin) || "(Kosong)";
-        const grup = normalizeGroupName(row.grup) || "(Kosong)";
+        const defect = row.defect || "(Kosong)";
+        const mesin = row.mesin || "(Kosong)";
+        const grup = row.grup || "(Kosong)";
 
         defectMap.set(defect, (defectMap.get(defect) || 0) + qty);
         mesinMap.set(mesin, (mesinMap.get(mesin) || 0) + qty);
@@ -4351,7 +4288,7 @@ function renderRankingList(grouped, elementId){
 
 
 /* =====================================================
-   MATRIX MESIN × JENIS DEFECT (FIT LEBAR LAYAR)
+   MATRIX MESIN × JENIS DEFECT (KOLOM DEFECT PAS & ANGKA +3PX)
 ===================================================== */
 
 function renderDefectMachineMatrix(){
@@ -4360,9 +4297,22 @@ function renderDefectMachineMatrix(){
     if(!header || !body) return;
 
     const machineSet = new Set();
+    const matrix = new Map();
+
     for(let i = 0; i < filteredData.length; i++){
-        const machine = normalizeMachineName(filteredData[i].mesin);
-        if(machine) machineSet.add(machine);
+        const row = filteredData[i];
+        const machine = row.mesin;
+        if(!machine) continue;
+
+        machineSet.add(machine);
+        const defect = row.defect || "(Kosong)";
+
+        let defectMap = matrix.get(defect);
+        if(!defectMap){
+            defectMap = new Map();
+            matrix.set(defect, defectMap);
+        }
+        defectMap.set(machine, (defectMap.get(machine) || 0) + (Number(row.qty) || 0));
     }
 
     const machineOrder = Array.from(machineSet).sort(function(a,b){
@@ -4372,30 +4322,13 @@ function renderDefectMachineMatrix(){
         return a.localeCompare(b, "id", { sensitivity:"base" });
     });
 
-    const matrix = new Map();
-    for(let i = 0; i < filteredData.length; i++){
-        const row = filteredData[i];
-        const defect = String(row.defect || "(Kosong)").trim() || "(Kosong)";
-        const machine = normalizeMachineName(row.mesin);
-        if(!machine) continue;
-
-        if(!matrix.has(defect)) matrix.set(defect, new Map());
-        const defectMap = matrix.get(defect);
-        const oldValue = Number(defectMap.get(machine) || 0);
-        const qty = Number(row.qty || 0);
-        defectMap.set(machine, oldValue + qty);
-    }
-
-    const totalCols = machineOrder.length + 1;
-    const otherColWidth = totalCols > 0 ? (74 / totalCols).toFixed(2) + "%" : "auto";
-
     header.innerHTML = `
         <th>JENIS DEFECT</th>
         ${machineOrder.map(function(machine){
             const shortMachine = machine.replace(/^FLAT\s+/i, "F");
-            return `<th style="width:${otherColWidth};" title="${escapeHtml(machine)}">${escapeHtml(shortMachine)}</th>`;
+            return `<th title="${escapeHtml(machine)}">${escapeHtml(shortMachine)}</th>`;
         }).join("")}
-        <th style="width:${otherColWidth};">TOTAL</th>
+        <th>TOTAL</th>
     `;
 
     const entries = Array.from(matrix.entries()).sort(function(a,b){
@@ -4418,8 +4351,8 @@ function renderDefectMachineMatrix(){
         const machineMap = entries[i][1];
         for(let j = 0; j < machineOrder.length; j++){
             const machine = machineOrder[j];
-            const value = Number(machineMap.get(machine) || 0);
-            const oldMax = Number(maxByMachine.get(machine) || 0);
+            const value = machineMap.get(machine) || 0;
+            const oldMax = maxByMachine.get(machine) || 0;
             if(value > oldMax) maxByMachine.set(machine, value);
         }
     }
@@ -4439,8 +4372,8 @@ function renderDefectMachineMatrix(){
             <tr>
                 <td>${escapeHtml(defect)}</td>
                 ${machineOrder.map(function(machine){
-                    const value = Number(machineMap.get(machine) || 0);
-                    totalByMachine.set(machine, Number(totalByMachine.get(machine) || 0) + value);
+                    const value = machineMap.get(machine) || 0;
+                    totalByMachine.set(machine, totalByMachine.get(machine) + value);
                     defectTotal += value;
 
                     const zeroClass = value === 0 ? "zero" : "";
@@ -4461,14 +4394,14 @@ function renderDefectMachineMatrix(){
         `);
     }
 
-    const grandTotal = Array.from(totalByMachine.values())
-        .reduce((sum, value) => sum + Number(value || 0), 0);
+    let grandTotal = 0;
+    totalByMachine.forEach(v => { grandTotal += v; });
 
     html.push(`
         <tr class="matrix-total-row">
             <td>TOTAL</td>
             ${machineOrder.map(function(machine){
-                const total = Number(totalByMachine.get(machine) || 0);
+                const total = totalByMachine.get(machine) || 0;
                 return `
                     <td>
                         <span class="matrix-value">
@@ -4511,11 +4444,16 @@ function normalizeMachineName(value){
    QUICK SEARCH, SORT, TABLE & PAGINATION
 ===================================================== */
 
+let searchDebounceTimer = null;
 function quickSearch(){
     const input = document.getElementById("quickSearch");
-    currentSearch = input.value.toLowerCase().trim();
-    currentPage = 1;
-    renderTable();
+    const val = input.value.toLowerCase().trim();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(function(){
+        currentSearch = val;
+        currentPage = 1;
+        renderTable();
+    }, 80);
 }
 
 function sortTable(field){
