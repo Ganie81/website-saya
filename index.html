@@ -1995,11 +1995,19 @@ body.jpg-capture-mode .modal-produksi-harian {
 
 <script>
 
-const URL =
-"https://script.google.com/macros/s/AKfycbwJ9bH0_V1p--6hRJqXO7yi2k4GY4jLfONJMGxIGcqfh8UmLTxphSNFhAY9ifdFhCpnag/exec?action=flat";
+const SUPABASE_URL =
+    "https://gdsjfhrysequkzgsadzy.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
+
+const SUPABASE_TABLE =
+    "resp_flat";
 
 const LOCAL_FILTER_KEY =
     "DASHBOARD_PRODUKSI_FILTER_HP_V1";
+
+const JAM_GANTI_HARI = 7;
 
 let semuaData = [];
 
@@ -2063,7 +2071,7 @@ function normalisasiGrup(value) {
 
 }
 
-function getTanggalParts(value) {
+function parseTimestampKeDate(value) {
 
     if (
         value === null ||
@@ -2073,135 +2081,101 @@ function getTanggalParts(value) {
         return null;
     }
 
-    const text =
-        String(value).trim();
+    if (value instanceof Date) {
+        return isNaN(value.getTime()) ? null : new Date(value.getTime());
+    }
 
-    let match =
-        text.match(
-            /^(\d{4})-(\d{1,2})-(\d{1,2})T/
-        );
+    const text = String(value).trim();
+    if (!text) return null;
 
-    if (match) {
-
-        const tahunUTC =
-            Number(match[1]);
-
-        const bulanUTC =
-            Number(match[2]);
-
-        const tanggalUTC =
-            Number(match[3]);
-
-        const date =
-            new Date(value);
-
-        if (
-            !isNaN(
-                date.getTime()
-            )
-        ) {
-
-            return {
-
-                tahun:
-                    date.getFullYear(),
-
-                bulan:
-                    date.getMonth() + 1,
-
-                tanggal:
-                    date.getDate()
-
-            };
-
+    // Format "YYYY-MM-DD HH:mm:ss(.sss)(+/-TZ)" -> ubah spasi jadi 'T' agar valid di semua browser
+    let isoCandidate = text;
+    const sqlMatch = text.match(
+        /^(\d{4}-\d{1,2}-\d{1,2})[T\s](\d{1,2}:\d{1,2}(?::\d{1,2}(?:\.\d+)?)?)(.*)$/
+    );
+    if (sqlMatch) {
+        const [ , dPart, tPart, tzPart ] = sqlMatch;
+        const [ y, m, d ] = dPart.split("-").map(Number);
+        const datePad = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const tParts = tPart.split(":");
+        const hh = String(Number(tParts[0] || 0)).padStart(2, "0");
+        const mm = String(Number(tParts[1] || 0)).padStart(2, "0");
+        const secRaw = tParts[2] || "0";
+        const secSplit = secRaw.split(".");
+        const ss = String(Number(secSplit[0] || 0)).padStart(2, "0");
+        const ms = secSplit[1] ? `.${secSplit[1].slice(0, 3)}` : "";
+        let tzClean = (tzPart || "").trim().replace(/\s+/g, "");
+        if (/^[+-]\d{2}$/.test(tzClean)) {
+            tzClean = `${tzClean}:00`;
+        } else if (/^[+-]\d{4}$/.test(tzClean)) {
+            tzClean = `${tzClean.slice(0, 3)}:${tzClean.slice(3)}`;
         }
-
-        return {
-
-            tahun: tahunUTC,
-            bulan: bulanUTC,
-            tanggal: tanggalUTC
-
-        };
-
+        isoCandidate = `${datePad}T${hh}:${mm}:${ss}${ms}${tzClean}`;
     }
 
-    match =
-        text.match(
-            /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
-        );
-
-    if (match) {
-
-        return {
-
-            tahun:
-                Number(match[1]),
-
-            bulan:
-                Number(match[2]),
-
-            tanggal:
-                Number(match[3])
-
-        };
-
+    const parsed = new Date(isoCandidate);
+    if (!isNaN(parsed.getTime())) {
+        return parsed;
     }
 
-    match =
-        text.match(
-            /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/
-        );
-
-    if (match) {
-
-        return {
-
-            tahun:
-                Number(match[3]),
-
-            bulan:
-                Number(match[2]),
-
-            tanggal:
-                Number(match[1])
-
-        };
-
+    // Format "DD/MM/YYYY HH:mm(:ss)" atau "DD-MM-YYYY HH:mm(:ss)"
+    const idDateTime = text.match(
+        /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
+    );
+    if (idDateTime) {
+        const day = Number(idDateTime[1]);
+        const month = Number(idDateTime[2]) - 1;
+        const year = Number(idDateTime[3]);
+        const hour = Number(idDateTime[4] || 0);
+        const minute = Number(idDateTime[5] || 0);
+        const second = Number(idDateTime[6] || 0);
+        const dt = new Date(year, month, day, hour, minute, second);
+        return isNaN(dt.getTime()) ? null : dt;
     }
 
-    const date =
-        new Date(value);
-
-    if (
-        !isNaN(
-            date.getTime()
-        )
-    ) {
-
-        return {
-
-            tahun:
-                date.getFullYear(),
-
-            bulan:
-                date.getMonth() + 1,
-
-            tanggal:
-                date.getDate()
-
-        };
-
+    // Format tanggal saja "YYYY-MM-DD" atau "YYYY/MM/DD"
+    const onlyDate = text.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+    if (onlyDate) {
+        const year = Number(onlyDate[1]);
+        const month = Number(onlyDate[2]) - 1;
+        const day = Number(onlyDate[3]);
+        const dt = new Date(year, month, day, JAM_GANTI_HARI, 0, 0);
+        return isNaN(dt.getTime()) ? null : dt;
     }
 
     return null;
 
 }
 
+function getTanggalProduksiParts(value, jamAcuan = null) {
+
+    const dt = parseTimestampKeDate(value);
+    if (!dt) return null;
+
+    // Jika jam < 07:00 pagi, maka masih masuk tanggal produksi hari sebelumnya
+    const shifted = new Date(dt.getTime());
+    if (shifted.getHours() < JAM_GANTI_HARI) {
+        shifted.setDate(shifted.getDate() - 1);
+    }
+
+    return {
+        tahun: shifted.getFullYear(),
+        bulan: shifted.getMonth() + 1,
+        tanggal: shifted.getDate()
+    };
+
+}
+
+function getTanggalParts(value) {
+
+    return getTanggalProduksiParts(value);
+
+}
+
 function getTanggalKey(value) {
 
     const p =
-        getTanggalParts(value);
+        getTanggalProduksiParts(value);
 
     if (!p)
         return null;
@@ -2217,7 +2191,7 @@ function getTanggalKey(value) {
 function formatTanggal(value) {
 
     const p =
-        getTanggalParts(value);
+        getTanggalProduksiParts(value);
 
     if (!p)
         return value ?? "";
@@ -2869,101 +2843,18 @@ async function simpanFilterTerakhir() {
         return;
     }
 
-    try {
+    const state =
+        ambilStateFilter();
 
-        const state =
-            ambilStateFilter();
-
-        simpanFilterKeHP(
-            state
-        );
-
-        await fetch(
-            URL,
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type":
-                        "text/plain;charset=utf-8"
-
-                },
-
-                body:
-                    JSON.stringify({
-
-                        action:
-                            "saveFilter",
-
-                        sheet:
-                            "FLAT",
-
-                        filter:
-                            state
-
-                    })
-
-            }
-        );
-
-    }
-
-    catch (error) {
-
-        console.log(
-            "Gagal menyimpan filter ke server:",
-            error
-        );
-
-    }
+    simpanFilterKeHP(
+        state
+    );
 
 }
 
 async function ambilFilterTersimpan() {
 
-    try {
-
-        const response =
-            await fetch(
-                URL +
-                "?action=getFilter&sheet=FLAT"
-            );
-
-        if (
-            !response.ok
-        ) {
-
-            return null;
-
-        }
-
-        const result =
-            await response.json();
-
-        if (
-            result &&
-            result.success &&
-            result.filter
-        ) {
-
-            return result.filter;
-
-        }
-
-    }
-
-    catch (error) {
-
-        console.log(
-            "Gagal mengambil filter terakhir:",
-            error
-        );
-
-    }
-
-    return null;
+    return ambilFilterDariHP();
 
 }
 
@@ -3605,8 +3496,12 @@ function isiFilterTahunChart() {
 
     } else if (tahunList.length > 0) {
 
+        const tglProduksiSekarang =
+            getTanggalProduksiParts(new Date());
         const tahunSekarang =
-            new Date().getFullYear();
+            tglProduksiSekarang
+                ? tglProduksiSekarang.tahun
+                : new Date().getFullYear();
 
         if (tahunList.includes(tahunSekarang)) {
             select.value = tahunSekarang;
@@ -3630,14 +3525,18 @@ function updateDiagramHarian() {
 
     if (!area) return;
 
-    const sekarang =
-        new Date();
+    const tglAcuan =
+        getTanggalProduksiParts(new Date()) || {
+            tahun: new Date().getFullYear(),
+            bulan: new Date().getMonth() + 1,
+            tanggal: new Date().getDate()
+        };
 
     const tahun =
-        sekarang.getFullYear();
+        tglAcuan.tahun;
 
     const bulan =
-        sekarang.getMonth();
+        tglAcuan.bulan - 1;
 
     const jumlahHari =
         new Date(
@@ -3690,7 +3589,7 @@ function updateDiagramHarian() {
 
         judul.textContent =
             "PENCAPAIAN PRODUKSI HARIAN - " +
-            sekarang.toLocaleString(
+            new Date(tahun, bulan, 1).toLocaleString(
                 "id-ID",
                 {
                     month: "long"
@@ -4617,46 +4516,6 @@ async function resetFilter() {
 
     }
 
-    try {
-
-        await fetch(
-            URL,
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type":
-                        "text/plain;charset=utf-8"
-
-                },
-
-                body:
-                    JSON.stringify({
-
-                        action:
-                            "resetFilter",
-
-                        sheet:
-                            "FLAT"
-
-                    })
-
-            }
-        );
-
-    }
-
-    catch (error) {
-
-        console.log(
-            "Gagal menghapus filter global:",
-            error
-        );
-
-    }
-
     terapkanSemuaFilter(
         false
     );
@@ -4693,7 +4552,6 @@ async function exportDashboardJPG() {
     const posisiScrollX = window.scrollX;
     const posisiScrollY = window.scrollY;
 
-    // Simpan posisi scroll setiap wadah horizontal/vertikal yang sedang tampil
     const wadahScroll = Array.from(document.querySelectorAll(".chart-wrapper, .table-wrapper, .data-wrapper"))
         .map(el => ({
             el,
@@ -4701,7 +4559,6 @@ async function exportDashboardJPG() {
             top: el.scrollTop
         }));
 
-    // Cek apakah modal detail harian sedang terbuka
     const modalHarian = document.getElementById("modalProduksiHarian");
     const modalTerbuka = modalHarian && modalHarian.classList.contains("show");
 
@@ -4713,10 +4570,8 @@ async function exportDashboardJPG() {
 
         document.body.classList.add("jpg-capture-mode");
 
-        // Tunggu 1 frame agar style capture mode teraplikasi bersih
         await new Promise(resolve => requestAnimationFrame(resolve));
 
-        // Jika modal popup sedang terbuka, tangkap popup-nya persis seperti layar; jika tidak, tangkap halaman dashboard sesuai viewport & tinggi halaman yang tampil
         const targetElemen = modalTerbuka ? modalHarian : document.body;
         const lebarTarget = modalTerbuka
             ? window.innerWidth
@@ -4725,7 +4580,6 @@ async function exportDashboardJPG() {
             ? window.innerHeight
             : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
-        // Resolusi tinggi (HD tajam) tapi aman dari limit memori browser HP
         const dpr = Math.max(window.devicePixelRatio || 2, 2);
         const totalPiksel = lebarTarget * tinggiTarget * dpr * dpr;
         const skalaHD = totalPiksel > 24000000 ? 1.75 : Math.min(dpr, 3);
@@ -4746,13 +4600,11 @@ async function exportDashboardJPG() {
             logging: false,
             imageTimeout: 5000,
             ignoreElements: (el) => {
-                // Jangan export tombol navigasi, panel filter tertutup, loading tersembunyi, atau elemen display:none
                 if (el.hasAttribute && el.hasAttribute("data-html2canvas-ignore")) return true;
                 if (el.id === "loading" && el.style.display === "none") return true;
                 return false;
             },
             onclone: (docClone) => {
-                // Pertahankan persis posisi scroll tabel & grafik seperti yang sedang dilihat di layar
                 const cloneWadah = docClone.querySelectorAll(".chart-wrapper, .table-wrapper, .data-wrapper");
                 cloneWadah.forEach((elClone, idx) => {
                     if (wadahScroll[idx]) {
@@ -4761,7 +4613,6 @@ async function exportDashboardJPG() {
                     }
                 });
 
-                // Hapus background-image eksternal pada clone jika berpotensi gagal load/CORS, ganti warna solid tema yang identik
                 docClone.body.style.backgroundImage = "none";
                 docClone.body.style.backgroundColor = "#142230";
             }
@@ -4777,7 +4628,6 @@ async function exportDashboardJPG() {
             );
         });
 
-        // Gunakan window.URL (bukan variabel const URL milik Apps Script)
         const urlObj = window.URL || window.webkitURL;
         const urlGambar = urlObj.createObjectURL(blob);
         const link = document.createElement("a");
@@ -4847,6 +4697,57 @@ function inisialisasiFilter() {
 
 }
 
+async function fetchSemuaBarisSupabase() {
+
+    const batchSize = 1000;
+    let offset = 0;
+    let semuaBaris = [];
+
+    while (true) {
+
+        const endpoint =
+            `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
+            `?select=id,timestamp,shift,grup,kode_produk,warna_ground_blok,motif,qty_pcs,mc,tanggal,jenis_print,source_row` +
+            `&order=id.asc` +
+            `&limit=${batchSize}&offset=${offset}`;
+
+        const response = await fetch(
+            endpoint,
+            {
+                method: "GET",
+                headers: {
+                    "apikey": SUPABASE_PUBLISHABLE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errText}`);
+        }
+
+        const rows = await response.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            break;
+        }
+
+        semuaBaris = semuaBaris.concat(rows);
+
+        if (rows.length < batchSize) {
+            break;
+        }
+
+        offset += batchSize;
+
+    }
+
+    return semuaBaris;
+
+}
+
 async function ambilData() {
 
     const loading =
@@ -4859,36 +4760,21 @@ async function ambilData() {
         loading.style.display =
             "block";
 
-        const response =
-            await fetch(
-                URL
-            );
-
-        if (
-            !response.ok
-        ) {
-
-            throw new Error(
-                "Gagal mengambil data"
-            );
-
-        }
-
-        const data =
-            await response.json();
-
-        if (
-            !Array.isArray(data)
-        ) {
-
-            throw new Error(
-                "Format data tidak valid"
-            );
-
-        }
+        const rows =
+            await fetchSemuaBarisSupabase();
 
         semuaData =
-            data.slice(1);
+            rows.map(item => [
+                item.shift ?? "",
+                item.grup ?? "",
+                item.kode_produk ?? "",
+                item.warna_ground_blok ?? "",
+                item.motif ?? "",
+                item.qty_pcs ?? 0,
+                item.mc ?? "",
+                item.timestamp || item.tanggal || "",
+                item.jenis_print ?? ""
+            ]);
 
         dataTampil =
             semuaData;
@@ -4898,25 +4784,6 @@ async function ambilData() {
 
         let filterTersimpan =
             ambilFilterDariHP();
-
-        if (
-            !filterTersimpan
-        ) {
-
-            filterTersimpan =
-                await ambilFilterTersimpan();
-
-            if (
-                filterTersimpan
-            ) {
-
-                simpanFilterKeHP(
-                    filterTersimpan
-                );
-
-            }
-
-        }
 
         if (
             filterTersimpan
@@ -4982,7 +4849,7 @@ async function ambilData() {
         );
 
         loading.textContent =
-            "❌ Gagal mengambil data. Periksa koneksi Apps Script.";
+            "❌ Gagal mengambil data dari Supabase. Periksa URL, Key, dan RLS policy.";
 
     }
 
