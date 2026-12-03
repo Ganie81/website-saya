@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Dashboard Produksi</title>
+<title>PRODUKSI FLATBED PRINT - PT. BEHAESTEX PGG.</title>
 
 <style>
 
@@ -26,9 +26,14 @@ body {
     min-height: 100vh;
 }
 
-h1 {
+.dashboard-header {
     text-align: center;
     margin: 0 0 22px 0;
+}
+
+h1 {
+    text-align: center;
+    margin: 0 0 6px 0;
     font-size: 40px;
     font-weight: 900;
     letter-spacing: 1.2px;
@@ -38,6 +43,17 @@ h1 {
         0 5px 0 #654314,
         0 7px 0 #42290c,
         0 10px 14px rgba(0,0,0,.85);
+}
+
+.subtitle-header {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    color: #ffe8a3;
+    text-shadow:
+        0 2px 0 #5a3b0f,
+        0 4px 10px rgba(0,0,0,.85);
 }
 
 .judul-3d {
@@ -109,10 +125,6 @@ button:active {
 
 .btn-screenshot {
     background: linear-gradient(145deg, #20b978, #198754);
-}
-
-.btn-jpg {
-    background: linear-gradient(145deg, #555b63, #343a40);
 }
 
 .btn-apply {
@@ -351,7 +363,7 @@ input[type="date"]:focus {
     display: grid;
     grid-template-columns:
         repeat(
-            auto-fit,
+            4,
             minmax(170px, 1fr)
         );
     gap: 14px;
@@ -615,6 +627,19 @@ input[type="date"]:focus {
     margin-bottom: 21px;
 }
 
+.hari-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    transition: transform .18s ease;
+}
+
+.hari-bar:hover {
+    transform: translateY(-2px);
+}
+
 .hari-nilai {
     font-size: 13px;
     font-weight: bold;
@@ -787,6 +812,12 @@ input[type="date"]:focus {
     justify-content: flex-end;
     position: relative;
     min-width: 38px;
+    cursor: pointer;
+    transition: transform .18s ease;
+}
+
+.bulan-bar:hover {
+    transform: translateY(-2px);
 }
 
 .bulan-nilai {
@@ -824,10 +855,10 @@ input[type="date"]:focus {
         inset 0 -6px 10px rgba(0,0,0,.25);
     overflow: visible;
     transition:
-        height .45s ease,
-        transform .25s ease,
-        filter .25s ease,
-        box-shadow .25s ease;
+        height .35s ease,
+        transform .2s ease,
+        filter .2s ease,
+        box-shadow .2s ease;
 }
 
 .batang-produksi::before {
@@ -926,9 +957,10 @@ input[type="date"]:focus {
     pointer-events: none;
 }
 
+.bulan-bar:hover .batang-produksi,
 .batang-produksi:hover {
     transform: translateY(-3px);
-    filter: brightness(1.12);
+    filter: brightness(1.14);
     box-shadow:
         5px 0 0 #04172f,
         0 5px 0 #020d1d,
@@ -1128,21 +1160,18 @@ tbody tr:nth-child(even) {
     line-height: 1.25;
 }
 
-.table-card:has(#tabelGrup) th,
 .table-card:has(#tabelMesin) th {
     font-size: 17px;
     font-weight: 900;
     padding: 11px 10px;
 }
 
-#tabelGrup td,
 #tabelMesin td {
     font-size: 18px;
     font-weight: 800;
     padding: 11px 10px;
 }
 
-#tabelGrup .total-row td,
 #tabelMesin .total-row td {
     font-size: 20px;
     font-weight: 900;
@@ -1159,21 +1188,18 @@ tbody tr:nth-child(even) {
 }
 
 @media (max-width: 700px) {
-    #tabelGrup td,
     #tabelMesin td {
         font-size: 18px;
         font-weight: 800;
         padding: 11px 9px;
     }
 
-    .table-card:has(#tabelGrup) th,
     .table-card:has(#tabelMesin) th {
         font-size: 16px;
         font-weight: 900;
         padding: 10px 9px;
     }
 
-    #tabelGrup .total-row td,
     #tabelMesin .total-row td {
         font-size: 19px;
         font-weight: 900;
@@ -1215,6 +1241,10 @@ tbody tr:nth-child(even) {
 }
 
 @media (max-width: 900px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+    }
+
     .group-cards {
         grid-template-columns: repeat(3, minmax(180px, 1fr));
     }
@@ -1227,6 +1257,11 @@ tbody tr:nth-child(even) {
 
     h1 {
         font-size: 22px;
+    }
+
+    .subtitle-header {
+        font-size: 13px;
+        letter-spacing: 1.5px;
     }
 
     .cards {
@@ -1268,13 +1303,13 @@ tbody tr:nth-child(even) {
 .group-card,
 .table-card,
 .filter-summary {
-    animation: cardAppear .45s ease both;
+    animation: cardAppear .35s ease both;
 }
 
 @keyframes cardAppear {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(10px);
     }
     to {
         opacity: 1;
@@ -1304,8 +1339,8 @@ tbody tr:nth-child(even) {
     opacity: 0;
     visibility: hidden;
     transition:
-        opacity .25s ease,
-        visibility .25s ease;
+        opacity .22s ease,
+        visibility .22s ease;
 }
 
 .modal-produksi-harian.show {
@@ -1331,7 +1366,7 @@ tbody tr:nth-child(even) {
         inset 0 1px 0 rgba(255,255,255,.12),
         inset 0 -2px 0 rgba(0,0,0,.45);
     transform: translateY(25px) scale(.94);
-    transition: transform .3s ease;
+    transition: transform .25s ease;
 }
 
 .modal-produksi-harian.show .detail-produksi-card {
@@ -1605,34 +1640,17 @@ tbody tr:nth-child(even) {
     }
 }
 
-/* =====================================================
-   MODE CAPTURE JPG (SCREENSHOT PERSIS TAMPILAN LAYAR)
-===================================================== */
-body.jpg-capture-mode {
-    background-color: #142230 !important;
-    background-attachment: scroll !important;
-}
-
-body.jpg-capture-mode .judul-3d {
-    background: none !important;
-    -webkit-background-clip: border-box !important;
-    background-clip: border-box !important;
-    -webkit-text-fill-color: #ffe58a !important;
-    color: #ffe58a !important;
-}
-
-body.jpg-capture-mode .modal-produksi-harian {
-    backdrop-filter: none !important;
-}
-
 </style>
 </head>
 
 <body>
 
-<h1>📊 <span class="judul-3d">DASHBOARD PRODUKSI</span></h1>
+<div class="dashboard-header">
+    <h1>📊 <span class="judul-3d">PRODUKSI FLATBED PRINT</span></h1>
+    <div class="subtitle-header">PT. BEHAESTEX PGG.</div>
+</div>
 
-<div class="mode-buttons" data-html2canvas-ignore="true">
+<div class="mode-buttons">
 
     <button
         type="button"
@@ -1658,14 +1676,6 @@ body.jpg-capture-mode .modal-produksi-harian {
 
     <button
         type="button"
-        class="btn-jpg"
-        id="btnExportJpg"
-        onclick="exportDashboardJPG()">
-        JPG
-    </button>
-
-    <button
-        type="button"
         class="btn-defect"
         onclick="window.location.href='cek.html'">
         🏠 HOME
@@ -1675,8 +1685,7 @@ body.jpg-capture-mode .modal-produksi-harian {
 
 <div
     class="filter-panel"
-    id="filterPanel"
-    data-html2canvas-ignore="true">
+    id="filterPanel">
 
     <div class="filter-title">
         🔎 FILTER DATA
@@ -1770,7 +1779,7 @@ body.jpg-capture-mode .modal-produksi-harian {
         <div
             class="card-value"
             id="totalKodi">
-            0
+            0,00
         </div>
 
     </div>
@@ -1798,20 +1807,6 @@ body.jpg-capture-mode .modal-produksi-harian {
         <div
             class="card-value"
             id="jumlahMesin">
-            0
-        </div>
-
-    </div>
-
-    <div class="card">
-
-        <div class="card-title">
-            Jumlah Grup
-        </div>
-
-        <div
-            class="card-value"
-            id="jumlahGrup">
             0
         </div>
 
@@ -1889,7 +1884,7 @@ body.jpg-capture-mode .modal-produksi-harian {
         📊 PRODUKSI HARIAN & BULANAN
     </div>
 
-    <div class="tahun-chart-header" data-html2canvas-ignore="true">
+    <div class="tahun-chart-header">
 
         <select id="filterTahunChart"
                 onchange="updateDiagramTahunan()">
@@ -1991,8 +1986,6 @@ body.jpg-capture-mode .modal-produksi-harian {
     ⏳ SABAR..,biar di sayang Allah ﷻ
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-
 <script>
 
 const SUPABASE_URL =
@@ -2021,63 +2014,36 @@ let filterTerkunci = false;
 
 let tahunDiagram = null;
 
+const formatterAngkaBulat = new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 0
+});
+
+const formatterDesimal2 = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
 function formatAngka(value) {
+    const number = Number(value) || 0;
+    return formatterAngkaBulat.format(Math.round(number));
+}
 
-    const number =
-        Number(value) || 0;
-
-    return number.toLocaleString(
-        "id-ID"
-    );
-
+function formatDesimal2(value) {
+    const number = Number(value) || 0;
+    return formatterDesimal2.format(number);
 }
 
 function normalisasiGrup(value) {
-
-    if (
-        value === null ||
-        value === undefined
-    ) {
-        return "";
-    }
-
-    const text =
-        String(value)
-        .trim()
-        .toUpperCase();
-
-    if (
-        text === "A" ||
-        text === "GRUP A"
-    ) {
-        return "A";
-    }
-
-    if (
-        text === "B" ||
-        text === "GRUP B"
-    ) {
-        return "B";
-    }
-
-    if (
-        text === "C" ||
-        text === "GRUP C"
-    ) {
-        return "C";
-    }
-
+    if (value === null || value === undefined) return "";
+    const text = String(value).trim().toUpperCase();
+    if (text === "A" || text === "GRUP A") return "A";
+    if (text === "B" || text === "GRUP B") return "B";
+    if (text === "C" || text === "GRUP C") return "C";
     return text;
-
 }
 
 function parseTimestampKeDate(value) {
-
-    if (
-        value === null ||
-        value === undefined ||
-        value === ""
-    ) {
+    if (value === null || value === undefined || value === "") {
         return null;
     }
 
@@ -2088,14 +2054,31 @@ function parseTimestampKeDate(value) {
     const text = String(value).trim();
     if (!text) return null;
 
-    // Format "YYYY-MM-DD HH:mm:ss(.sss)(+/-TZ)" -> ubah spasi jadi 'T' agar valid di semua browser
+    // Fast path untuk format ISO / SQL standar YYYY-MM-DD[T ]HH:mm:ss
+    if (text.length >= 10 && text.charCodeAt(4) === 45 && text.charCodeAt(7) === 45) {
+        const y = Number(text.slice(0, 4));
+        const m = Number(text.slice(5, 7));
+        const d = Number(text.slice(8, 10));
+        if (y && m && d) {
+            if (text.length === 10) {
+                return new Date(y, m - 1, d, JAM_GANTI_HARI, 0, 0);
+            }
+            const hh = Number(text.slice(11, 13)) || 0;
+            const mm = Number(text.slice(14, 16)) || 0;
+            const ss = Number(text.slice(17, 19)) || 0;
+            if (!text.includes("Z") && !/[+-]\d{2}:?\d{2}$/.test(text.slice(19))) {
+                return new Date(y, m - 1, d, hh, mm, ss);
+            }
+        }
+    }
+
     let isoCandidate = text;
     const sqlMatch = text.match(
         /^(\d{4}-\d{1,2}-\d{1,2})[T\s](\d{1,2}:\d{1,2}(?::\d{1,2}(?:\.\d+)?)?)(.*)$/
     );
     if (sqlMatch) {
-        const [ , dPart, tPart, tzPart ] = sqlMatch;
-        const [ y, m, d ] = dPart.split("-").map(Number);
+        const [, dPart, tPart, tzPart] = sqlMatch;
+        const [y, m, d] = dPart.split("-").map(Number);
         const datePad = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const tParts = tPart.split(":");
         const hh = String(Number(tParts[0] || 0)).padStart(2, "0");
@@ -2118,7 +2101,6 @@ function parseTimestampKeDate(value) {
         return parsed;
     }
 
-    // Format "DD/MM/YYYY HH:mm(:ss)" atau "DD-MM-YYYY HH:mm(:ss)"
     const idDateTime = text.match(
         /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
     );
@@ -2133,7 +2115,6 @@ function parseTimestampKeDate(value) {
         return isNaN(dt.getTime()) ? null : dt;
     }
 
-    // Format tanggal saja "YYYY-MM-DD" atau "YYYY/MM/DD"
     const onlyDate = text.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
     if (onlyDate) {
         const year = Number(onlyDate[1]);
@@ -2144,1622 +2125,717 @@ function parseTimestampKeDate(value) {
     }
 
     return null;
-
 }
 
-function getTanggalProduksiParts(value, jamAcuan = null) {
-
+function getTanggalProduksiParts(value) {
     const dt = parseTimestampKeDate(value);
     if (!dt) return null;
 
-    // Jika jam < 07:00 pagi, maka masih masuk tanggal produksi hari sebelumnya
-    const shifted = new Date(dt.getTime());
-    if (shifted.getHours() < JAM_GANTI_HARI) {
-        shifted.setDate(shifted.getDate() - 1);
+    if (dt.getHours() < JAM_GANTI_HARI) {
+        dt.setDate(dt.getDate() - 1);
     }
 
-    return {
-        tahun: shifted.getFullYear(),
-        bulan: shifted.getMonth() + 1,
-        tanggal: shifted.getDate()
-    };
+    const tahun = dt.getFullYear();
+    const bulan = dt.getMonth() + 1;
+    const tanggal = dt.getDate();
 
+    return {
+        tahun,
+        bulan,
+        tanggal,
+        key: tahun * 10000 + bulan * 100 + tanggal,
+        text:
+            String(tanggal).padStart(2, "0") +
+            "/" +
+            String(bulan).padStart(2, "0") +
+            "/" +
+            tahun
+    };
 }
 
 function getTanggalParts(value) {
-
     return getTanggalProduksiParts(value);
-
 }
 
 function getTanggalKey(value) {
-
-    const p =
-        getTanggalProduksiParts(value);
-
-    if (!p)
-        return null;
-
-    return (
-        p.tahun * 10000 +
-        p.bulan * 100 +
-        p.tanggal
-    );
-
+    const p = getTanggalProduksiParts(value);
+    return p ? p.key : null;
 }
 
 function formatTanggal(value) {
-
-    const p =
-        getTanggalProduksiParts(value);
-
-    if (!p)
-        return value ?? "";
-
-    return String(
-        p.tanggal
-    ).padStart(2, "0")
-
-    + "/"
-
-    + String(
-        p.bulan
-    ).padStart(2, "0")
-
-    + "/"
-
-    + p.tahun;
-
+    const p = getTanggalProduksiParts(value);
+    return p ? p.text : (value ?? "");
 }
 
 function formatTanggalInput(value) {
-
-    if (
-        !value
-    ) {
-        return "";
-    }
-
-    const match =
-        String(value).match(
-            /^(\d{4})-(\d{2})-(\d{2})$/
-        );
-
+    if (!value) return "";
+    const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (match) {
-
-        return (
-            match[3] +
-            "/" +
-            match[2] +
-            "/" +
-            match[1]
-        );
-
+        return match[3] + "/" + match[2] + "/" + match[1];
     }
-
     return value;
-
 }
 
 function toggleFilter() {
+    const panel = document.getElementById("filterPanel");
+    const button = document.getElementById("btnFilter");
 
-    const panel =
-        document.getElementById(
-            "filterPanel"
-        );
+    panel.classList.toggle("show");
 
-    const button =
-        document.getElementById(
-            "btnFilter"
-        );
-
-    panel.classList.toggle(
-        "show"
-    );
-
-    if (
-        panel.classList.contains(
-            "show"
-        )
-    ) {
-
-        button.textContent =
-            "🔼 Sembunyikan Filter";
-
+    if (panel.classList.contains("show")) {
+        button.textContent = "🔼 Sembunyikan Filter";
+    } else {
+        button.textContent = "🔽 Tampilkan Filter";
     }
-
-    else {
-
-        button.textContent =
-            "🔽 Tampilkan Filter";
-
-    }
-
 }
 
 function setFilterLock(terkunci) {
+    filterTerkunci = Boolean(terkunci);
 
-    filterTerkunci =
-        Boolean(terkunci);
+    const tanggalDari = document.getElementById("tanggalDari");
+    const tanggalSampai = document.getElementById("tanggalSampai");
 
-    const tanggalDari =
-        document.getElementById(
-            "tanggalDari"
-        );
-
-    const tanggalSampai =
-        document.getElementById(
-            "tanggalSampai"
-        );
-
-    if (tanggalDari) {
-
-        tanggalDari.disabled =
-            filterTerkunci;
-
-    }
-
-    if (tanggalSampai) {
-
-        tanggalSampai.disabled =
-            filterTerkunci;
-
-    }
+    if (tanggalDari) tanggalDari.disabled = filterTerkunci;
+    if (tanggalSampai) tanggalSampai.disabled = filterTerkunci;
 
     document.querySelectorAll(
         "#filterContainer input[type='checkbox'], #filterContainer .filter-search"
-    ).forEach(
-        input => {
+    ).forEach(input => {
+        input.disabled = filterTerkunci;
+    });
 
-            input.disabled =
-                filterTerkunci;
-
-        }
-    );
-
-    const tombol =
-        document.getElementById(
-            "btnApplyFilter"
-        );
-
+    const tombol = document.getElementById("btnApplyFilter");
     if (tombol) {
-
-        tombol.disabled =
-            filterTerkunci;
-
-        if (filterTerkunci) {
-
-            tombol.innerHTML =
-                "🔒 Filter Terkunci";
-
-        }
-
-        else {
-
-            tombol.innerHTML =
-                "✅ Terapkan Filter";
-
-        }
-
+        tombol.disabled = filterTerkunci;
+        tombol.innerHTML = filterTerkunci
+            ? "🔒 Filter Terkunci"
+            : "✅ Terapkan Filter";
     }
-
 }
 
 function adaFilterAktif() {
+    const tanggalDari = document.getElementById("tanggalDari")?.value || "";
+    const tanggalSampai = document.getElementById("tanggalSampai")?.value || "";
 
-    const tanggalDari =
-        document.getElementById(
-            "tanggalDari"
-        )?.value || "";
+    if (tanggalDari || tanggalSampai) return true;
 
-    const tanggalSampai =
-        document.getElementById(
-            "tanggalSampai"
-        )?.value || "";
-
-    if (
-        tanggalDari ||
-        tanggalSampai
-    ) {
-
-        return true;
-
-    }
-
-    const checked =
-        document.querySelectorAll(
-            "#filterContainer input[type='checkbox']:checked"
-        );
+    const checked = document.querySelectorAll(
+        "#filterContainer input[type='checkbox']:checked"
+    );
 
     return checked.length > 0;
-
 }
 
 function terapkanFilterSekarang() {
+    if (filterTerkunci) return;
 
-    if (filterTerkunci) {
+    const tanggalDari = document.getElementById("tanggalDari").value;
+    const tanggalSampai = document.getElementById("tanggalSampai").value;
 
+    if (tanggalDari && tanggalSampai && tanggalDari > tanggalSampai) {
+        alert("Tanggal Dari tidak boleh lebih besar dari Tanggal Sampai.");
         return;
-
     }
 
-    const tanggalDari =
-        document.getElementById(
-            "tanggalDari"
-        ).value;
-
-    const tanggalSampai =
-        document.getElementById(
-            "tanggalSampai"
-        ).value;
-
-    if (
-        tanggalDari &&
-        tanggalSampai &&
-        tanggalDari >
-        tanggalSampai
-    ) {
-
-        alert(
-            "Tanggal Dari tidak boleh lebih besar dari Tanggal Sampai."
-        );
-
-        return;
-
-    }
-
-    terapkanSemuaFilter(
-        false
-    );
-
-    setFilterLock(
-        true
-    );
-
+    terapkanSemuaFilter(false);
+    setFilterLock(true);
     simpanFilterTerakhir();
-
 }
 
-function buatFilter(
-    nama,
-    kolom,
-    id
-) {
+function buatFilter(nama, prop, id) {
+    const container = document.getElementById("filterContainer");
 
-    const container =
-        document.getElementById(
-            "filterContainer"
-        );
+    const group = document.createElement("div");
+    group.className = "filter-group";
 
-    const group =
-        document.createElement(
-            "div"
-        );
+    const title = document.createElement("label");
+    title.className = "title";
+    title.textContent = nama;
+    group.appendChild(title);
 
-    group.className =
-        "filter-group";
+    const box = document.createElement("div");
+    box.className = "multi-box";
 
-    const title =
-        document.createElement(
-            "label"
-        );
+    if (prop === "motif" || prop === "warna") {
+        const search = document.createElement("input");
+        search.type = "text";
+        search.className = "filter-search";
+        search.placeholder =
+            prop === "motif" ? "🔍 Cari motif..." : "🔍 Cari warna blok...";
 
-    title.className =
-        "title";
+        search.oninput = function() {
+            cariPilihan(this, id);
+        };
 
-    title.textContent =
-        nama;
-
-    group.appendChild(
-        title
-    );
-
-    const box =
-        document.createElement(
-            "div"
-        );
-
-    box.className =
-        "multi-box";
-
-    if (
-        kolom === 4 ||
-        kolom === 3
-    ) {
-
-        const search =
-            document.createElement(
-                "input"
-            );
-
-        search.type =
-            "text";
-
-        search.className =
-            "filter-search";
-
-        if (
-            kolom === 4
-        ) {
-
-            search.placeholder =
-                "🔍 Cari motif...";
-
-        }
-
-        else if (
-            kolom === 3
-        ) {
-
-            search.placeholder =
-                "🔍 Cari warna blok...";
-
-        }
-
-        search.oninput =
-            function() {
-
-                cariPilihan(
-                    this,
-                    id
-                );
-
-            };
-
-        box.appendChild(
-            search
-        );
-
+        box.appendChild(search);
     }
 
-    const options =
-        document.createElement(
-            "div"
-        );
+    const options = document.createElement("div");
+    options.className = "multi-options";
+    options.id = id;
 
-    options.className =
-        "multi-options";
-
-    options.id =
-        id;
-
-    const values =
-        [
-            ...new Set(
-
-                semuaData
-
-                    .map(
-                        row =>
-                            row[kolom]
-                    )
-
-                    .filter(
-                        v =>
-                            v !== null &&
-                            v !== undefined &&
-                            String(v).trim() !== ""
-                    )
-
-                    .map(
-                        v =>
-                            String(v)
-                    )
-
-            )
-        ];
-
-    values.sort(
-        (a, b) =>
-            String(a)
-            .localeCompare(
-                String(b),
-                "id",
-                {
-                    numeric: true
-                }
-            )
-    );
-
-    values.forEach(
-        value => {
-
-            const label =
-                document.createElement(
-                    "label"
-                );
-
-            const checkbox =
-                document.createElement(
-                    "input"
-                );
-
-            checkbox.type =
-                "checkbox";
-
-            checkbox.value =
-                value;
-
-            checkbox.onchange =
-                function() {
-
-                    if (filterTerkunci) {
-
-                        this.checked =
-                            !this.checked;
-
-                    }
-
-                };
-
-            label.appendChild(
-                checkbox
-            );
-
-            label.appendChild(
-                document.createTextNode(
-                    value
-                )
-            );
-
-            options.appendChild(
-                label
-            );
-
+    const setNilai = new Set();
+    for (let i = 0; i < semuaData.length; i++) {
+        const val = semuaData[i][prop];
+        if (val !== "") {
+            setNilai.add(val);
         }
+    }
+
+    const values = Array.from(setNilai).sort((a, b) =>
+        a.localeCompare(b, "id", { numeric: true })
     );
 
-    box.appendChild(
-        options
-    );
+    const frag = document.createDocumentFragment();
 
-    group.appendChild(
-        box
-    );
+    for (let i = 0; i < values.length; i++) {
+        const value = values[i];
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
 
-    container.appendChild(
-        group
-    );
+        checkbox.type = "checkbox";
+        checkbox.value = value;
+        checkbox.onchange = function() {
+            if (filterTerkunci) {
+                this.checked = !this.checked;
+            }
+        };
 
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(value));
+        frag.appendChild(label);
+    }
+
+    options.appendChild(frag);
+    box.appendChild(options);
+    group.appendChild(box);
+    container.appendChild(group);
 }
 
-function cariPilihan(
-    input,
-    filterId
-) {
+function cariPilihan(input, filterId) {
+    if (filterTerkunci) return;
 
-    if (filterTerkunci) {
+    const keyword = String(input.value || "").trim().toLowerCase();
+    const area = document.getElementById(filterId);
+    if (!area) return;
 
-        return;
-
+    const labels = area.querySelectorAll("label");
+    for (let i = 0; i < labels.length; i++) {
+        const label = labels[i];
+        const text = label.textContent.toLowerCase();
+        label.style.display = text.includes(keyword) ? "block" : "none";
     }
-
-    const keyword =
-        String(
-            input.value || ""
-        )
-        .trim()
-        .toLowerCase();
-
-    const area =
-        document.getElementById(
-            filterId
-        );
-
-    if (!area)
-        return;
-
-    const labels =
-        area.querySelectorAll(
-            "label"
-        );
-
-    labels.forEach(
-        label => {
-
-            const text =
-                label.textContent
-                .toLowerCase();
-
-            if (
-                text.includes(
-                    keyword
-                )
-            ) {
-
-                label.style.display =
-                    "block";
-
-            }
-
-            else {
-
-                label.style.display =
-                    "none";
-
-            }
-
-        }
-    );
-
 }
 
 function ambilStateFilter() {
-
     const state = {
-
-        tanggalDari:
-            document.getElementById(
-                "tanggalDari"
-            )?.value || "",
-
-        tanggalSampai:
-            document.getElementById(
-                "tanggalSampai"
-            )?.value || "",
-
+        tanggalDari: document.getElementById("tanggalDari")?.value || "",
+        tanggalSampai: document.getElementById("tanggalSampai")?.value || "",
         selections: {},
-
-        locked:
-            filterTerkunci
-
+        locked: filterTerkunci
     };
 
     const daftarFilter = [
-
         "filterGrup",
         "filterKode",
         "filterWarna",
         "filterMotif",
         "filterMc"
-
     ];
 
-    daftarFilter.forEach(
-        id => {
-
-            state.selections[id] =
-                Array.from(
-
-                    document.querySelectorAll(
-                        "#" +
-                        id +
-                        " input[type='checkbox']:checked"
-                    )
-
-                ).map(
-                    checkbox =>
-                        checkbox.value
-                );
-
-        }
-    );
+    daftarFilter.forEach(id => {
+        state.selections[id] = Array.from(
+            document.querySelectorAll("#" + id + " input[type='checkbox']:checked")
+        ).map(checkbox => checkbox.value);
+    });
 
     return state;
-
 }
 
 function simpanFilterKeHP(state) {
-
     try {
-
-        localStorage.setItem(
-            LOCAL_FILTER_KEY,
-            JSON.stringify(state)
-        );
-
+        localStorage.setItem(LOCAL_FILTER_KEY, JSON.stringify(state));
         return true;
-
-    }
-
-    catch (error) {
-
-        console.log(
-            "Gagal menyimpan filter di HP:",
-            error
-        );
-
+    } catch (error) {
+        console.log("Gagal menyimpan filter di HP:", error);
         return false;
-
     }
-
 }
 
 function ambilFilterDariHP() {
-
     try {
-
-        const data =
-            localStorage.getItem(
-                LOCAL_FILTER_KEY
-            );
-
-        if (!data) {
-
-            return null;
-
-        }
-
-        const state =
-            JSON.parse(
-                data
-            );
-
-        if (
-            !state ||
-            typeof state !== "object"
-        ) {
-
-            return null;
-
-        }
-
+        const data = localStorage.getItem(LOCAL_FILTER_KEY);
+        if (!data) return null;
+        const state = JSON.parse(data);
+        if (!state || typeof state !== "object") return null;
         return state;
-
-    }
-
-    catch (error) {
-
-        console.log(
-            "Gagal membaca filter dari HP:",
-            error
-        );
-
+    } catch (error) {
+        console.log("Gagal membaca filter dari HP:", error);
         return null;
-
     }
-
 }
 
 function jadwalkanSimpanFilter() {
+    if (sedangMemulihkanFilter) return;
 
-    if (
-        sedangMemulihkanFilter
-    ) {
-        return;
-    }
-
-    clearTimeout(
-        timerSimpanFilter
-    );
-
-    timerSimpanFilter =
-        setTimeout(
-            function() {
-
-                simpanFilterTerakhir();
-
-            },
-            500
-        );
-
+    clearTimeout(timerSimpanFilter);
+    timerSimpanFilter = setTimeout(function() {
+        simpanFilterTerakhir();
+    }, 500);
 }
 
 async function simpanFilterTerakhir() {
-
-    if (
-        sedangMemulihkanFilter
-    ) {
-        return;
-    }
-
-    const state =
-        ambilStateFilter();
-
-    simpanFilterKeHP(
-        state
-    );
-
+    if (sedangMemulihkanFilter) return;
+    const state = ambilStateFilter();
+    simpanFilterKeHP(state);
 }
 
-async function ambilFilterTersimpan() {
+function terapkanFilterTersimpan(state) {
+    if (!state) return;
 
-    return ambilFilterDariHP();
-
-}
-
-function terapkanFilterTersimpan(
-    state
-) {
-
-    if (!state)
-        return;
-
-    sedangMemulihkanFilter =
-        true;
+    sedangMemulihkanFilter = true;
 
     try {
+        const tanggalDari = document.getElementById("tanggalDari");
+        const tanggalSampai = document.getElementById("tanggalSampai");
 
-        const tanggalDari =
-            document.getElementById(
-                "tanggalDari"
-            );
+        if (tanggalDari) tanggalDari.value = state.tanggalDari || "";
+        if (tanggalSampai) tanggalSampai.value = state.tanggalSampai || "";
 
-        const tanggalSampai =
-            document.getElementById(
-                "tanggalSampai"
-            );
+        if (state.selections) {
+            Object.keys(state.selections).forEach(id => {
+                if (id === "filterTanggal") return;
+                const container = document.getElementById(id);
+                if (!container) return;
 
-        if (
-            tanggalDari
-        ) {
-
-            tanggalDari.value =
-                state.tanggalDari || "";
-
+                const nilaiSet = new Set(state.selections[id] || []);
+                container
+                    .querySelectorAll("input[type='checkbox']")
+                    .forEach(checkbox => {
+                        checkbox.checked = nilaiSet.has(checkbox.value);
+                    });
+            });
         }
-
-        if (
-            tanggalSampai
-        ) {
-
-            tanggalSampai.value =
-                state.tanggalSampai || "";
-
-        }
-
-        if (
-            state.selections
-        ) {
-
-            Object.keys(
-                state.selections
-            ).forEach(
-                id => {
-
-                    if (
-                        id === "filterTanggal"
-                    ) {
-
-                        return;
-
-                    }
-
-                    const container =
-                        document.getElementById(
-                            id
-                        );
-
-                    if (!container)
-                        return;
-
-                    const nilaiTersimpan =
-                        state.selections[id] ||
-                        [];
-
-                    container
-                        .querySelectorAll(
-                            "input[type='checkbox']"
-                        )
-                        .forEach(
-                            checkbox => {
-
-                                checkbox.checked =
-                                    nilaiTersimpan.includes(
-                                        checkbox.value
-                                    );
-
-                            }
-                        );
-
-                }
-            );
-
-        }
-
+    } finally {
+        sedangMemulihkanFilter = false;
     }
-
-    finally {
-
-        sedangMemulihkanFilter =
-            false;
-
-    }
-
 }
 
 function refreshSemuaTampilan() {
-
-    tampilkanData();
-    updateDashboard();
-    updatePencapaianGrup();
-    updateDataMesin();
-    updateFilterSummary();
-    updateDiagramTahunan();
-    updateDiagramHarian();
-
-}
-
-function terapkanSemuaFilter(
-    simpan = true
-) {
-
-    const tanggalDari =
-        document.getElementById(
-            "tanggalDari"
-        ).value;
-
-    const tanggalSampai =
-        document.getElementById(
-            "tanggalSampai"
-        ).value;
-
-    if (
-        tanggalDari &&
-        tanggalSampai &&
-        tanggalDari >
-        tanggalSampai
-    ) {
-
-        dataTampil = [];
-
-        refreshSemuaTampilan();
-
-        if (
-            simpan &&
-            !sedangMemulihkanFilter
-        ) {
-
-            jadwalkanSimpanFilter();
-
-        }
-
-        return;
-
-    }
-
-    const filters = [
-
-        {
-            kolom: 1,
-            id: "filterGrup"
-        },
-
-        {
-            kolom: 2,
-            id: "filterKode"
-        },
-
-        {
-            kolom: 3,
-            id: "filterWarna"
-        },
-
-        {
-            kolom: 4,
-            id: "filterMotif"
-        },
-
-        {
-            kolom: 6,
-            id: "filterMc"
-        }
-
-    ];
-
-    const keyDari =
-        tanggalDari
-            ? Number(
-                tanggalDari.replaceAll(
-                    "-",
-                    ""
-                )
-              )
-            : null;
-
-    const keySampai =
-        tanggalSampai
-            ? Number(
-                tanggalSampai.replaceAll(
-                    "-",
-                    ""
-                )
-              )
-            : null;
-
-    dataTampil =
-        semuaData.filter(
-            row => {
-
-                if (
-                    keyDari !== null ||
-                    keySampai !== null
-                ) {
-
-                    const keyTanggal =
-                        getTanggalKey(
-                            row[7]
-                        );
-
-                    if (
-                        keyTanggal === null
-                    ) {
-
-                        return false;
-
-                    }
-
-                    if (
-                        keyDari !== null &&
-                        keyTanggal <
-                        keyDari
-                    ) {
-
-                        return false;
-
-                    }
-
-                    if (
-                        keySampai !== null &&
-                        keyTanggal >
-                        keySampai
-                    ) {
-
-                        return false;
-
-                    }
-
-                }
-
-                for (
-                    const filter
-                    of filters
-                ) {
-
-                    const checked =
-                        document.querySelectorAll(
-                            `#${filter.id} input:checked`
-                        );
-
-                    if (
-                        checked.length === 0
-                    ) {
-
-                        continue;
-
-                    }
-
-                    const selected =
-                        [
-                            ...checked
-                        ].map(
-                            input =>
-                                input.value
-                        );
-
-                    const value =
-                        String(
-                            row[
-                                filter.kolom
-                            ] ??
-                            ""
-                        );
-
-                    if (
-                        !selected.includes(
-                            value
-                        )
-                    ) {
-
-                        return false;
-
-                    }
-
-                }
-
-                return true;
-
-            }
-        );
-
-    refreshSemuaTampilan();
-
-    if (
-        simpan &&
-        !sedangMemulihkanFilter
-    ) {
-
-        jadwalkanSimpanFilter();
-
-    }
-
-}
-
-function tampilkanData() {
-
-    const tbody =
-        document.getElementById(
-            "tabelData"
-        );
-
-    tbody.innerHTML =
-        "";
-
-    dataTampil.forEach(
-        row => {
-
-            const tr =
-                document.createElement(
-                    "tr"
-                );
-
-            const tanggal =
-                formatTanggal(
-                    row[7]
-                );
-
-            const values = [
-
-                tanggal,
-                row[0],
-                row[1],
-                row[2],
-                row[3],
-                row[4],
-                row[5],
-                row[6],
-                row[8]
-
-            ];
-
-            values.forEach(
-                value => {
-
-                    const td =
-                        document.createElement(
-                            "td"
-                        );
-
-                    td.textContent =
-                        value ?? "";
-
-                    td.style.textAlign =
-                        "center";
-
-                    tr.appendChild(
-                        td
-                    );
-
-                }
-            );
-
-            tbody.appendChild(
-                tr
-            );
-
-        }
-    );
-
-    if (
-        dataTampil.length === 0
-    ) {
-
-        const tr =
-            document.createElement(
-                "tr"
-            );
-
-        const td =
-            document.createElement(
-                "td"
-            );
-
-        td.colSpan = 9;
-
-        td.textContent =
-            "Tidak ada data";
-
-        td.style.textAlign =
-            "center";
-
-        tr.appendChild(
-            td
-        );
-
-        tbody.appendChild(
-            tr
-        );
-
-    }
-
-}
-
-function updateDashboard() {
-
-    let total =
-        0;
-
-    const mesin =
-        new Set();
-
-    const grup =
-        new Set();
-
-    dataTampil.forEach(
-        row => {
-
-            total +=
-                Number(
-                    row[5]
-                ) || 0;
-
-            if (
-                row[6] !== null &&
-                row[6] !== undefined &&
-                String(
-                    row[6]
-                ).trim() !== ""
-            ) {
-
-                mesin.add(
-                    String(
-                        row[6]
-                    ).trim()
-                );
-
-            }
-
-            const g =
-                normalisasiGrup(
-                    row[1]
-                );
-
-            if (
-                g === "A" ||
-                g === "B" ||
-                g === "C"
-            ) {
-
-                grup.add(g);
-
-            }
-
-        }
-    );
-
-    document.getElementById(
-        "totalProduksi"
-    ).textContent =
-        formatAngka(total);
-
-    document.getElementById(
-        "totalKodi"
-    ).textContent =
-        formatAngka(
-            total / 20
-        );
-
-    document.getElementById(
-        "totalData"
-    ).textContent =
-        formatAngka(
-            dataTampil.length
-        );
-
-    document.getElementById(
-        "jumlahMesin"
-    ).textContent =
-        formatAngka(
-            mesin.size
-        );
-
-    document.getElementById(
-        "jumlahGrup"
-    ).textContent =
-        formatAngka(
-            grup.size
-        );
-
-}
-
-function updatePencapaianGrup() {
+    let totalPcs = 0;
+    const mesinSet = new Set();
 
     let A = 0;
     let B = 0;
     let C = 0;
 
-    dataTampil.forEach(
-        row => {
+    const mesinData = {};
 
-            const qty =
-                Number(
-                    row[5]
-                ) || 0;
+    const tglAcuan = getTanggalProduksiParts(new Date()) || {
+        tahun: new Date().getFullYear(),
+        bulan: new Date().getMonth() + 1,
+        tanggal: new Date().getDate()
+    };
 
-            const grup =
-                normalisasiGrup(
-                    row[1]
-                );
+    const tahunHarian = tglAcuan.tahun;
+    const bulanHarian = tglAcuan.bulan;
+    const jumlahHari = new Date(tahunHarian, bulanHarian, 0).getDate();
+    const nilaiHari = new Float64Array(jumlahHari);
 
-            if (
-                grup === "A"
-            ) {
+    const selectTahun = document.getElementById("filterTahunChart");
+    const tahunChart = selectTahun && selectTahun.value
+        ? Number(selectTahun.value)
+        : tahunHarian;
+    tahunDiagram = tahunChart;
+    const nilaiBulan = new Float64Array(12);
 
-                A += qty;
+    // Satu kali pass untuk menghitung KPI, Grup, Mesin, Diagram Harian & Bulanan sekaligus
+    for (let i = 0; i < dataTampil.length; i++) {
+        const row = dataTampil[i];
+        const qty = row.qty;
+        const grupNorm = row.grupNorm;
+        const mc = row.mc;
 
+        totalPcs += qty;
+
+        if (grupNorm === "A") A += qty;
+        else if (grupNorm === "B") B += qty;
+        else if (grupNorm === "C") C += qty;
+
+        if (mc !== "") {
+            mesinSet.add(mc);
+            let mObj = mesinData[mc];
+            if (!mObj) {
+                mObj = { A: 0, B: 0, C: 0 };
+                mesinData[mc] = mObj;
             }
-
-            else if (
-                grup === "B"
-            ) {
-
-                B += qty;
-
-            }
-
-            else if (
-                grup === "C"
-            ) {
-
-                C += qty;
-
-            }
-
+            if (grupNorm === "A") mObj.A += qty;
+            else if (grupNorm === "B") mObj.B += qty;
+            else if (grupNorm === "C") mObj.C += qty;
         }
-    );
 
-    const total =
-        A + B + C;
+        if (row.tahun !== null) {
+            if (row.tahun === tahunHarian && row.bulan === bulanHarian) {
+                if (row.tanggal >= 1 && row.tanggal <= jumlahHari) {
+                    nilaiHari[row.tanggal - 1] += qty / 20;
+                }
+            }
+            if (row.tahun === tahunChart && row.bulan >= 1 && row.bulan <= 12) {
+                nilaiBulan[row.bulan - 1] += qty / 20;
+            }
+        }
+    }
 
-    const persenA =
-        total > 0
-            ? A / total * 100
-            : 0;
+    // 1. Update KPI (4 KPI saja, tanpa Jumlah Grup)
+    document.getElementById("totalProduksi").textContent = formatAngka(totalPcs);
+    document.getElementById("totalKodi").textContent = formatDesimal2(totalPcs / 20);
+    document.getElementById("totalData").textContent = formatAngka(dataTampil.length);
+    document.getElementById("jumlahMesin").textContent = formatAngka(mesinSet.size);
 
-    const persenB =
-        total > 0
-            ? B / total * 100
-            : 0;
+    // 2. Update Pencapaian Grup
+    const totalGrup = A + B + C;
+    const persenA = totalGrup > 0 ? (A / totalGrup) * 100 : 0;
+    const persenB = totalGrup > 0 ? (B / totalGrup) * 100 : 0;
+    const persenC = totalGrup > 0 ? (C / totalGrup) * 100 : 0;
 
-    const persenC =
-        total > 0
-            ? C / total * 100
-            : 0;
+    document.getElementById("produksiA").textContent = formatAngka(A) + " Pcs";
+    document.getElementById("produksiB").textContent = formatAngka(B) + " Pcs";
+    document.getElementById("produksiC").textContent = formatAngka(C) + " Pcs";
 
-    document.getElementById(
-        "produksiA"
-    ).textContent =
-        formatAngka(A) + " Pcs";
+    document.getElementById("persenA").textContent = persenA.toFixed(2) + "%";
+    document.getElementById("persenB").textContent = persenB.toFixed(2) + "%";
+    document.getElementById("persenC").textContent = persenC.toFixed(2) + "%";
 
-    document.getElementById(
-        "produksiB"
-    ).textContent =
-        formatAngka(B) + " Pcs";
+    // 3. Render Diagram Harian & Bulanan
+    renderDiagramHarian(nilaiHari, tahunHarian, bulanHarian);
+    renderDiagramTahunan(nilaiBulan, tahunChart);
 
-    document.getElementById(
-        "produksiC"
-    ).textContent =
-        formatAngka(C) + " Pcs";
+    // 4. Render Data Mesin & Data Produksi
+    renderDataMesin(mesinData);
+    tampilkanData();
+    updateFilterSummary();
+}
 
-    document.getElementById(
-        "persenA"
-    ).textContent =
-        persenA.toFixed(2) + "%";
+function terapkanSemuaFilter(simpan = true) {
+    const tanggalDari = document.getElementById("tanggalDari").value;
+    const tanggalSampai = document.getElementById("tanggalSampai").value;
 
-    document.getElementById(
-        "persenB"
-    ).textContent =
-        persenB.toFixed(2) + "%";
+    if (tanggalDari && tanggalSampai && tanggalDari > tanggalSampai) {
+        dataTampil = [];
+        refreshSemuaTampilan();
 
-    document.getElementById(
-        "persenC"
-    ).textContent =
-        persenC.toFixed(2) + "%";
+        if (simpan && !sedangMemulihkanFilter) {
+            jadwalkanSimpanFilter();
+        }
+        return;
+    }
 
+    const filterConfigs = [
+        { prop: "grup", id: "filterGrup" },
+        { prop: "kode", id: "filterKode" },
+        { prop: "warna", id: "filterWarna" },
+        { prop: "motif", id: "filterMotif" },
+        { prop: "mc", id: "filterMc" }
+    ];
+
+    const activeSetFilters = [];
+    for (let i = 0; i < filterConfigs.length; i++) {
+        const cfg = filterConfigs[i];
+        const checked = document.querySelectorAll(`#${cfg.id} input:checked`);
+        if (checked.length > 0) {
+            const set = new Set();
+            for (let j = 0; j < checked.length; j++) {
+                set.add(checked[j].value);
+            }
+            activeSetFilters.push({ prop: cfg.prop, set });
+        }
+    }
+
+    const keyDari = tanggalDari ? Number(tanggalDari.replaceAll("-", "")) : null;
+    const keySampai = tanggalSampai ? Number(tanggalSampai.replaceAll("-", "")) : null;
+    const cekTanggal = keyDari !== null || keySampai !== null;
+    const jumlahFilterSet = activeSetFilters.length;
+
+    if (!cekTanggal && jumlahFilterSet === 0) {
+        dataTampil = semuaData;
+    } else {
+        const hasil = [];
+        for (let i = 0; i < semuaData.length; i++) {
+            const row = semuaData[i];
+
+            if (cekTanggal) {
+                const keyTanggal = row.tanggalKey;
+                if (keyTanggal === null) continue;
+                if (keyDari !== null && keyTanggal < keyDari) continue;
+                if (keySampai !== null && keyTanggal > keySampai) continue;
+            }
+
+            let lolos = true;
+            for (let f = 0; f < jumlahFilterSet; f++) {
+                const af = activeSetFilters[f];
+                if (!af.set.has(row[af.prop])) {
+                    lolos = false;
+                    break;
+                }
+            }
+
+            if (lolos) {
+                hasil.push(row);
+            }
+        }
+        dataTampil = hasil;
+    }
+
+    refreshSemuaTampilan();
+
+    if (simpan && !sedangMemulihkanFilter) {
+        jadwalkanSimpanFilter();
+    }
+}
+
+function tampilkanData() {
+    const tbody = document.getElementById("tabelData");
+
+    if (dataTampil.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data</td></tr>';
+        return;
+    }
+
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < dataTampil.length; i++) {
+        const row = dataTampil[i];
+        const tr = document.createElement("tr");
+
+        const values = [
+            row.tanggalText,
+            row.shift,
+            row.grup,
+            row.kode,
+            row.warna,
+            row.motif,
+            formatAngka(row.qty),
+            row.mc,
+            row.jenisPrint
+        ];
+
+        for (let c = 0; c < 9; c++) {
+            const td = document.createElement("td");
+            td.textContent = values[c];
+            td.style.textAlign = "center";
+            tr.appendChild(td);
+        }
+
+        frag.appendChild(tr);
+    }
+
+    tbody.innerHTML = "";
+    tbody.appendChild(frag);
 }
 
 function isiFilterTahunChart() {
-
-    const select =
-        document.getElementById("filterTahunChart");
-
+    const select = document.getElementById("filterTahunChart");
     if (!select) return;
 
     const tahunSet = new Set();
+    for (let i = 0; i < semuaData.length; i++) {
+        const thn = semuaData[i].tahun;
+        if (thn) tahunSet.add(thn);
+    }
 
-    semuaData.forEach(row => {
-
-        const p = getTanggalParts(row[7]);
-
-        if (p && p.tahun) {
-            tahunSet.add(p.tahun);
-        }
-
-    });
-
-    const tahunList =
-        [...tahunSet].sort((a,b) => b - a);
-
-    const tahunSebelumnya =
-        tahunDiagram;
+    const tahunList = Array.from(tahunSet).sort((a, b) => b - a);
+    const tahunSebelumnya = tahunDiagram;
 
     select.innerHTML = "";
 
     tahunList.forEach(tahun => {
-
-        const option =
-            document.createElement("option");
-
+        const option = document.createElement("option");
         option.value = tahun;
         option.textContent = tahun;
-
         select.appendChild(option);
-
     });
 
-    if (
-        tahunSebelumnya &&
-        tahunList.includes(Number(tahunSebelumnya))
-    ) {
-
+    if (tahunSebelumnya && tahunList.includes(Number(tahunSebelumnya))) {
         select.value = tahunSebelumnya;
-
     } else if (tahunList.length > 0) {
+        const tglProduksiSekarang = getTanggalProduksiParts(new Date());
+        const tahunSekarang = tglProduksiSekarang
+            ? tglProduksiSekarang.tahun
+            : new Date().getFullYear();
 
-        const tglProduksiSekarang =
-            getTanggalProduksiParts(new Date());
-        const tahunSekarang =
-            tglProduksiSekarang
-                ? tglProduksiSekarang.tahun
-                : new Date().getFullYear();
-
-        if (tahunList.includes(tahunSekarang)) {
-            select.value = tahunSekarang;
-        } else {
-            select.value = tahunList[0];
-        }
-
+        select.value = tahunList.includes(tahunSekarang)
+            ? tahunSekarang
+            : tahunList[0];
     }
 
-    tahunDiagram =
-        select.value
-            ? Number(select.value)
-            : null;
-
+    tahunDiagram = select.value ? Number(select.value) : null;
 }
 
-function updateDiagramHarian() {
-
-    const area =
-        document.getElementById("diagramHarian");
-
+function renderDiagramHarian(nilaiHari, tahun, bulan) {
+    const area = document.getElementById("diagramHarian");
     if (!area) return;
 
-    const tglAcuan =
-        getTanggalProduksiParts(new Date()) || {
-            tahun: new Date().getFullYear(),
-            bulan: new Date().getMonth() + 1,
-            tanggal: new Date().getDate()
-        };
+    let max = 0;
+    for (let i = 0; i < nilaiHari.length; i++) {
+        if (nilaiHari[i] > max) max = nilaiHari[i];
+    }
 
-    const tahun =
-        tglAcuan.tahun;
-
-    const bulan =
-        tglAcuan.bulan - 1;
-
-    const jumlahHari =
-        new Date(
-            tahun,
-            bulan + 1,
-            0
-        ).getDate();
-
-    const nilaiHari =
-        Array(jumlahHari).fill(0);
-
-    dataTampil.forEach(row => {
-
-        const p =
-            getTanggalParts(row[7]);
-
-        if (!p) return;
-
-        if (
-            p.tahun !== tahun ||
-            p.bulan !== bulan + 1
-        ) {
-            return;
-        }
-
-        const qty =
-            Number(row[5]) || 0;
-
-        if (
-            p.tanggal >= 1 &&
-            p.tanggal <= jumlahHari
-        ) {
-
-            nilaiHari[p.tanggal - 1] +=
-                qty / 20;
-
-        }
-
-    });
-
-    const max =
-        Math.max(...nilaiHari, 0);
-
-    const judul =
-        document.getElementById(
-            "judulDiagramHarian"
-        );
-
+    const judul = document.getElementById("judulDiagramHarian");
     if (judul) {
-
         judul.textContent =
             "PENCAPAIAN PRODUKSI HARIAN - " +
-            new Date(tahun, bulan, 1).toLocaleString(
-                "id-ID",
-                {
-                    month: "long"
-                }
-            ).toUpperCase() +
+            new Date(tahun, bulan - 1, 1)
+                .toLocaleString("id-ID", { month: "long" })
+                .toUpperCase() +
             " " +
             tahun;
+    }
 
+    const frag = document.createDocumentFragment();
+
+    for (let index = 0; index < nilaiHari.length; index++) {
+        const nilai = nilaiHari[index];
+        const tanggalKe = index + 1;
+
+        const item = document.createElement("div");
+        item.className = "hari-bar";
+        item.title = "Klik untuk melihat detail produksi harian";
+
+        const label = document.createElement("div");
+        label.className = "hari-nilai";
+        label.textContent = formatAngka(Math.round(nilai)) + " Kd";
+
+        const batang = document.createElement("div");
+        batang.className = "batang-harian";
+        const tinggi = max > 0 ? Math.max((nilai / max) * 190, 0) : 0;
+        batang.style.height = tinggi + "px";
+
+        const hari = document.createElement("div");
+        hari.className = "hari-nama";
+        hari.textContent = tanggalKe;
+
+        item.addEventListener("click", function() {
+            tampilkanDetailProduksi({
+                mode: "harian",
+                tanggal: tanggalKe,
+                bulan: bulan,
+                tahun: tahun
+            });
+        });
+
+        item.appendChild(label);
+        item.appendChild(batang);
+        item.appendChild(hari);
+        frag.appendChild(item);
     }
 
     area.innerHTML = "";
-
-    nilaiHari.forEach(
-        (nilai, index) => {
-
-            const item =
-                document.createElement("div");
-
-            item.className =
-                "hari-bar";
-
-            const label =
-                document.createElement("div");
-
-            label.className =
-                "hari-nilai";
-
-            label.textContent =
-                formatAngka(
-                    Math.round(nilai)
-                ) + " Kd";
-
-            const batang =
-                document.createElement("div");
-
-            batang.className =
-                "batang-harian";
-
-            const tinggi =
-                max > 0
-                    ? Math.max(
-                        (nilai / max) * 190,
-                        0
-                    )
-                    : 0;
-
-            batang.style.height =
-                tinggi + "px";
-
-            const hari =
-                document.createElement("div");
-
-            hari.className =
-                "hari-nama";
-
-            hari.textContent =
-                index + 1;
-
-            item.style.cursor =
-                "pointer";
-
-            item.title =
-                "Klik untuk melihat detail produksi";
-
-            item.addEventListener(
-                "click",
-                function() {
-
-                    tampilkanDetailProduksiHarian(
-                        index + 1,
-                        bulan + 1,
-                        tahun
-                    );
-
-                }
-            );
-
-            item.appendChild(label);
-            item.appendChild(batang);
-            item.appendChild(hari);
-
-            area.appendChild(item);
-
-        }
-    );
-
+    area.appendChild(frag);
 }
 
-function tampilkanDetailProduksiHarian(
-    tanggal,
-    bulan,
-    tahun
-) {
+function updateDiagramTahunan() {
+    const select = document.getElementById("filterTahunChart");
+    if (!select) return;
+
+    const tahun = Number(select.value);
+    tahunDiagram = tahun;
+
+    const nilaiBulan = new Float64Array(12);
+    for (let i = 0; i < dataTampil.length; i++) {
+        const row = dataTampil[i];
+        if (row.tahun === tahun && row.bulan >= 1 && row.bulan <= 12) {
+            nilaiBulan[row.bulan - 1] += row.qty / 20;
+        }
+    }
+
+    renderDiagramTahunan(nilaiBulan, tahun);
+}
+
+function renderDiagramTahunan(nilaiBulan, tahun) {
+    const area = document.getElementById("diagramTahunan");
+    if (!area) return;
+
+    const namaBulan = [
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+
+    let max = 0;
+    for (let i = 0; i < 12; i++) {
+        if (nilaiBulan[i] > max) max = nilaiBulan[i];
+    }
+
+    const frag = document.createDocumentFragment();
+
+    for (let index = 0; index < 12; index++) {
+        const nilai = nilaiBulan[index];
+        const bulanKe = index + 1;
+
+        const item = document.createElement("div");
+        item.className = "bulan-bar";
+        item.title = "Klik untuk melihat detail produksi per grup bulan ini";
+
+        const label = document.createElement("div");
+        label.className = "bulan-nilai";
+        label.textContent = formatAngka(Math.round(nilai)) + " Kd";
+
+        const batang = document.createElement("div");
+        batang.className = "batang-produksi";
+        const tinggi = max > 0 ? Math.max((nilai / max) * 220, 3) : 3;
+        batang.style.height = tinggi + "px";
+
+        const bulan = document.createElement("div");
+        bulan.className = "bulan-nama";
+        bulan.textContent = namaBulan[index];
+
+        item.addEventListener("click", function() {
+            tampilkanDetailProduksi({
+                mode: "bulanan",
+                bulan: bulanKe,
+                tahun: tahun
+            });
+        });
+
+        item.appendChild(label);
+        item.appendChild(batang);
+        item.appendChild(bulan);
+        frag.appendChild(item);
+    }
+
+    area.innerHTML = "";
+    area.appendChild(frag);
+}
+
+function tampilkanDetailProduksi(opsi) {
+    const { mode, tanggal, bulan, tahun } = opsi;
 
     let grupA = 0;
     let grupB = 0;
     let grupC = 0;
 
-    dataTampil.forEach(row => {
+    for (let i = 0; i < dataTampil.length; i++) {
+        const row = dataTampil[i];
+        if (row.tahun !== tahun || row.bulan !== bulan) continue;
+        if (mode === "harian" && row.tanggal !== tanggal) continue;
 
-        const p =
-            getTanggalParts(row[7]);
+        const qty = row.qty;
+        const grup = row.grupNorm;
 
-        if (!p) return;
+        if (grup === "A") grupA += qty;
+        else if (grup === "B") grupB += qty;
+        else if (grup === "C") grupC += qty;
+    }
 
-        if (
-            p.tahun !== tahun ||
-            p.bulan !== bulan ||
-            p.tanggal !== tanggal
-        ) {
-            return;
-        }
+    const total = grupA + grupB + grupC;
 
-        const qty =
-            Number(row[5]) || 0;
+    const kodiA = grupA / 20;
+    const kodiB = grupB / 20;
+    const kodiC = grupC / 20;
+    const totalKodi = total / 20;
 
-        const grup =
-            normalisasiGrup(row[1]);
-
-        if (grup === "A") {
-
-            grupA += qty;
-
-        }
-
-        else if (grup === "B") {
-
-            grupB += qty;
-
-        }
-
-        else if (grup === "C") {
-
-            grupC += qty;
-
-        }
-
-    });
-
-    const total =
-        grupA +
-        grupB +
-        grupC;
-
-    const kodiA =
-        grupA / 20;
-
-    const kodiB =
-        grupB / 20;
-
-    const kodiC =
-        grupC / 20;
-
-    const totalKodi =
-        total / 20;
-
-    const persenA =
-        total > 0
-            ? (grupA / total) * 100
-            : 0;
-
-    const persenB =
-        total > 0
-            ? (grupB / total) * 100
-            : 0;
-
-    const persenC =
-        total > 0
-            ? (grupC / total) * 100
-            : 0;
+    const persenA = total > 0 ? (grupA / total) * 100 : 0;
+    const persenB = total > 0 ? (grupB / total) * 100 : 0;
+    const persenC = total > 0 ? (grupC / total) * 100 : 0;
 
     const namaBulan = [
         "",
@@ -3777,47 +2853,39 @@ function tampilkanDetailProduksiHarian(
         "DESEMBER"
     ];
 
-    const tanggalText =
-        tanggal +
-        " " +
-        namaBulan[bulan] +
-        " " +
-        tahun;
+    const judulModal = mode === "bulanan"
+        ? "PRODUKSI BULANAN"
+        : "PRODUKSI HARIAN";
 
-    let modal =
-        document.getElementById(
-            "modalProduksiHarian"
-        );
+    const periodeText = mode === "bulanan"
+        ? `${namaBulan[bulan]} ${tahun}`
+        : `${tanggal} ${namaBulan[bulan]} ${tahun}`;
+
+    const infoText = mode === "bulanan"
+        ? "Tekan batang bulan lain untuk melihat produksi bulanan per grup."
+        : "Tekan batang tanggal lain untuk melihat produksi harian per grup.";
+
+    let modal = document.getElementById("modalProduksiHarian");
 
     if (!modal) {
-
-        modal =
-            document.createElement("div");
-
-        modal.id =
-            "modalProduksiHarian";
-
-        modal.className =
-            "modal-produksi-harian";
-
+        modal = document.createElement("div");
+        modal.id = "modalProduksiHarian";
+        modal.className = "modal-produksi-harian";
+        modal.addEventListener("click", function(e) {
+            if (e.target === modal) {
+                modal.classList.remove("show");
+            }
+        });
         document.body.appendChild(modal);
-
     }
 
     modal.innerHTML = `
-
         <div class="detail-produksi-card">
 
             <button
                 type="button"
                 class="detail-tutup"
-                onclick="
-                    document
-                    .getElementById(
-                        'modalProduksiHarian'
-                    )
-                    .classList.remove('show');
-                "
+                onclick="document.getElementById('modalProduksiHarian').classList.remove('show');"
             >
                 ×
             </button>
@@ -3827,11 +2895,11 @@ function tampilkanDetailProduksiHarian(
             </div>
 
             <div class="detail-judul">
-                PRODUKSI HARIAN
+                ${judulModal}
             </div>
 
             <div class="detail-tanggal">
-                ${tanggalText}
+                ${periodeText}
             </div>
 
             <div class="detail-total">
@@ -3841,12 +2909,12 @@ function tampilkanDetailProduksiHarian(
                 </div>
 
                 <div class="detail-total-angka">
-                    ${formatAngka(Math.round(total))}
+                    ${formatAngka(total)}
                     <span>PCS</span>
                 </div>
 
                 <div class="detail-total-kodi">
-                    ${formatAngka(Math.round(totalKodi))}
+                    ${formatDesimal2(totalKodi)}
                     KODI
                 </div>
 
@@ -3861,12 +2929,12 @@ function tampilkanDetailProduksiHarian(
                     </div>
 
                     <div class="detail-grup-pcs">
-                        ${formatAngka(Math.round(grupA))}
+                        ${formatAngka(grupA)}
                         <span>PCS</span>
                     </div>
 
                     <div class="detail-grup-kodi">
-                        ${formatAngka(Math.round(kodiA))}
+                        ${formatDesimal2(kodiA)}
                         KODI
                     </div>
 
@@ -3883,12 +2951,12 @@ function tampilkanDetailProduksiHarian(
                     </div>
 
                     <div class="detail-grup-pcs">
-                        ${formatAngka(Math.round(grupB))}
+                        ${formatAngka(grupB)}
                         <span>PCS</span>
                     </div>
 
                     <div class="detail-grup-kodi">
-                        ${formatAngka(Math.round(kodiB))}
+                        ${formatDesimal2(kodiB)}
                         KODI
                     </div>
 
@@ -3905,12 +2973,12 @@ function tampilkanDetailProduksiHarian(
                     </div>
 
                     <div class="detail-grup-pcs">
-                        ${formatAngka(Math.round(grupC))}
+                        ${formatAngka(grupC)}
                         <span>PCS</span>
                     </div>
 
                     <div class="detail-grup-kodi">
-                        ${formatAngka(Math.round(kodiC))}
+                        ${formatDesimal2(kodiC)}
                         KODI
                     </div>
 
@@ -3923,518 +2991,129 @@ function tampilkanDetailProduksiHarian(
             </div>
 
             <div class="detail-info">
-                Tekan batang tanggal lain untuk melihat
-                produksi harian.
+                ${infoText}
             </div>
 
         </div>
-
     `;
 
     modal.classList.add("show");
-
 }
 
-function updateDiagramTahunan() {
-
-    const select =
-        document.getElementById("filterTahunChart");
-
-    const area =
-        document.getElementById("diagramTahunan");
-
-    if (!select || !area) return;
-
-    const tahun =
-        Number(select.value);
-
-    tahunDiagram = tahun;
-
-    const namaBulan = [
-        "Jan","Feb","Mar","Apr","Mei","Jun",
-        "Jul","Agu","Sep","Okt","Nov","Des"
-    ];
-
-    const nilaiBulan =
-        Array(12).fill(0);
-
-    dataTampil.forEach(row => {
-
-        const p =
-            getTanggalParts(row[7]);
-
-        if (!p || p.tahun !== tahun) return;
-
-        const qty =
-            Number(row[5]) || 0;
-
-        if (p.bulan >= 1 && p.bulan <= 12) {
-
-            nilaiBulan[p.bulan - 1] +=
-                qty / 20;
-
-        }
-
-    });
-
-    const max =
-        Math.max(...nilaiBulan, 0);
-
-    area.innerHTML = "";
-
-    nilaiBulan.forEach((nilai, index) => {
-
-        const item =
-            document.createElement("div");
-
-        item.className = "bulan-bar";
-
-        const label =
-            document.createElement("div");
-
-        label.className = "bulan-nilai";
-
-        label.textContent =
-            formatAngka(Math.round(nilai)) + " Kd";
-
-        const batang =
-            document.createElement("div");
-
-        batang.className =
-            "batang-produksi";
-
-        const tinggi =
-            max > 0
-                ? Math.max((nilai / max) * 220, 3)
-                : 3;
-
-        batang.style.height =
-            tinggi + "px";
-
-        const bulan =
-            document.createElement("div");
-
-        bulan.className =
-            "bulan-nama";
-
-        bulan.textContent =
-            namaBulan[index];
-
-        item.appendChild(label);
-        item.appendChild(batang);
-        item.appendChild(bulan);
-
-        area.appendChild(item);
-
-    });
-
-}
-
-function updateDataMesin() {
-
-    const mesinData = {};
-
-    dataTampil.forEach(
-        row => {
-
-            const mc =
-                String(
-                    row[6] ?? ""
-                ).trim();
-
-            if (!mc)
-                return;
-
-            const grup =
-                normalisasiGrup(
-                    row[1]
-                );
-
-            const qty =
-                Number(
-                    row[5]
-                ) || 0;
-
-            if (
-                !mesinData[mc]
-            ) {
-
-                mesinData[mc] = {
-
-                    A: 0,
-                    B: 0,
-                    C: 0
-
-                };
-
-            }
-
-            if (
-                grup === "A"
-            ) {
-
-                mesinData[mc].A +=
-                    qty;
-
-            }
-
-            else if (
-                grup === "B"
-            ) {
-
-                mesinData[mc].B +=
-                    qty;
-
-            }
-
-            else if (
-                grup === "C"
-            ) {
-
-                mesinData[mc].C +=
-                    qty;
-
-            }
-
-        }
+function renderDataMesin(mesinData) {
+    const keys = Object.keys(mesinData).sort((a, b) =>
+        a.localeCompare(b, "id", { numeric: true })
     );
 
-    const keys =
-        Object.keys(
-            mesinData
-        );
+    const tbody = document.getElementById("tabelMesin");
+    const frag = document.createDocumentFragment();
 
-    keys.sort(
-        (a, b) =>
-            a.localeCompare(
-                b,
-                "id",
-                {
-                    numeric: true
-                }
-            )
-    );
+    let totalA = 0;
+    let totalB = 0;
+    let totalC = 0;
+    let grandTotal = 0;
 
-    const tbody =
-        document.getElementById(
-            "tabelMesin"
-        );
+    for (let i = 0; i < keys.length; i++) {
+        const mc = keys[i];
+        const m = mesinData[mc];
+        const tot = m.A + m.B + m.C;
+        totalA += m.A;
+        totalB += m.B;
+        totalC += m.C;
+        grandTotal += tot;
+    }
 
-    tbody.innerHTML =
-        "";
+    for (let i = 0; i < keys.length; i++) {
+        const mc = keys[i];
+        const m = mesinData[mc];
+        const total = m.A + m.B + m.C;
+        const persen = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
 
-    let grandTotal =
-        0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${mc}</td>
+            <td>${formatAngka(m.A)}</td>
+            <td>${formatAngka(m.B)}</td>
+            <td>${formatAngka(m.C)}</td>
+            <td>${formatAngka(total)}</td>
+            <td>${persen.toFixed(2)}%</td>
+        `;
+        frag.appendChild(tr);
+    }
 
-    keys.forEach(
-        mc => {
-
-            const A =
-                mesinData[mc].A;
-
-            const B =
-                mesinData[mc].B;
-
-            const C =
-                mesinData[mc].C;
-
-            const total =
-                A + B + C;
-
-            grandTotal +=
-                total;
-
-            const tr =
-                document.createElement(
-                    "tr"
-                );
-
-            tr.innerHTML = `
-
-                <td>${mc}</td>
-
-                <td>
-                    ${formatAngka(A)}
-                </td>
-
-                <td>
-                    ${formatAngka(B)}
-                </td>
-
-                <td>
-                    ${formatAngka(C)}
-                </td>
-
-                <td>
-                    ${formatAngka(total)}
-                </td>
-
-                <td>
-                    0%
-                </td>
-
-            `;
-
-            tbody.appendChild(
-                tr
-            );
-
-        }
-    );
-
-    keys.forEach(
-        (mc, index) => {
-
-            const row =
-                tbody.children[index];
-
-            const total =
-                mesinData[mc].A +
-                mesinData[mc].B +
-                mesinData[mc].C;
-
-            const persen =
-                grandTotal > 0
-                    ? total /
-                      grandTotal *
-                      100
-                    : 0;
-
-            row.children[5]
-                .textContent =
-                persen.toFixed(2) + "%";
-
-        }
-    );
-
-    const totalRow =
-        document.createElement(
-            "tr"
-        );
-
-    totalRow.className =
-        "total-row";
-
+    const totalRow = document.createElement("tr");
+    totalRow.className = "total-row";
     totalRow.innerHTML = `
-
         <td>TOTAL</td>
-
-        <td>
-            ${formatAngka(
-                keys.reduce(
-                    (sum, mc) =>
-                        sum +
-                        mesinData[mc].A,
-                    0
-                )
-            )}
-        </td>
-
-        <td>
-            ${formatAngka(
-                keys.reduce(
-                    (sum, mc) =>
-                        sum +
-                        mesinData[mc].B,
-                    0
-                )
-            )}
-        </td>
-
-        <td>
-            ${formatAngka(
-                keys.reduce(
-                    (sum, mc) =>
-                        sum +
-                        mesinData[mc].C,
-                    0
-                )
-            )}
-        </td>
-
-        <td>
-            ${formatAngka(
-                grandTotal
-            )}
-        </td>
-
-        <td>
-            100.00%
-        </td>
-
+        <td>${formatAngka(totalA)}</td>
+        <td>${formatAngka(totalB)}</td>
+        <td>${formatAngka(totalC)}</td>
+        <td>${formatAngka(grandTotal)}</td>
+        <td>100.00%</td>
     `;
+    frag.appendChild(totalRow);
 
-    tbody.appendChild(
-        totalRow
-    );
-
+    tbody.innerHTML = "";
+    tbody.appendChild(frag);
 }
 
 function updateFilterSummary() {
+    const area = document.getElementById("filterSummaryContent");
+    const tanggalDari = document.getElementById("tanggalDari").value;
+    const tanggalSampai = document.getElementById("tanggalSampai").value;
 
-    const area =
-        document.getElementById(
-            "filterSummaryContent"
-        );
-
-    const tanggalDari =
-        document.getElementById(
-            "tanggalDari"
-        ).value;
-
-    const tanggalSampai =
-        document.getElementById(
-            "tanggalSampai"
-        ).value;
-
-    let html = "";
-
-    let teksTanggal =
-        "Semua";
-
-    if (
-        tanggalDari &&
-        tanggalSampai
-    ) {
-
-        teksTanggal =
-            formatTanggalInput(
-                tanggalDari
-            )
-            +
-            " s/d " +
-            formatTanggalInput(
-                tanggalSampai
-            );
-
+    let teksTanggal = "Semua";
+    if (tanggalDari && tanggalSampai) {
+        teksTanggal = formatTanggalInput(tanggalDari) + " s/d " + formatTanggalInput(tanggalSampai);
+    } else if (tanggalDari) {
+        teksTanggal = "Mulai " + formatTanggalInput(tanggalDari);
+    } else if (tanggalSampai) {
+        teksTanggal = "Sampai " + formatTanggalInput(tanggalSampai);
     }
 
-    else if (
-        tanggalDari
-    ) {
-
-        teksTanggal =
-            "Mulai " +
-            formatTanggalInput(
-                tanggalDari
-            );
-
-    }
-
-    else if (
-        tanggalSampai
-    ) {
-
-        teksTanggal =
-            "Sampai " +
-            formatTanggalInput(
-                tanggalSampai
-            );
-
-    }
-
-    html += `
-
+    let html = `
         <div class="filter-tag">
             <span>Tanggal:</span>
             ${teksTanggal}
         </div>
-
     `;
 
     const filters = [
-
-        {
-            nama: "Grup",
-            id: "filterGrup"
-        },
-
-        {
-            nama: "Kode Produk",
-            id: "filterKode"
-        },
-
-        {
-            nama: "Warna Ground",
-            id: "filterWarna"
-        },
-
-        {
-            nama: "Motif",
-            id: "filterMotif"
-        },
-
-        {
-            nama: "Mc",
-            id: "filterMc"
-        }
-
+        { nama: "Grup", id: "filterGrup" },
+        { nama: "Kode Produk", id: "filterKode" },
+        { nama: "Warna Ground", id: "filterWarna" },
+        { nama: "Motif", id: "filterMotif" },
+        { nama: "Mc", id: "filterMc" }
     ];
 
-    filters.forEach(
-        filter => {
-
-            const checked =
-                document.querySelectorAll(
-                    `#${filter.id} input:checked`
-                );
-
-            if (
-                checked.length > 0
-            ) {
-
-                const values =
-                    [
-                        ...checked
-                    ].map(
-                        input =>
-                            input.value
-                    );
-
-                html += `
-
-                    <div class="filter-tag">
-
-                        <span>
-                            ${filter.nama}:
-                        </span>
-
-                        ${values.join(", ")}
-
-                    </div>
-
-                `;
-
-            }
-
+    for (let i = 0; i < filters.length; i++) {
+        const filter = filters[i];
+        const checked = document.querySelectorAll(`#${filter.id} input:checked`);
+        if (checked.length > 0) {
+            const values = Array.from(checked).map(input => input.value);
+            html += `
+                <div class="filter-tag">
+                    <span>${filter.nama}:</span>
+                    ${values.join(", ")}
+                </div>
+            `;
         }
-    );
-
-    if (filterTerkunci) {
-
-        html += `
-
-            <div class="filter-tag">
-
-                <span>Status:</span>
-                🔒 Terkunci
-
-            </div>
-
-        `;
-
     }
 
-    area.innerHTML =
-        html;
+    if (filterTerkunci) {
+        html += `
+            <div class="filter-tag">
+                <span>Status:</span>
+                🔒 Terkunci
+            </div>
+        `;
+    }
 
+    area.innerHTML = html;
 }
 
 async function resetFilter() {
-
-    clearTimeout(
-        timerSimpanFilter
-    );
+    clearTimeout(timerSimpanFilter);
 
     try {
         localStorage.removeItem(LOCAL_FILTER_KEY);
@@ -4442,417 +3121,202 @@ async function resetFilter() {
         console.log("Gagal menghapus filter HP:", error);
     }
 
-    setFilterLock(
-        false
-    );
-
-    sedangMemulihkanFilter =
-        true;
+    setFilterLock(false);
+    sedangMemulihkanFilter = true;
 
     try {
+        document.getElementById("tanggalDari").value = "";
+        document.getElementById("tanggalSampai").value = "";
 
-        document.getElementById(
-            "tanggalDari"
-        ).value =
-            "";
+        document.querySelectorAll(".multi-options input").forEach(checkbox => {
+            checkbox.checked = false;
+        });
 
-        document.getElementById(
-            "tanggalSampai"
-        ).value =
-            "";
-
-        document.querySelectorAll(
-            ".multi-options input"
-        ).forEach(
-            checkbox => {
-
-                checkbox.checked =
-                    false;
-
-            }
-        );
-
-        document.querySelectorAll(
-            ".filter-search"
-        ).forEach(
-            input => {
-
-                input.value =
-                    "";
-
-                const area =
-                    input
-                    .parentElement
-                    .querySelector(
-                        ".multi-options"
-                    );
-
-                if (area) {
-
-                    area
-                        .querySelectorAll(
-                            "label"
-                        )
-                        .forEach(
-                            label => {
-
-                                label.style.display =
-                                    "block";
-
-                            }
-                        );
-
-                }
-
-            }
-        );
-
-    }
-
-    finally {
-
-        sedangMemulihkanFilter =
-            false;
-
-    }
-
-    terapkanSemuaFilter(
-        false
-    );
-
-    setFilterLock(
-        false
-    );
-
-    updateFilterSummary();
-
-}
-
-/* =====================================================
-   EXPORT DASHBOARD KE JPG — SCREENSHOT-LIKE HD & CEPAT
-===================================================== */
-function siapkanLibraryJpg() {
-    if (typeof window.html2canvas === "function") {
-        return Promise.resolve();
-    }
-    return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Gagal memuat modul JPG. Periksa koneksi internet."));
-        document.head.appendChild(script);
-    });
-}
-
-async function exportDashboardJPG() {
-    const tombol = document.getElementById("btnExportJpg");
-    if (!tombol) return;
-
-    const teksAwal = tombol.textContent;
-    const posisiScrollX = window.scrollX;
-    const posisiScrollY = window.scrollY;
-
-    const wadahScroll = Array.from(document.querySelectorAll(".chart-wrapper, .table-wrapper, .data-wrapper"))
-        .map(el => ({
-            el,
-            left: el.scrollLeft,
-            top: el.scrollTop
-        }));
-
-    const modalHarian = document.getElementById("modalProduksiHarian");
-    const modalTerbuka = modalHarian && modalHarian.classList.contains("show");
-
-    try {
-        tombol.disabled = true;
-        tombol.textContent = "JPG...";
-
-        await siapkanLibraryJpg();
-
-        document.body.classList.add("jpg-capture-mode");
-
-        await new Promise(resolve => requestAnimationFrame(resolve));
-
-        const targetElemen = modalTerbuka ? modalHarian : document.body;
-        const lebarTarget = modalTerbuka
-            ? window.innerWidth
-            : document.documentElement.clientWidth;
-        const tinggiTarget = modalTerbuka
-            ? window.innerHeight
-            : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-
-        const dpr = Math.max(window.devicePixelRatio || 2, 2);
-        const totalPiksel = lebarTarget * tinggiTarget * dpr * dpr;
-        const skalaHD = totalPiksel > 24000000 ? 1.75 : Math.min(dpr, 3);
-
-        const hasilCanvas = await window.html2canvas(targetElemen, {
-            backgroundColor: "#142230",
-            scale: skalaHD,
-            width: lebarTarget,
-            height: tinggiTarget,
-            windowWidth: lebarTarget,
-            windowHeight: modalTerbuka ? window.innerHeight : tinggiTarget,
-            scrollX: 0,
-            scrollY: modalTerbuka ? -posisiScrollY : 0,
-            x: 0,
-            y: 0,
-            useCORS: true,
-            allowTaint: false,
-            logging: false,
-            imageTimeout: 5000,
-            ignoreElements: (el) => {
-                if (el.hasAttribute && el.hasAttribute("data-html2canvas-ignore")) return true;
-                if (el.id === "loading" && el.style.display === "none") return true;
-                return false;
-            },
-            onclone: (docClone) => {
-                const cloneWadah = docClone.querySelectorAll(".chart-wrapper, .table-wrapper, .data-wrapper");
-                cloneWadah.forEach((elClone, idx) => {
-                    if (wadahScroll[idx]) {
-                        elClone.scrollLeft = wadahScroll[idx].left;
-                        elClone.scrollTop = wadahScroll[idx].top;
-                    }
+        document.querySelectorAll(".filter-search").forEach(input => {
+            input.value = "";
+            const area = input.parentElement.querySelector(".multi-options");
+            if (area) {
+                area.querySelectorAll("label").forEach(label => {
+                    label.style.display = "block";
                 });
-
-                docClone.body.style.backgroundImage = "none";
-                docClone.body.style.backgroundColor = "#142230";
             }
         });
-
-        const blob = await new Promise((resolve, reject) => {
-            hasilCanvas.toBlob(
-                hasil => hasil
-                    ? resolve(hasil)
-                    : reject(new Error("Gagal mengonversi gambar ke JPG.")),
-                "image/jpeg",
-                0.96
-            );
-        });
-
-        const urlObj = window.URL || window.webkitURL;
-        const urlGambar = urlObj.createObjectURL(blob);
-        const link = document.createElement("a");
-        const tanggal = new Date().toISOString().slice(0, 10);
-
-        link.href = urlGambar;
-        link.download = "DASHBOARD-PRODUKSI-" + tanggal + ".jpg";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => urlObj.revokeObjectURL(urlGambar), 15000);
-
-    } catch (error) {
-        alert("Export JPG gagal: " + (error && error.message ? error.message : error));
     } finally {
-        document.body.classList.remove("jpg-capture-mode");
-        window.scrollTo(posisiScrollX, posisiScrollY);
-        tombol.disabled = false;
-        tombol.textContent = teksAwal;
+        sedangMemulihkanFilter = false;
     }
+
+    terapkanSemuaFilter(false);
+    setFilterLock(false);
+    updateFilterSummary();
 }
 
 function inisialisasiFilter() {
+    const container = document.getElementById("filterContainer");
+    container.innerHTML = "";
 
-    const container =
-        document.getElementById(
-            "filterContainer"
-        );
+    buatFilter("Grup", "grup", "filterGrup");
+    buatFilter("Kode Produk", "kode", "filterKode");
+    buatFilter("Warna Ground / Warna Blok", "warna", "filterWarna");
+    buatFilter("Motif", "motif", "filterMotif");
+    buatFilter("Mc", "mc", "filterMc");
 
-    container.innerHTML =
-        "";
+    setFilterLock(false);
+}
 
-    buatFilter(
-        "Grup",
-        1,
-        "filterGrup"
-    );
+async function fetchBatchSupabase(offset, limit) {
+    const endpoint =
+        `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
+        `?select=shift,grup,kode_produk,warna_ground_blok,motif,qty_pcs,mc,tanggal,timestamp,jenis_print` +
+        `&order=id.asc` +
+        `&limit=${limit}&offset=${offset}`;
 
-    buatFilter(
-        "Kode Produk",
-        2,
-        "filterKode"
-    );
+    const response = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Accept": "application/json",
+            "Prefer": offset === 0 ? "count=exact" : "count=none"
+        }
+    });
 
-    buatFilter(
-        "Warna Ground / Warna Blok",
-        3,
-        "filterWarna"
-    );
+    if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errText}`);
+    }
 
-    buatFilter(
-        "Motif",
-        4,
-        "filterMotif"
-    );
+    let totalCount = null;
+    if (offset === 0) {
+        const contentRange = response.headers.get("content-range");
+        if (contentRange && contentRange.includes("/")) {
+            const totalStr = contentRange.split("/")[1];
+            const parsedTotal = Number(totalStr);
+            if (!isNaN(parsedTotal)) {
+                totalCount = parsedTotal;
+            }
+        }
+    }
 
-    buatFilter(
-        "Mc",
-        6,
-        "filterMc"
-    );
-
-    setFilterLock(
-        false
-    );
-
+    const rows = await response.json();
+    return { rows, totalCount };
 }
 
 async function fetchSemuaBarisSupabase() {
-
     const batchSize = 1000;
-    let offset = 0;
-    let semuaBaris = [];
+    const firstBatch = await fetchBatchSupabase(0, batchSize);
+    let semuaBaris = Array.isArray(firstBatch.rows) ? firstBatch.rows : [];
 
-    while (true) {
+    if (semuaBaris.length < batchSize) {
+        return semuaBaris;
+    }
 
-        const endpoint =
-            `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
-            `?select=id,timestamp,shift,grup,kode_produk,warna_ground_blok,motif,qty_pcs,mc,tanggal,jenis_print,source_row` +
-            `&order=id.asc` +
-            `&limit=${batchSize}&offset=${offset}`;
-
-        const response = await fetch(
-            endpoint,
-            {
-                method: "GET",
-                headers: {
-                    "apikey": SUPABASE_PUBLISHABLE_KEY,
-                    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                    "Accept": "application/json"
-                }
+    // Jika total baris diketahui dari Content-Range, ambil sisa batch secara paralel
+    if (firstBatch.totalCount && firstBatch.totalCount > batchSize) {
+        const promises = [];
+        for (let offset = batchSize; offset < firstBatch.totalCount; offset += batchSize) {
+            promises.push(fetchBatchSupabase(offset, batchSize));
+        }
+        const results = await Promise.all(promises);
+        for (let i = 0; i < results.length; i++) {
+            if (Array.isArray(results[i].rows) && results[i].rows.length > 0) {
+                semuaBaris = semuaBaris.concat(results[i].rows);
             }
-        );
-
-        if (!response.ok) {
-            const errText = await response.text();
-            throw new Error(`HTTP ${response.status}: ${errText}`);
         }
+        return semuaBaris;
+    }
 
-        const rows = await response.json();
-
-        if (!Array.isArray(rows) || rows.length === 0) {
-            break;
+    // Fallback paralel bertahap jika totalCount tidak diekspos server
+    let offset = batchSize;
+    const concurrency = 4;
+    while (true) {
+        const promises = [];
+        for (let c = 0; c < concurrency; c++) {
+            promises.push(fetchBatchSupabase(offset + c * batchSize, batchSize));
         }
-
-        semuaBaris = semuaBaris.concat(rows);
-
-        if (rows.length < batchSize) {
-            break;
+        const results = await Promise.all(promises);
+        let selesai = false;
+        for (let i = 0; i < results.length; i++) {
+            const r = results[i].rows;
+            if (!Array.isArray(r) || r.length === 0) {
+                selesai = true;
+                break;
+            }
+            semuaBaris = semuaBaris.concat(r);
+            if (r.length < batchSize) {
+                selesai = true;
+                break;
+            }
         }
-
-        offset += batchSize;
-
+        if (selesai) break;
+        offset += concurrency * batchSize;
     }
 
     return semuaBaris;
-
 }
 
 async function ambilData() {
-
-    const loading =
-        document.getElementById(
-            "loading"
-        );
+    const loading = document.getElementById("loading");
 
     try {
+        loading.style.display = "block";
 
-        loading.style.display =
-            "block";
+        const rows = await fetchSemuaBarisSupabase();
 
-        const rows =
-            await fetchSemuaBarisSupabase();
+        // Pre-compute seluruh nilai tanggal, grup, dan angka sekali saja saat load
+        const dataSiap = new Array(rows.length);
+        for (let i = 0; i < rows.length; i++) {
+            const item = rows[i];
+            const rawTanggal = item.timestamp || item.tanggal || "";
+            const p = getTanggalProduksiParts(rawTanggal);
+            const grupStr = item.grup !== null && item.grup !== undefined ? String(item.grup) : "";
 
-        semuaData =
-            rows.map(item => [
-                item.shift ?? "",
-                item.grup ?? "",
-                item.kode_produk ?? "",
-                item.warna_ground_blok ?? "",
-                item.motif ?? "",
-                item.qty_pcs ?? 0,
-                item.mc ?? "",
-                item.timestamp || item.tanggal || "",
-                item.jenis_print ?? ""
-            ]);
+            dataSiap[i] = {
+                shift: item.shift ?? "",
+                grup: grupStr,
+                grupNorm: normalisasiGrup(grupStr),
+                kode: item.kode_produk !== null && item.kode_produk !== undefined ? String(item.kode_produk) : "",
+                warna: item.warna_ground_blok !== null && item.warna_ground_blok !== undefined ? String(item.warna_ground_blok) : "",
+                motif: item.motif !== null && item.motif !== undefined ? String(item.motif) : "",
+                qty: Number(item.qty_pcs) || 0,
+                mc: item.mc !== null && item.mc !== undefined ? String(item.mc).trim() : "",
+                jenisPrint: item.jenis_print ?? "",
+                tahun: p ? p.tahun : null,
+                bulan: p ? p.bulan : null,
+                tanggal: p ? p.tanggal : null,
+                tanggalKey: p ? p.key : null,
+                tanggalText: p ? p.text : String(rawTanggal)
+            };
+        }
 
-        dataTampil =
-            semuaData;
+        semuaData = dataSiap;
+        dataTampil = semuaData;
 
         isiFilterTahunChart();
         inisialisasiFilter();
 
-        let filterTersimpan =
-            ambilFilterDariHP();
+        const filterTersimpan = ambilFilterDariHP();
 
-        if (
-            filterTersimpan
-        ) {
+        if (filterTersimpan) {
+            terapkanFilterTersimpan(filterTersimpan);
+            terapkanSemuaFilter(false);
 
-            terapkanFilterTersimpan(
-                filterTersimpan
-            );
+            const harusTerkunci = typeof filterTersimpan.locked === "boolean"
+                ? filterTersimpan.locked
+                : adaFilterAktif();
 
-            terapkanSemuaFilter(
-                false
-            );
-
-            let harusTerkunci;
-
-            if (
-                typeof filterTersimpan.locked ===
-                "boolean"
-            ) {
-
-                harusTerkunci =
-                    filterTersimpan.locked;
-
-            }
-
-            else {
-
-                harusTerkunci =
-                    adaFilterAktif();
-
-            }
-
-            setFilterLock(
-                harusTerkunci
-            );
-
+            setFilterLock(harusTerkunci);
             updateFilterSummary();
-
-        }
-
-        else {
-
-            filterTerkunci =
-                false;
-
+        } else {
+            filterTerkunci = false;
             refreshSemuaTampilan();
-
-            setFilterLock(
-                false
-            );
-
+            setFilterLock(false);
         }
 
-        loading.style.display =
-            "none";
-
+        loading.style.display = "none";
+    } catch (error) {
+        console.error(error);
+        loading.textContent = "❌ Gagal mengambil data dari Supabase. Periksa URL, Key, dan RLS policy.";
     }
-
-    catch (error) {
-
-        console.error(
-            error
-        );
-
-        loading.textContent =
-            "❌ Gagal mengambil data dari Supabase. Periksa URL, Key, dan RLS policy.";
-
-    }
-
 }
 
 ambilData();
