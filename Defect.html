@@ -344,37 +344,31 @@ body{
 }
 
 /* =====================================================
-   FILTER
+   FILTER RAPI & COMPACT DROPDOWN (EXPAND SAAT DIKLIK)
 ===================================================== */
 
 .filter-card{
     background:var(--card);
-
     border:1px solid var(--border);
-
     border-radius:16px;
-
-    padding:12px 16px 16px 16px;
-
+    padding:12px 16px;
     margin-bottom:18px;
-
-    box-shadow:
-        0 5px 20px rgba(15,23,42,.05);
+    box-shadow:0 5px 20px rgba(15,23,42,.05);
 }
 
 .filter-header{
     display:flex;
     justify-content:space-between;
     align-items:center;
-
     gap:10px;
-
     margin-bottom:12px;
+    flex-wrap:wrap;
 }
 
 .filter-title{
-    font-size:17px;
+    font-size:16px;
     font-weight:900;
+    color:#1e293b;
 }
 
 .filter-hint{
@@ -392,13 +386,14 @@ body{
 .field{
     display:flex;
     flex-direction:column;
-    gap:6px;
+    gap:5px;
+    position:relative;
 }
 
 .field label{
     font-size:12px;
     font-weight:800;
-    color:var(--muted);
+    color:#475569;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -406,136 +401,223 @@ body{
 
 .field label .opt-badge{
     font-size:10px;
-    font-weight:700;
+    font-weight:800;
     color:#2563eb;
     background:#eff6ff;
     padding:2px 6px;
     border-radius:6px;
 }
 
-.field input,
-.field select{
+.field input[type="date"]{
     width:100%;
-    min-height:40px;
-
+    height:42px;
     border:1px solid var(--border);
-
     border-radius:9px;
-
-    padding:8px 10px;
-
-    background:white;
+    padding:0 11px;
+    background:#ffffff;
     color:var(--text);
-
     outline:none;
     font-size:13px;
-    font-weight:600;
+    font-weight:700;
+    font-family:inherit;
 }
 
-.field select[multiple]{
-    min-height:115px;
-    height:115px;
-    max-height:180px;
-    overflow-y:auto;
-    display:block;
+.field input[type="date"]:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
+}
+
+/* Custom Compact Multi-Select Dropdown */
+.multi-dropdown{
+    position:relative;
     width:100%;
-    padding:4px 6px;
-    -webkit-overflow-scrolling:touch;
 }
 
-.field select[multiple] option{
-    padding:6px 8px;
-    min-height:28px;
+.multi-trigger{
+    width:100%;
+    height:42px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:0 11px;
+    background:#ffffff;
+    color:var(--text);
     font-size:13px;
     font-weight:700;
-    color:#1e293b;
-    border-radius:5px;
-    margin-bottom:2px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    cursor:pointer;
+    text-align:left;
+    transition:border-color .15s, box-shadow .15s;
 }
 
-.field select[multiple] option:checked{
-    background:#2563eb linear-gradient(0deg, #2563eb 0%, #2563eb 100%);
-    color:#ffffff;
+.multi-trigger:hover{
+    border-color:#94a3b8;
 }
 
-.field select[multiple] option:disabled{
-    color:#94a3b8;
-    font-style:italic;
-}
-
-.field input:focus,
-.field select:focus{
+.multi-dropdown.open .multi-trigger{
     border-color:var(--primary);
-
-    box-shadow:
-        0 0 0 3px rgba(37,99,235,.10);
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
 }
 
-/* =====================================================
-   FILTER SEARCH / TELUSURI
-===================================================== */
+.multi-trigger-text{
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#64748b;
+}
+
+.multi-trigger-text.has-value{
+    color:#1d4ed8;
+    font-weight:800;
+}
+
+.multi-trigger-arrow{
+    font-size:11px;
+    color:#64748b;
+    transition:transform .15s;
+    flex-shrink:0;
+}
+
+.multi-dropdown.open .multi-trigger-arrow{
+    transform:rotate(180deg);
+    color:var(--primary);
+}
+
+/* Panel Popover saat diklik */
+.multi-panel{
+    display:none;
+    position:absolute;
+    top:calc(100% + 5px);
+    left:0;
+    right:0;
+    z-index:120;
+    background:#ffffff;
+    border:1px solid #cbd5e1;
+    border-radius:11px;
+    box-shadow:0 14px 30px rgba(15,23,42,.18);
+    padding:8px;
+}
+
+.multi-dropdown.open .multi-panel{
+    display:block;
+}
 
 .filter-search-wrap{
-    display:block;
     position:relative;
+    margin-bottom:6px;
 }
 
 .filter-search{
     width:100%;
-
-    min-height:36px;
-
+    height:34px;
     border:1px solid var(--border);
-
     border-radius:8px;
-
-    padding:7px 10px 7px 30px;
-
+    padding:5px 10px 5px 29px;
     background:#f8fafc;
-
     color:var(--text);
-
     outline:none;
-
     font-size:12px;
-
     font-weight:600;
 }
 
 .filter-search:focus{
-    background:white;
-
+    background:#ffffff;
     border-color:var(--primary);
-
-    box-shadow:
-        0 0 0 3px rgba(37,99,235,.10);
 }
 
 .filter-search-icon{
     position:absolute;
-
-    left:10px;
-    top:18px;
-
+    left:9px;
+    top:50%;
     transform:translateY(-50%);
-
-    font-size:13px;
-
+    font-size:12px;
     pointer-events:none;
-
     opacity:.65;
 }
 
-.filter-search-count{
-    font-size:10px;
+.multi-panel-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:2px 2px 6px 2px;
+    border-bottom:1px solid #f1f5f9;
+    margin-bottom:4px;
+    font-size:11px;
+}
 
+.multi-search-count{
     color:var(--muted);
-
     font-weight:700;
+}
 
-    margin-top:3px;
+.multi-clear-mini{
+    background:none;
+    border:none;
+    color:#dc2626;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    padding:2px 4px;
+}
 
-    min-height:13px;
+.multi-clear-mini:hover{
+    text-decoration:underline;
+}
+
+.multi-options-list{
+    max-height:190px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    -webkit-overflow-scrolling:touch;
+}
+
+.multi-option-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 8px;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:12.5px;
+    font-weight:700;
+    color:#1e293b;
+    user-select:none;
+}
+
+.multi-option-item:hover{
+    background:#f1f5f9;
+}
+
+.multi-option-item.selected{
+    background:#eff6ff;
+    color:#1d4ed8;
+}
+
+.multi-option-item input[type="checkbox"]{
+    width:15px;
+    height:15px;
+    accent-color:#2563eb;
+    margin:0;
+    cursor:pointer;
+    flex-shrink:0;
+}
+
+.multi-option-item span{
+    overflow-wrap:anywhere;
+    line-height:1.25;
+}
+
+.multi-empty-msg{
+    padding:12px 8px;
+    text-align:center;
+    font-size:12px;
+    color:#94a3b8;
+    font-weight:700;
 }
 
 /* =====================================================
@@ -546,16 +628,7 @@ body{
     display:flex;
     gap:8px;
     flex-wrap:wrap;
-
     margin-top:14px;
-}
-
-.filter-chips{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-
-    margin-top:12px;
 }
 
 .active-filter-bar{
@@ -563,10 +636,7 @@ body{
     gap:7px;
     flex-wrap:wrap;
     align-items:center;
-
     min-height:20px;
-
-    margin-bottom:6px;
 }
 
 .active-filter-label{
@@ -578,16 +648,11 @@ body{
 .chip{
     background:#eff6ff;
     color:#1d4ed8;
-
-    padding:6px 9px;
-
+    padding:5px 9px;
     border-radius:999px;
-
     font-size:11px;
     font-weight:800;
-
-    box-shadow:
-        0 2px 5px rgba(37,99,235,.08);
+    box-shadow:0 2px 5px rgba(37,99,235,.08);
 }
 
 /* =====================================================
@@ -1317,7 +1382,7 @@ body{
 }
 
 /* =====================================================
-   MATRIX MESIN × JENIS DEFECT
+   MATRIX MESIN × JENIS DEFECT (FIT LEBAR LAYAR TANPA SCROLL)
 ===================================================== */
 
 .matrix-card{
@@ -1325,7 +1390,7 @@ body{
     overflow:hidden;
 
     margin-top:22px;
-    padding:20px;
+    padding:18px;
 
     border-radius:18px;
 
@@ -1347,40 +1412,29 @@ body{
 
 .matrix-card::before{
     content:"";
-
     position:absolute;
-
     left:0;
     right:0;
     top:0;
-
     height:8px;
-
     background:
         linear-gradient(
             180deg,
             rgba(255,255,255,.95),
             rgba(255,255,255,.15)
         );
-
     opacity:.8;
-
     pointer-events:none;
 }
 
 .matrix-card::after{
     content:"";
-
     position:absolute;
-
     width:180px;
     height:180px;
-
     right:-70px;
     top:-90px;
-
     border-radius:50%;
-
     background:
         radial-gradient(
             circle,
@@ -1388,21 +1442,16 @@ body{
             rgba(255,255,255,.18) 38%,
             transparent 72%
         );
-
     pointer-events:none;
 }
 
 .matrix-title{
     position:relative;
     z-index:1;
-
     color:#5b3a00;
-
-    font-size:18px;
+    font-size:22px;
     font-weight:1000;
-
     text-align:center;
-
     text-shadow:
         0 1px 0 rgba(255,255,255,.65),
         0 2px 2px rgba(80,50,0,.22);
@@ -1411,50 +1460,35 @@ body{
 .matrix-subtitle{
     position:relative;
     z-index:1;
-
     margin-top:4px;
     margin-bottom:14px;
-
     text-align:center;
-
     color:#76520a;
-
-    font-size:12px;
+    font-size:14px;
     font-weight:800;
 }
 
 .matrix-wrap{
     position:relative;
     z-index:1;
-
     width:100%;
-
-    overflow-x:auto;
-
+    overflow:hidden;
     border-radius:12px;
-
-    box-shadow:
-        0 5px 12px rgba(65,42,5,.22);
+    box-shadow:0 5px 12px rgba(65,42,5,.22);
 }
 
 .matrix-table{
     width:100%;
-
-    min-width:720px;
-
+    min-width:0 !important;
+    table-layout:fixed;
     border-collapse:separate;
     border-spacing:0;
-
-    overflow:hidden;
-
     background:#ffe98a;
-
     border:1px solid #8d6218;
 }
 
 .matrix-table th{
-    padding:11px 10px;
-
+    padding:9px 4px;
     background:
         linear-gradient(
             180deg,
@@ -1462,87 +1496,71 @@ body{
             #704507 48%,
             #553000 100%
         );
-
     color:#fff8dc;
-
-    font-size:12px;
+    font-size:14px;
     font-weight:1000;
-
     text-align:center;
-
     border-right:1px solid rgba(255,235,170,.28);
     border-bottom:1px solid #4b2c00;
-
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,.20),
         0 2px 3px rgba(70,40,0,.25);
+    word-break:break-word;
+    overflow-wrap:break-word;
+    line-height:1.15;
 }
 
 .matrix-table th:first-child{
-    position:sticky;
-    left:0;
-    z-index:3;
-
-    min-width:190px;
-
+    width:28%;
     text-align:left;
+    padding-left:8px;
 }
 
 .matrix-table td{
-    padding:9px 10px;
-
+    padding:7px 3px;
     background:
         linear-gradient(
             180deg,
             #fff3a8 0%,
             #ffe47a 100%
         );
-
     color:#513500;
-
-    font-size:12px;
+    font-size:13px;
     font-weight:850;
-
     text-align:center;
-
     border-right:1px solid rgba(116,77,12,.45);
     border-bottom:1px solid rgba(116,77,12,.45);
+    vertical-align:middle;
 }
 
+/* Kolom Jenis Defect di-wrap agar muat lebar layar */
 .matrix-table td:first-child{
-    position:sticky;
-    left:0;
-    z-index:2;
-
+    width:28%;
     text-align:left;
-
+    padding:7px 6px 7px 8px;
     background:
         linear-gradient(
             180deg,
             #ffe98f 0%,
             #f5cf54 100%
         );
-
     font-weight:1000;
-
-    box-shadow:
-        4px 0 7px rgba(70,45,5,.12);
+    white-space:normal !important;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    line-height:1.22;
 }
 
 .matrix-value{
     display:inline-flex;
-    font-size:14px;
-
+    font-size:13px;
     align-items:center;
     justify-content:center;
-
-    min-width:38px;
-    min-height:28px;
-
-    padding:4px 8px;
-
-    border-radius:8px;
-
+    width:100%;
+    max-width:100%;
+    min-height:26px;
+    padding:3px 3px;
+    border-radius:6px;
     background:
         linear-gradient(
             145deg,
@@ -1550,17 +1568,18 @@ body{
             #f6d75d 55%,
             #c99718 100%
         );
-
     border:1px solid #9b6b13;
-
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,.8),
-        0 2px 4px rgba(70,45,5,.22);
+        0 2px 3px rgba(70,45,5,.20);
+    color:#3a2400;
+    font-weight:900;
+    line-height:1.1;
+    word-break:break-word;
 }
 
 .matrix-value.zero{
     opacity:.48;
-
     background:
         linear-gradient(
             145deg,
@@ -1573,7 +1592,7 @@ body{
     box-shadow:
         inset 0 1px 2px rgba(255,255,255,.65),
         0 0 0 2px rgba(230,173,33,.45),
-        0 4px 8px rgba(70,45,5,.30);
+        0 3px 6px rgba(70,45,5,.28);
 }
 
 .matrix-table thead th:last-child{
@@ -1590,109 +1609,136 @@ body{
 .matrix-grand-total .matrix-value{
     background:linear-gradient(145deg,#fffdf0 0%,#f1df9b 100%);
     border-color:#b28a32;
-    color:#654916;
+    color:#3a2400;
     font-weight:1000;
 }
 
 .matrix-empty{
     padding:18px !important;
-
     text-align:center !important;
-
     color:#755615 !important;
-
     font-weight:900 !important;
 }
 
+/* Baris Total Matrix — Angka & Teks Warna Hitam */
 .matrix-table .matrix-total-row td{
     background:
         linear-gradient(
             145deg,
-            #9b6b32,
-            #70451f
+            #f3d574,
+            #d6a734
         ) !important;
-
-    color:#ffffff !important;
-
-    font-weight:900 !important;
-
-    border-top:
-        2px solid
-        rgba(255,255,255,.55) !important;
-
-    border-bottom:
-        2px solid
-        rgba(70,40,15,.55) !important;
+    color:#000000 !important;
+    font-weight:950 !important;
+    border-top:2px solid #70451f !important;
+    border-bottom:2px solid #70451f !important;
 }
 
+.matrix-table tbody tr.matrix-total-row td:first-child,
 .matrix-table tbody tr.matrix-total-row td:last-child{
-    background:linear-gradient(145deg,#9b6b32,#70451f) !important;
-    color:#ffffff !important;
+    background:
+        linear-gradient(
+            145deg,
+            #f3d574,
+            #d6a734
+        ) !important;
+    color:#000000 !important;
+}
+
+.matrix-table tbody tr.matrix-total-row .matrix-value{
+    color:#000000 !important;
+    font-weight:1000 !important;
+    background:linear-gradient(145deg,#ffffff 0%,#fef3c7 100%) !important;
+    border-color:#5c3d08 !important;
+    text-shadow:none !important;
 }
 
 @media(max-width:700px){
 
     .matrix-card{
-        padding:14px;
+        padding:10px 8px;
         margin-top:16px;
+        border-radius:14px;
     }
 
     .matrix-title{
-        font-size:20px;
+        font-size:17px;
+        line-height:1.25;
     }
 
     .matrix-subtitle{
-        font-size:13px;
+        font-size:12px;
+        margin-bottom:10px;
     }
 
     .matrix-table{
-        min-width:680px;
+        width:100% !important;
+        min-width:0 !important;
+        table-layout:fixed;
     }
 
     .matrix-table th{
-        font-size:17px !important;
-        line-height:1.2;
-        padding:11px 8px;
-    }
-
-    .matrix-table thead th{
-        font-size:17px !important;
-        transform:none !important;
+        font-size:10px !important;
+        line-height:1.15;
+        padding:7px 2px;
+        letter-spacing:0;
     }
 
     .matrix-table th:first-child{
-        min-width:105px;
-        max-width:125px;
-        font-size:17px !important;
+        width:26% !important;
+        min-width:0 !important;
+        max-width:none !important;
+        padding-left:5px;
+        font-size:10px !important;
         white-space:normal;
-        overflow-wrap:anywhere;
+        word-break:break-word;
     }
 
     .matrix-table td{
-        font-size:16px !important;
-        padding:9px 7px;
+        font-size:10.5px !important;
+        padding:5px 2px;
     }
 
     .matrix-table td:first-child{
-        min-width:105px;
-        max-width:125px;
-        white-space:normal;
+        width:26% !important;
+        min-width:0 !important;
+        max-width:none !important;
+        padding:5px 3px 5px 5px;
+        white-space:normal !important;
+        word-break:break-word;
         overflow-wrap:anywhere;
-        line-height:1.2;
-        font-size:16px !important;
+        line-height:1.18;
+        font-size:10.5px !important;
     }
 
     .matrix-value{
-        font-size:16px !important;
+        font-size:10px !important;
         font-weight:900;
-        min-width:44px;
-        min-height:31px;
-        padding:5px 7px;
+        min-width:0;
+        width:100%;
+        min-height:22px;
+        padding:2px 2px;
+        border-radius:5px;
+    }
+}
+
+@media(max-width:400px){
+    .matrix-table th{
+        font-size:9px !important;
+        padding:6px 1px;
+    }
+    .matrix-table td:first-child{
+        font-size:9.5px !important;
+        padding:4px 2px 4px 4px;
+    }
+    .matrix-value{
+        font-size:9px !important;
+        padding:2px 1px;
     }
 }
 
 /* =====================================================
-   TABLE
+   TABLE DETAIL
 ===================================================== */
 
 .table-card{
@@ -1746,7 +1792,7 @@ body{
     border-radius:12px;
 }
 
-table{
+.table-card table{
     width:100%;
 
     border-collapse:collapse;
@@ -1754,11 +1800,11 @@ table{
     min-width:1100px;
 }
 
-thead{
+.table-card thead{
     background:#123b63;
 }
 
-th{
+.table-card th{
     text-align:left;
 
     padding:11px 10px;
@@ -1784,7 +1830,7 @@ th{
         0 1px 2px rgba(0,0,0,.25);
 }
 
-td{
+.table-card td{
     padding:10px;
 
     font-size:12px;
@@ -1795,7 +1841,7 @@ td{
     white-space:nowrap;
 }
 
-tbody tr:hover{
+.table-card tbody tr:hover{
     background:#f8fafc;
 }
 
@@ -1896,7 +1942,7 @@ tbody tr:hover{
 }
 
 /* =====================================================
-   MOBILE
+   MOBILE RESPONSIVE
 ===================================================== */
 
 @media(max-width:1100px){
@@ -1928,6 +1974,7 @@ tbody tr:hover{
 
     .filter-grid{
         grid-template-columns:repeat(2,1fr);
+        gap:10px;
     }
 
     .focus-grid{
@@ -1965,8 +2012,51 @@ tbody tr:hover{
 
 @media(max-width:520px){
 
+    .filter-card{
+        padding:12px;
+    }
+
     .filter-grid{
-        grid-template-columns:1fr;
+        grid-template-columns:1fr 1fr;
+        gap:9px;
+    }
+
+    .field label{
+        font-size:11px;
+    }
+
+    .field input[type="date"],
+    .multi-trigger{
+        height:38px;
+        font-size:12px;
+        padding:0 9px;
+    }
+
+    /* Pada layar kecil, panel dropdown full lebar layar agar mudah disentuh */
+    .multi-panel{
+        position:fixed;
+        left:12px;
+        right:12px;
+        top:auto;
+        bottom:14px;
+        max-height:60vh;
+        z-index:999;
+        border-radius:14px;
+        padding:12px;
+        box-shadow:0 18px 40px rgba(15,23,42,.35);
+    }
+
+    .multi-options-list{
+        max-height:38vh;
+    }
+
+    .filter-actions{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
+
+    .filter-actions .btn-danger{
+        grid-column:1 / -1;
     }
 
     .summary-grid{
@@ -2126,7 +2216,7 @@ tbody tr:hover{
 
 
 <!-- =====================================================
-     FILTER
+     FILTER RAPI & COMPACT (MELEBAR HANYA SAAT DIKLIK)
 ===================================================== -->
 
 <div class="filter-card">
@@ -2136,11 +2226,11 @@ id="activeFilterBar"
 class="active-filter-bar">
 </div>
 
-<div id="filterBody" style="display:none; margin-top:12px;">
+<div id="filterBody" style="display:none; margin-top:12px; border-top:1px solid #e2e8f0; padding-top:12px;">
 
 <div class="filter-header">
     <div class="filter-title">Filter Data</div>
-    <div class="filter-hint">Tips: Tahan Ctrl / ketuk untuk memilih lebih dari satu</div>
+    <div class="filter-hint">Klik kotak filter untuk memilih opsi</div>
 </div>
 
 <div class="filter-grid">
@@ -2160,17 +2250,23 @@ class="active-filter-bar">
         <span>Kode Produk</span>
         <span class="opt-badge" id="kodeProdukBadge">0 opsi</span>
     </label>
-    <div id="kodeProdukSearchWrap" class="filter-search-wrap">
-        <span class="filter-search-icon">🔎</span>
-        <input
-            type="search"
-            id="kodeProdukSearch"
-            class="filter-search"
-            placeholder="Telusuri kode produk..."
-            autocomplete="off">
-        <div id="kodeProdukSearchCount" class="filter-search-count"></div>
+    <div class="multi-dropdown" id="kodeProdukDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('kodeProduk')">
+            <span class="multi-trigger-text" id="kodeProdukTriggerText">Semua Kode Produk</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="kodeProdukPanel">
+            <div class="filter-search-wrap">
+                <span class="filter-search-icon">🔎</span>
+                <input type="search" id="kodeProdukSearch" class="filter-search" placeholder="Cari kode produk..." autocomplete="off">
+            </div>
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="kodeProdukSearchCount">0 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('kodeProduk')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="kodeProdukList"></div>
+        </div>
     </div>
-    <select id="kodeProduk" multiple></select>
 </div>
 
 <div class="field">
@@ -2178,17 +2274,23 @@ class="active-filter-bar">
         <span>Motif</span>
         <span class="opt-badge" id="motifBadge">0 opsi</span>
     </label>
-    <div id="motifSearchWrap" class="filter-search-wrap">
-        <span class="filter-search-icon">🔎</span>
-        <input
-            type="search"
-            id="motifSearch"
-            class="filter-search"
-            placeholder="Telusuri motif..."
-            autocomplete="off">
-        <div id="motifSearchCount" class="filter-search-count"></div>
+    <div class="multi-dropdown" id="motifDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('motif')">
+            <span class="multi-trigger-text" id="motifTriggerText">Semua Motif</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="motifPanel">
+            <div class="filter-search-wrap">
+                <span class="filter-search-icon">🔎</span>
+                <input type="search" id="motifSearch" class="filter-search" placeholder="Cari motif..." autocomplete="off">
+            </div>
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="motifSearchCount">0 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('motif')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="motifList"></div>
+        </div>
     </div>
-    <select id="motif" multiple></select>
 </div>
 
 <div class="field">
@@ -2196,17 +2298,23 @@ class="active-filter-bar">
         <span>Jenis Defect</span>
         <span class="opt-badge" id="jenisDefectBadge">0 opsi</span>
     </label>
-    <div id="jenisDefectSearchWrap" class="filter-search-wrap">
-        <span class="filter-search-icon">🔎</span>
-        <input
-            type="search"
-            id="jenisDefectSearch"
-            class="filter-search"
-            placeholder="Telusuri jenis defect..."
-            autocomplete="off">
-        <div id="jenisDefectSearchCount" class="filter-search-count"></div>
+    <div class="multi-dropdown" id="jenisDefectDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('jenisDefect')">
+            <span class="multi-trigger-text" id="jenisDefectTriggerText">Semua Jenis Defect</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="jenisDefectPanel">
+            <div class="filter-search-wrap">
+                <span class="filter-search-icon">🔎</span>
+                <input type="search" id="jenisDefectSearch" class="filter-search" placeholder="Cari jenis defect..." autocomplete="off">
+            </div>
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="jenisDefectSearchCount">0 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('jenisDefect')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="jenisDefectList"></div>
+        </div>
     </div>
-    <select id="jenisDefect" multiple></select>
 </div>
 
 <div class="field">
@@ -2214,17 +2322,23 @@ class="active-filter-bar">
         <span>Mesin</span>
         <span class="opt-badge" id="mesinBadge">0 opsi</span>
     </label>
-    <div id="mesinSearchWrap" class="filter-search-wrap">
-        <span class="filter-search-icon">🔎</span>
-        <input
-            type="search"
-            id="mesinSearch"
-            class="filter-search"
-            placeholder="Telusuri mesin..."
-            autocomplete="off">
-        <div id="mesinSearchCount" class="filter-search-count"></div>
+    <div class="multi-dropdown" id="mesinDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('mesin')">
+            <span class="multi-trigger-text" id="mesinTriggerText">Semua Mesin</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="mesinPanel">
+            <div class="filter-search-wrap">
+                <span class="filter-search-icon">🔎</span>
+                <input type="search" id="mesinSearch" class="filter-search" placeholder="Cari mesin..." autocomplete="off">
+            </div>
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="mesinSearchCount">0 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('mesin')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="mesinList"></div>
+        </div>
     </div>
-    <select id="mesin" multiple></select>
 </div>
 
 <div class="field">
@@ -2232,7 +2346,19 @@ class="active-filter-bar">
         <span>Grup</span>
         <span class="opt-badge" id="grupBadge">4 opsi</span>
     </label>
-    <select id="grup" multiple></select>
+    <div class="multi-dropdown" id="grupDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('grup')">
+            <span class="multi-trigger-text" id="grupTriggerText">Semua Grup</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="grupPanel">
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="grupSearchCount">4 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('grup')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="grupList"></div>
+        </div>
+    </div>
 </div>
 
 <div class="field">
@@ -2240,17 +2366,23 @@ class="active-filter-bar">
         <span>Roll ID</span>
         <span class="opt-badge" id="rollIdBadge">0 opsi</span>
     </label>
-    <div id="rollIdSearchWrap" class="filter-search-wrap">
-        <span class="filter-search-icon">🔎</span>
-        <input
-            type="search"
-            id="rollIdSearch"
-            class="filter-search"
-            placeholder="Telusuri Roll ID..."
-            autocomplete="off">
-        <div id="rollIdSearchCount" class="filter-search-count"></div>
+    <div class="multi-dropdown" id="rollIdDropdown">
+        <button type="button" class="multi-trigger" onclick="toggleDropdown('rollId')">
+            <span class="multi-trigger-text" id="rollIdTriggerText">Semua Roll ID</span>
+            <span class="multi-trigger-arrow">▼</span>
+        </button>
+        <div class="multi-panel" id="rollIdPanel">
+            <div class="filter-search-wrap">
+                <span class="filter-search-icon">🔎</span>
+                <input type="search" id="rollIdSearch" class="filter-search" placeholder="Cari Roll ID..." autocomplete="off">
+            </div>
+            <div class="multi-panel-toolbar">
+                <span class="multi-search-count" id="rollIdSearchCount">0 pilihan</span>
+                <button type="button" class="multi-clear-mini" onclick="clearSingleMultiFilter('rollId')">Reset</button>
+            </div>
+            <div class="multi-options-list" id="rollIdList"></div>
+        </div>
     </div>
-    <select id="rollId" multiple></select>
 </div>
 
 </div>
@@ -2521,11 +2653,11 @@ class="group-ranking-list">
 
 <div class="matrix-card">
 
-<div class="matrix-title" style="font-size:24px !important;">
+<div class="matrix-title">
     KOMBINASI RANKING MESIN × JENIS DEFECT
 </div>
 
-    <div class="matrix-subtitle" style="font-size:15px !important;">
+    <div class="matrix-subtitle">
         Distribusi defect berdasarkan mesin dan jenis defect
     </div>
 
@@ -2794,7 +2926,6 @@ let savedFilterLoaded = false;
 
 let pendingSavedFilter = null;
 
-/* Menyimpan daftar lengkap opsi per filter & pilihan aktif agar search/render selalu stabil */
 const filterMasterOptions = {
     kodeProduk: [],
     motif: [],
@@ -2811,6 +2942,15 @@ const filterSelectedState = {
     mesin: new Set(),
     grup: new Set(),
     rollId: new Set()
+};
+
+const FILTER_DEFAULT_PLACEHOLDERS = {
+    kodeProduk: "Semua Kode Produk",
+    motif: "Semua Motif",
+    jenisDefect: "Semua Jenis Defect",
+    mesin: "Semua Mesin",
+    grup: "Semua Grup",
+    rollId: "Semua Roll ID"
 };
 
 const numberFormatter =
@@ -2831,31 +2971,12 @@ const MULTI_FILTER_IDS = [
 ];
 
 const FILTER_SEARCH_CONFIG = {
-    kodeProduk:{
-        wrap:"kodeProdukSearchWrap",
-        input:"kodeProdukSearch",
-        count:"kodeProdukSearchCount"
-    },
-    motif:{
-        wrap:"motifSearchWrap",
-        input:"motifSearch",
-        count:"motifSearchCount"
-    },
-    jenisDefect:{
-        wrap:"jenisDefectSearchWrap",
-        input:"jenisDefectSearch",
-        count:"jenisDefectSearchCount"
-    },
-    mesin:{
-        wrap:"mesinSearchWrap",
-        input:"mesinSearch",
-        count:"mesinSearchCount"
-    },
-    rollId:{
-        wrap:"rollIdSearchWrap",
-        input:"rollIdSearch",
-        count:"rollIdSearchCount"
-    }
+    kodeProduk:{ input:"kodeProdukSearch", count:"kodeProdukSearchCount" },
+    motif:{ input:"motifSearch", count:"motifSearchCount" },
+    jenisDefect:{ input:"jenisDefectSearch", count:"jenisDefectSearchCount" },
+    mesin:{ input:"mesinSearch", count:"mesinSearchCount" },
+    grup:{ input:null, count:"grupSearchCount" },
+    rollId:{ input:"rollIdSearch", count:"rollIdSearchCount" }
 };
 
 
@@ -2876,7 +2997,7 @@ async function(){
 
 
 /* =====================================================
-   NAVIGATION
+   NAVIGATION & STATUS
 ===================================================== */
 
 function navigateToPage(page){
@@ -2890,11 +3011,6 @@ function navigateToPage(page){
     }
 }
 
-
-/* =====================================================
-   STATUS
-===================================================== */
-
 function setStatus(message){
     const el = document.getElementById("status");
     if(el){
@@ -2904,7 +3020,7 @@ function setStatus(message){
 
 
 /* =====================================================
-   FILTER TOGGLE
+   FILTER TOGGLE & COMPACT DROPDOWN INTERACTION
 ===================================================== */
 
 function toggleFilter(){
@@ -2912,14 +3028,57 @@ function toggleFilter(){
     filterVisible = !filterVisible;
     body.style.display = filterVisible ? "block" : "none";
 
-    /* Pastikan saat panel filter dibuka, seluruh opsi filter ter-render segar */
-    if(filterVisible){
+    if(!filterVisible){
+        closeAllDropdowns();
+    }else{
         MULTI_FILTER_IDS.forEach(function(id){
             const cfg = FILTER_SEARCH_CONFIG[id];
-            const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
-            renderSelectOptions(id, query);
+            const query = (cfg && cfg.input) ? (document.getElementById(cfg.input)?.value || "") : "";
+            renderDropdownOptions(id, query);
         });
     }
+}
+
+function toggleDropdown(id){
+    const targetDropdown = document.getElementById(id + "Dropdown");
+    if(!targetDropdown) return;
+
+    const wasOpen = targetDropdown.classList.contains("open");
+    closeAllDropdowns();
+
+    if(!wasOpen){
+        targetDropdown.classList.add("open");
+        const cfg = FILTER_SEARCH_CONFIG[id];
+        if(cfg && cfg.input){
+            const searchInput = document.getElementById(cfg.input);
+            if(searchInput){
+                setTimeout(function(){ searchInput.focus(); }, 30);
+            }
+        }
+    }
+}
+
+function closeAllDropdowns(){
+    document.querySelectorAll(".multi-dropdown.open").forEach(function(el){
+        el.classList.remove("open");
+    });
+}
+
+document.addEventListener("click", function(e){
+    if(!e.target.closest(".multi-dropdown")){
+        closeAllDropdowns();
+    }
+});
+
+function clearSingleMultiFilter(id){
+    filterSelectedState[id] = new Set();
+    const cfg = FILTER_SEARCH_CONFIG[id];
+    if(cfg && cfg.input){
+        const input = document.getElementById(cfg.input);
+        if(input) input.value = "";
+    }
+    renderDropdownOptions(id, "");
+    renderFilterChips();
 }
 
 
@@ -3104,7 +3263,7 @@ async function cacheData(data){
 
 
 /* =====================================================
-   HEADER NORMALIZATION
+   HEADER NORMALIZATION & CELL
 ===================================================== */
 
 function normalizeHeader(value){
@@ -3127,11 +3286,6 @@ function findHeaderIndex(headers, aliases){
     return -1;
 }
 
-
-/* =====================================================
-   CELL
-===================================================== */
-
 function getCell(row,index){
     if(index === -1 || index == null){
         return "";
@@ -3141,7 +3295,7 @@ function getCell(row,index){
 
 
 /* =====================================================
-   NORMALISASI NAMA GRUP (TUNGGAL & KONSISTEN)
+   NORMALISASI NAMA GRUP
 ===================================================== */
 
 function normalizeGroupName(value){
@@ -3260,10 +3414,8 @@ function setDefectData(data, fresh){
 
     allData = newData;
 
-    /* Isi ulang seluruh dropdown filter */
     populateFilters();
 
-    /* Terapkan filter tersimpan jika ada */
     if(savedFilterLoaded && pendingSavedFilter){
         setFilterValues(pendingSavedFilter);
     }else{
@@ -3425,48 +3577,45 @@ function formatDisplayDate(value){
 
 
 /* =====================================================
-   SETUP FILTER CONTROLS & DYNAMIC RENDERING (ANTI-KOSONG)
+   SETUP FILTER CONTROLS & COMPACT DROPDOWN RENDER
 ===================================================== */
 
 function setupFilterControls(){
-
-    /* Event listener input pencarian pada setiap kolom filter */
     Object.keys(FILTER_SEARCH_CONFIG).forEach(function(id){
         const config = FILTER_SEARCH_CONFIG[id];
+        if(!config || !config.input) return;
         const input = document.getElementById(config.input);
         if(!input) return;
 
         input.addEventListener("input", function(){
-            renderSelectOptions(id, this.value);
-        });
-    });
-
-    /* Sinkronkan pilihan saat user klik/ubah opsi di <select multiple> */
-    MULTI_FILTER_IDS.forEach(function(id){
-        const select = document.getElementById(id);
-        if(!select) return;
-
-        select.addEventListener("change", function(){
-            const visibleValues = new Set(Array.from(select.options).map(o => o.value));
-            const selectedVisible = new Set(Array.from(select.selectedOptions).map(o => o.value));
-
-            /* Pertahankan pilihan yang sedang tersembunyi karena pencarian */
-            visibleValues.forEach(function(val){
-                if(selectedVisible.has(val)){
-                    filterSelectedState[id].add(val);
-                }else{
-                    filterSelectedState[id].delete(val);
-                }
-            });
-
-            renderFilterChips();
+            renderDropdownOptions(id, this.value);
         });
     });
 }
 
-function renderSelectOptions(selectId, searchQuery){
-    const select = document.getElementById(selectId);
-    if(!select) return;
+function updateTriggerLabel(selectId){
+    const triggerText = document.getElementById(selectId + "TriggerText");
+    if(!triggerText) return;
+
+    const selected = Array.from(filterSelectedState[selectId] || []);
+    if(selected.length === 0){
+        triggerText.textContent = FILTER_DEFAULT_PLACEHOLDERS[selectId] || "Semua";
+        triggerText.classList.remove("has-value");
+    }else if(selected.length === 1){
+        const label = (selectId === "grup")
+            ? String(selected[0]).replace(/^grup\s*/i, "")
+            : selected[0];
+        triggerText.textContent = label;
+        triggerText.classList.add("has-value");
+    }else{
+        triggerText.textContent = selected.length + " dipilih";
+        triggerText.classList.add("has-value");
+    }
+}
+
+function renderDropdownOptions(selectId, searchQuery){
+    const listEl = document.getElementById(selectId + "List");
+    if(!listEl) return;
 
     const masterValues = filterMasterOptions[selectId] || [];
     const selectedSet = filterSelectedState[selectId] || new Set();
@@ -3484,46 +3633,67 @@ function renderSelectOptions(selectId, searchQuery){
     const fragment = document.createDocumentFragment();
 
     if(filteredValues.length === 0){
-        const emptyOpt = document.createElement("option");
-        emptyOpt.disabled = true;
-        emptyOpt.textContent = masterValues.length === 0
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "multi-empty-msg";
+        emptyDiv.textContent = masterValues.length === 0
             ? "⏳ Memuat data..."
             : "Tidak ada pilihan cocok";
-        fragment.appendChild(emptyOpt);
+        fragment.appendChild(emptyDiv);
     }else{
         for(let i = 0; i < filteredValues.length; i++){
             const val = filteredValues[i];
-            const option = document.createElement("option");
-            option.value = val;
-            option.textContent = (selectId === "grup")
+            const isChecked = selectedSet.has(val);
+
+            const item = document.createElement("label");
+            item.className = "multi-option-item" + (isChecked ? " selected" : "");
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = isChecked;
+            cb.value = val;
+
+            cb.addEventListener("change", function(){
+                if(this.checked){
+                    filterSelectedState[selectId].add(val);
+                    item.classList.add("selected");
+                }else{
+                    filterSelectedState[selectId].delete(val);
+                    item.classList.remove("selected");
+                }
+                updateTriggerLabel(selectId);
+                renderFilterChips();
+            });
+
+            const span = document.createElement("span");
+            span.textContent = (selectId === "grup")
                 ? String(val).replace(/^grup\s*/i, "")
                 : val;
-            option.selected = selectedSet.has(val);
-            fragment.appendChild(option);
+
+            item.appendChild(cb);
+            item.appendChild(span);
+            fragment.appendChild(item);
         }
     }
 
-    select.innerHTML = "";
-    select.appendChild(fragment);
+    listEl.innerHTML = "";
+    listEl.appendChild(fragment);
 
-    /* Update badge jumlah opsi pada label */
     const badge = document.getElementById(selectId + "Badge");
     if(badge){
         badge.textContent = masterValues.length + " opsi";
     }
 
-    /* Update teks penghitung hasil pencarian */
     const cfg = FILTER_SEARCH_CONFIG[selectId];
-    if(cfg){
+    if(cfg && cfg.count){
         const countEl = document.getElementById(cfg.count);
         if(countEl){
-            if(query){
-                countEl.textContent = filteredValues.length + " dari " + masterValues.length + " pilihan";
-            }else{
-                countEl.textContent = masterValues.length + " pilihan tersedia";
-            }
+            countEl.textContent = query
+                ? (filteredValues.length + " dari " + masterValues.length + " pilihan")
+                : (masterValues.length + " pilihan");
         }
     }
+
+    updateTriggerLabel(selectId);
 }
 
 
@@ -3562,8 +3732,8 @@ function populateFilters(){
 
     MULTI_FILTER_IDS.forEach(function(id){
         const cfg = FILTER_SEARCH_CONFIG[id];
-        const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
-        renderSelectOptions(id, query);
+        const query = (cfg && cfg.input) ? (document.getElementById(cfg.input)?.value || "") : "";
+        renderDropdownOptions(id, query);
     });
 }
 
@@ -3606,31 +3776,20 @@ function sortSet(set){
    GET & SET SELECTED VALUES
 ===================================================== */
 
-function getSelectedValues(select){
-    if(!select) return [];
-    const id = select.id;
-    if(filterSelectedState[id]){
-        return Array.from(filterSelectedState[id]);
-    }
-    return Array.from(select.selectedOptions)
-        .map(function(option){ return String(option.value).trim(); })
-        .filter(Boolean);
+function getSelectedValuesById(id){
+    return Array.from(filterSelectedState[id] || []);
 }
 
-function setSelectedValues(select, values){
-    if(!select) return;
-    const id = select.id;
+function setSelectedValuesById(id, values){
     const wanted = Array.isArray(values)
         ? values.map(function(v){ return String(v).trim(); }).filter(Boolean)
         : values ? [String(values).trim()] : [];
 
-    if(filterSelectedState[id]){
-        filterSelectedState[id] = new Set(wanted);
-    }
+    filterSelectedState[id] = new Set(wanted);
 
     const cfg = FILTER_SEARCH_CONFIG[id];
-    const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
-    renderSelectOptions(id, query);
+    const query = (cfg && cfg.input) ? (document.getElementById(cfg.input)?.value || "") : "";
+    renderDropdownOptions(id, query);
 }
 
 
@@ -3673,12 +3832,12 @@ function getFilter(){
     return {
         dateFrom: document.getElementById("dateFrom").value,
         dateTo: document.getElementById("dateTo").value,
-        kodeProduk: getSelectedValues(document.getElementById("kodeProduk")),
-        motif: getSelectedValues(document.getElementById("motif")),
-        jenisDefect: getSelectedValues(document.getElementById("jenisDefect")),
-        mesin: getSelectedValues(document.getElementById("mesin")),
-        grup: getSelectedValues(document.getElementById("grup")),
-        rollId: getSelectedValues(document.getElementById("rollId"))
+        kodeProduk: getSelectedValuesById("kodeProduk"),
+        motif: getSelectedValuesById("motif"),
+        jenisDefect: getSelectedValuesById("jenisDefect"),
+        mesin: getSelectedValuesById("mesin"),
+        grup: getSelectedValuesById("grup"),
+        rollId: getSelectedValuesById("rollId")
     };
 }
 
@@ -3728,6 +3887,7 @@ function rowMatchesFilter(row, f){
 ===================================================== */
 
 function applyFilter(){
+    closeAllDropdowns();
     const f = normalizeFilter(getFilter());
 
     pendingSavedFilter = f;
@@ -3759,6 +3919,7 @@ function applyFilter(){
 ===================================================== */
 
 function clearFilter(){
+    closeAllDropdowns();
     document.getElementById("dateFrom").value = "";
     document.getElementById("dateTo").value = "";
 
@@ -3766,12 +3927,12 @@ function clearFilter(){
         filterSelectedState[id] = new Set();
 
         const config = FILTER_SEARCH_CONFIG[id];
-        if(config){
+        if(config && config.input){
             const input = document.getElementById(config.input);
             if(input) input.value = "";
         }
 
-        renderSelectOptions(id, "");
+        renderDropdownOptions(id, "");
     });
 
     filteredData = allData.filter(function(row){
@@ -3827,9 +3988,8 @@ function setBasicFilterValues(f){
     document.getElementById("dateTo").value = filter.dateTo;
 
     MULTI_FILTER_IDS.forEach(function(id){
-        const el = document.getElementById(id);
-        if(el && filter[id] !== undefined){
-            setSelectedValues(el, filter[id]);
+        if(filter[id] !== undefined){
+            setSelectedValuesById(id, filter[id]);
         }
     });
 }
@@ -3849,6 +4009,7 @@ function setFilterValues(f){
 }
 
 function resetSavedFilter(){
+    closeAllDropdowns();
     try{
         localStorage.removeItem(FILTER_CACHE_KEY);
     }catch(error){
@@ -3865,12 +4026,12 @@ function resetSavedFilter(){
         filterSelectedState[id] = new Set();
 
         const config = FILTER_SEARCH_CONFIG[id];
-        if(config){
+        if(config && config.input){
             const input = document.getElementById(config.input);
             if(input) input.value = "";
         }
 
-        renderSelectOptions(id, "");
+        renderDropdownOptions(id, "");
     });
 
     filteredData = allData.filter(function(row){
@@ -4190,7 +4351,7 @@ function renderRankingList(grouped, elementId){
 
 
 /* =====================================================
-   MATRIX MESIN × JENIS DEFECT
+   MATRIX MESIN × JENIS DEFECT (FIT LEBAR LAYAR)
 ===================================================== */
 
 function renderDefectMachineMatrix(){
@@ -4225,12 +4386,16 @@ function renderDefectMachineMatrix(){
         defectMap.set(machine, oldValue + qty);
     }
 
+    const totalCols = machineOrder.length + 1;
+    const otherColWidth = totalCols > 0 ? (74 / totalCols).toFixed(2) + "%" : "auto";
+
     header.innerHTML = `
-        <th style="font-size:20px !important;">JENIS DEFECT</th>
+        <th>JENIS DEFECT</th>
         ${machineOrder.map(function(machine){
-            return `<th style="font-size:20px !important;">${escapeHtml(machine)}</th>`;
+            const shortMachine = machine.replace(/^FLAT\s+/i, "F");
+            return `<th style="width:${otherColWidth};" title="${escapeHtml(machine)}">${escapeHtml(shortMachine)}</th>`;
         }).join("")}
-        <th style="font-size:20px !important;">TOTAL</th>
+        <th style="width:${otherColWidth};">TOTAL</th>
     `;
 
     const entries = Array.from(matrix.entries()).sort(function(a,b){
@@ -4272,7 +4437,7 @@ function renderDefectMachineMatrix(){
 
         html.push(`
             <tr>
-                <td style="font-size:17px !important;">${escapeHtml(defect)}</td>
+                <td>${escapeHtml(defect)}</td>
                 ${machineOrder.map(function(machine){
                     const value = Number(machineMap.get(machine) || 0);
                     totalByMachine.set(machine, Number(totalByMachine.get(machine) || 0) + value);
@@ -4282,15 +4447,15 @@ function renderDefectMachineMatrix(){
                     const topClass = value > 0 && value === maxByMachine.get(machine) ? "top" : "";
 
                     return `
-                        <td style="text-align:right;">
+                        <td>
                             <span class="matrix-value ${zeroClass} ${topClass}">
-                                ${formatNumber(value)} Pcs
+                                ${formatNumber(value)}
                             </span>
                         </td>
                     `;
                 }).join("")}
                 <td class="matrix-grand-total">
-                    <span class="matrix-value">${formatNumber(defectTotal)} Pcs</span>
+                    <span class="matrix-value">${formatNumber(defectTotal)}</span>
                 </td>
             </tr>
         `);
@@ -4301,19 +4466,19 @@ function renderDefectMachineMatrix(){
 
     html.push(`
         <tr class="matrix-total-row">
-            <td style="font-size:17px !important; font-weight:900; text-align:left;">TOTAL</td>
+            <td>TOTAL</td>
             ${machineOrder.map(function(machine){
                 const total = Number(totalByMachine.get(machine) || 0);
                 return `
-                    <td style="text-align:right;">
-                        <span class="matrix-value" style="font-weight:900;">
-                            ${formatNumber(total)} Pcs
+                    <td>
+                        <span class="matrix-value">
+                            ${formatNumber(total)}
                         </span>
                     </td>
                 `;
             }).join("")}
             <td class="matrix-grand-total">
-                <span class="matrix-value" style="font-weight:1000;">${formatNumber(grandTotal)} Pcs</span>
+                <span class="matrix-value">${formatNumber(grandTotal)}</span>
             </td>
         </tr>
     `);
