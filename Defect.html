@@ -4992,7 +4992,9 @@ option.value =
 values[i];
 
 option.textContent =
-values[i];
+(id === "grup")
+? String(values[i]).replace(/^grup\s*/i, "")
+: values[i];
 
 fragment.appendChild(
 option
@@ -5105,9 +5107,11 @@ sortSet(sets.mesin),
 );
 
 
+// Filter Grup dibatasi hanya A, B, C, dan NA.
+// Nama grup pada data sudah dinormalisasi sebelum masuk ke sini.
 fillSelect(
 "grup",
-sortSet(sets.grup),
+["Grup A", "Grup B", "Grup C", "NA"],
 "Semua Grup"
 );
 
@@ -6204,6 +6208,17 @@ Number(value) || 0
 }
 
 /* =====================================================
+   NORMALISASI NAMA GRUP UNTUK RANKING
+   C/c/Grup C/grup c dihitung sebagai GRUP C
+===================================================== */
+function normalizeGroupName(value){
+    const raw = String(value == null ? "" : value).trim();
+    if(!raw) return "(Kosong)";
+    const cleaned = raw.replace(/^grup\s*/i, "").trim();
+    return cleaned ? "GRUP " + cleaned.toLocaleUpperCase("id-ID") : "(Kosong)";
+}
+
+/* =====================================================
    ANALISA AI — BERDASARKAN DATA FILTER
 ===================================================== */
 
@@ -6245,10 +6260,7 @@ function generateAIAnalysis(){
             String(row.mesin || "TIDAK DIKETAHUI")
             .trim();
           
-      const grup =
-    String(row.grup || "(Kosong)")
-    .trim() ||
-    "(Kosong)";
+      const grup = normalizeGroupName(row.grup);
 
 
         totalDefect += qty;
@@ -6400,11 +6412,7 @@ normalizeMachineName(row.mesin) ||
 "(Kosong)";
 
 
-const grup =
-String(
-row.grup || "(Kosong)"
-).trim() ||
-"(Kosong)";
+const grup = normalizeGroupName(row.grup);
 
 
 defectMap.set(
