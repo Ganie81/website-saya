@@ -3477,43 +3477,32 @@ setStatus("⏳ Menghubungkan ke Supabase...");
 
 try{
 
-/*
-   NAMA KOLOM SESUAI TABEL SUPABASE:
-   id, "TGL P1", "ROLL ID", "KODE PROD", "JUMLAH (Pcs)",
-   "JENIS DEFECT", "MESIN", "MOTIF", "BLOK + ISIAN", "GRUP", "OPERATOR"
-
-   Kolom dibuat dengan tanda kutip dan spasi di PostgreSQL,
-   sehingga nama kolom harus dipanggil persis seperti di bawah.
-*/
-const sourceColumns = [
+const columns = [
 "id",
-"TGL P1",
-"ROLL ID",
-"KODE PROD",
-"JUMLAH (Pcs)",
-"JENIS DEFECT",
-"MESIN",
-"MOTIF",
-"BLOK + ISIAN",
-"GRUP",
-"OPERATOR"
-];
+"tgl_p1",
+"roll_id",
+"kode_prod",
+"jumlah_pcs",
+"jenis_defect",
+"mesin",
+"motif",
+"blok_plus_isian",
+"grup",
+"operator",
+"created_at",
+"source_row"
+].join(",");
 
 let records = [];
 let offset = 0;
 
 while(true){
 
-const params = new URLSearchParams();
-params.set("select", sourceColumns.map(name =>
-    name === "id" ? name : '"' + name + '"'
-).join(","));
-params.set("order", "id.asc");
-
 const url =
 SUPABASE_URL +
 "/rest/v1/" + SUPABASE_TABLE +
-"?" + params.toString();
+"?select=" + encodeURIComponent(columns) +
+"&order=id.asc";
 
 const response = await fetch(url,{
 method:"GET",
@@ -3529,7 +3518,7 @@ headers:{
 
 if(!response.ok){
 const detail = await response.text();
-throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,500));
+throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,350));
 }
 
 const page = await response.json();
@@ -3539,13 +3528,8 @@ throw new Error("Format data Supabase tidak sesuai");
 
 records = records.concat(page);
 
-/*
-   Ambil halaman berikutnya sampai Supabase mengembalikan
-   kurang dari 1.000 baris. Jika jumlah data kelipatan 1.000,
-   permintaan berikutnya akan mengembalikan array kosong dan berhenti.
-*/
 if(page.length < SUPABASE_PAGE_SIZE) break;
-offset += page.length;
+offset += SUPABASE_PAGE_SIZE;
 
 }
 
@@ -3554,18 +3538,21 @@ const headers = [
 "TGL P1",
 "ROLL ID",
 "KODE PROD",
-"JUMLAH (Pcs)",
+"JUMLAH PCS",
 "JENIS DEFECT",
 "MESIN",
 "MOTIF",
 "BLOK + ISIAN",
 "GRUP",
-"OPERATOR"
+"OPERATOR",
+"CREATED AT",
+"SOURCE ROW"
 ];
 
-const data = [headers].concat(records.map(row => sourceColumns.map(key =>
-    row[key] == null ? "" : row[key]
-)));
+const data = [headers].concat(records.map(row => headers.map((_,i) => {
+const keys = ["id","tgl_p1","roll_id","kode_prod","jumlah_pcs","jenis_defect","mesin","motif","blok_plus_isian","grup","operator","created_at","source_row"];
+return row[keys[i]] == null ? "" : row[keys[i]];
+})));
 
 cacheData(data);
 setDefectData(data,true);
