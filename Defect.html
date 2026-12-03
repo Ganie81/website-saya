@@ -3478,25 +3478,22 @@ setStatus("⏳ Menghubungkan ke Supabase...");
 try{
 
 /*
-   NAMA KOLOM SESUAI TABEL SUPABASE:
-   id, "TGL P1", "ROLL ID", "KODE PROD", "JUMLAH (Pcs)",
-   "JENIS DEFECT", "MESIN", "MOTIF", "BLOK + ISIAN", "GRUP", "OPERATOR"
-
-   Kolom dibuat dengan tanda kutip dan spasi di PostgreSQL,
-   sehingga nama kolom harus dipanggil persis seperti di bawah.
+   PEMETAAN KOLOM SUPABASE:
+   Nama kolom database menggunakan snake_case.
+   Nama tampilan dashboard tetap mengikuti header master.
 */
 const sourceColumns = [
-"id",
-"TGL P1",
-"ROLL ID",
-"KODE PROD",
-"JUMLAH (Pcs)",
-"JENIS DEFECT",
-"MESIN",
-"MOTIF",
-"BLOK + ISIAN",
-"GRUP",
-"OPERATOR"
+{id:"id", label:"ID"},
+{id:"tgl_p1", label:"TGL P1"},
+{id:"roll_id", label:"ROLL ID"},
+{id:"kode_prod", label:"KODE PROD"},
+{id:"jumlah_pcs", label:"JUMLAH (Pcs)"},
+{id:"jenis_defect", label:"JENIS DEFECT"},
+{id:"mesin", label:"MESIN"},
+{id:"motif", label:"MOTIF"},
+{id:"blok", label:"BLOK + ISIAN"},
+{id:"grup", label:"GRUP"},
+{id:"operator", label:"OPERATOR"}
 ];
 
 let records = [];
@@ -3505,9 +3502,7 @@ let offset = 0;
 while(true){
 
 const params = new URLSearchParams();
-params.set("select", sourceColumns.map(name =>
-    name === "id" ? name : '"' + name + '"'
-).join(","));
+params.set("select", sourceColumns.map(column => column.id).join(","));
 params.set("order", "id.asc");
 
 const url =
@@ -3549,22 +3544,10 @@ offset += page.length;
 
 }
 
-const headers = [
-"ID",
-"TGL P1",
-"ROLL ID",
-"KODE PROD",
-"JUMLAH (Pcs)",
-"JENIS DEFECT",
-"MESIN",
-"MOTIF",
-"BLOK + ISIAN",
-"GRUP",
-"OPERATOR"
-];
+const headers = sourceColumns.map(column => column.label);
 
-const data = [headers].concat(records.map(row => sourceColumns.map(key =>
-    row[key] == null ? "" : row[key]
+const data = [headers].concat(records.map(row => sourceColumns.map(column =>
+    row[column.id] == null ? "" : row[column.id]
 )));
 
 cacheData(data);
