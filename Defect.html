@@ -3478,17 +3478,36 @@ setStatus("⏳ Menghubungkan ke Supabase...");
 try{
 
 /*
-   Ambil seluruh kolom dengan select=* agar tidak gagal
-   karena perbedaan nama kolom antara header dan PostgreSQL.
-   Data dipetakan ke header dashboard di bawah.
+   NAMA KOLOM SESUAI TABEL SUPABASE:
+   id, "TGL P1", "ROLL ID", "KODE PROD", "JUMLAH (Pcs)",
+   "JENIS DEFECT", "MESIN", "MOTIF", "BLOK + ISIAN", "GRUP", "OPERATOR"
+
+   Kolom dibuat dengan tanda kutip dan spasi di PostgreSQL,
+   sehingga nama kolom harus dipanggil persis seperti di bawah.
 */
+const sourceColumns = [
+"id",
+"TGL P1",
+"ROLL ID",
+"KODE PROD",
+"JUMLAH (Pcs)",
+"JENIS DEFECT",
+"MESIN",
+"MOTIF",
+"BLOK + ISIAN",
+"GRUP",
+"OPERATOR"
+];
+
 let records = [];
 let offset = 0;
 
 while(true){
 
 const params = new URLSearchParams();
-params.set("select", "*");
+params.set("select", sourceColumns.map(name =>
+    name === "id" ? name : '"' + name + '"'
+).join(","));
 params.set("order", "id.asc");
 
 const url =
@@ -3520,42 +3539,38 @@ throw new Error("Format data Supabase tidak sesuai");
 
 records = records.concat(page);
 
+/*
+   Ambil halaman berikutnya sampai Supabase mengembalikan
+   kurang dari 1.000 baris. Jika jumlah data kelipatan 1.000,
+   permintaan berikutnya akan mengembalikan array kosong dan berhenti.
+*/
 if(page.length < SUPABASE_PAGE_SIZE) break;
 offset += page.length;
+
 }
 
-function dbValue(row, aliases){
-    const normalize = value => String(value == null ? "" : value)
-        .toLowerCase().replace(/[^a-z0-9]/g,"");
-    const keys = Object.keys(row || {});
-    for(const alias of aliases){
-        const wanted = normalize(alias);
-        const found = keys.find(key => normalize(key) === wanted);
-        if(found !== undefined) return row[found] == null ? "" : row[found];
-    }
-    return "";
-}
+const headers = [
+"ID",
+"TGL P1",
+"ROLL ID",
+"KODE PROD",
+"JUMLAH (Pcs)",
+"JENIS DEFECT",
+"MESIN",
+"MOTIF",
+"BLOK + ISIAN",
+"GRUP",
+"OPERATOR"
+];
 
-const data = [[
-"ID","TGL P1","ROLL ID","KODE PROD","JUMLAH (Pcs)",
-"JENIS DEFECT","MESIN","MOTIF","BLOK + ISIAN","GRUP","OPERATOR"
-]].concat(records.map(row => [
-dbValue(row,["id"]),
-dbValue(row,["tgl_p1","tgl p1"]),
-dbValue(row,["roll_id","roll id"]),
-dbValue(row,["kode_prod","kode prod"]),
-dbValue(row,["jumlah_pcs","jumlah pcs","qty"]),
-dbValue(row,["jenis_defect","jenis defect"]),
-dbValue(row,["mesin"]),
-dbValue(row,["motif"]),
-dbValue(row,["blok_isian","blok_plus_isian","blok + isian","blok"]),
-dbValue(row,["grup","group"]),
-dbValue(row,["operator"])
-]));
+const data = [headers].concat(records.map(row => sourceColumns.map(key =>
+    row[key] == null ? "" : row[key]
+)));
 
 cacheData(data);
 setDefectData(data,true);
 setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
+
 }catch(error){
 
 console.error("Gagal mengambil data Supabase:",error);
@@ -3568,6 +3583,7 @@ setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
 }
 
 }
+
 }
 
 /* =====================================================
@@ -6104,27 +6120,11 @@ bar.firstChild
    DASHBOARD
 ===================================================== */
 
-function rowContainsNA(row){
-    const values = [
-        row.tgl,row.roll,row.kode,row.qty,row.defect,
-        row.mesin,row.motif,row.blok,row.grup,row.operator
-    ];
-    return values.some(value =>
-        String(value == null ? "" : value).trim().toUpperCase() === "NA"
-    );
-}
-
-function getDashboardData(){
-    return filteredData.filter(row => !rowContainsNA(row));
-}
-
 function renderDashboard(){
-
-const dashboardData = getDashboardData();
 
 const aggregate =
 buildDashboardAggregate(
-dashboardData
+filteredData
 );
 
 
@@ -6175,9 +6175,7 @@ function generateAIAnalysis(){
         return;
     }
 
-    const dashboardData = getDashboardData();
-
-    if(!dashboardData || dashboardData.length === 0){
+    if(!filteredData || filteredData.length === 0){
 
         box.innerHTML =
             "TIDAK ADA DATA PADA FILTER YANG DIPILIH.";
@@ -6193,7 +6191,7 @@ function generateAIAnalysis(){
       const groupMap = new Map();
 
 
-    dashboardData.forEach(row => {
+    filteredData.forEach(row => {
 
         const qty =
             Number(row.qty) || 0;
@@ -6817,8 +6815,6 @@ fragment
 
 function renderDefectMachineMatrix(){
 
-    const dashboardData = getDashboardData();
-
     const header =
         document.getElementById("matrixHeader");
 
@@ -6844,13 +6840,13 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < dashboardData.length;
+        i < filteredData.length;
         i++
     ){
 
         const machine =
             normalizeMachineName(
-                dashboardData[i].mesin
+                filteredData[i].mesin
             );
 
 
@@ -6923,12 +6919,12 @@ function renderDefectMachineMatrix(){
 
     for(
         let i = 0;
-        i < dashboardData.length;
+        i < filteredData.length;
         i++
     ){
 
         const row =
-            dashboardData[i];
+            filteredData[i];
 
 
         const defect =
