@@ -414,16 +414,19 @@ transform:translateY(13px);
 }
 
 .field select[multiple]{
-    min-height:40px;
-    height:40px;
-    overflow:hidden;
-}
-
-.field select[multiple]:focus{
+    min-height:104px;
     height:auto;
-    min-height:100px;
     max-height:180px;
     overflow-y:auto;
+    display:block;
+    width:100%;
+    padding:6px 8px;
+    -webkit-overflow-scrolling:touch;
+}
+
+.field select[multiple] option{
+    padding:5px 6px;
+    min-height:26px;
 }
 
 .field input:focus,
@@ -3549,7 +3552,7 @@ const pages = await Promise.all(offsets.map(ambilHalaman));
 
 for(let i=0; i<pages.length; i++){
 const page = pages[i];
-records.push(...page);
+records = records.concat(page);
 
 if(page.length < SUPABASE_PAGE_SIZE){
 selesai = true;
@@ -3558,9 +3561,6 @@ break;
 }
 
 offset += totalPagesPerBatch * SUPABASE_PAGE_SIZE;
-if(!selesai){
-    setStatus("⏳ Memuat data DEFECT... " + formatNumber(records.length) + " baris diterima");
-}
 
 }
 
@@ -3604,15 +3604,9 @@ tx.onabort = function(){ reject(tx.error); };
 });
 db.close();
 
-// IndexedDB is the primary cache. Avoid serializing a large 45k-row dataset
-// into localStorage merely to discover that it exceeds the storage threshold.
-if(data.length <= 5000){
-    const text = JSON.stringify(data);
-    if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
-    else localStorage.removeItem(DATA_CACHE_KEY);
-}else{
-    localStorage.removeItem(DATA_CACHE_KEY);
-}
+const text = JSON.stringify(data);
+if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
+else localStorage.removeItem(DATA_CACHE_KEY);
 }catch(error){ console.warn("Cache IndexedDB gagal disimpan",error); }
 }
 
@@ -3833,6 +3827,24 @@ headers,
 };
 
 
+/* =====================================================
+   NORMALIZE NAMA GRUP
+   Menyatukan perbedaan huruf besar/kecil dan spasi.
+   Contoh: grup c, Grup C, GRUP C -> Grup C.
+===================================================== */
+function normalizeGroupName(value){
+const text = String(value == null ? "" : value)
+.trim()
+.replace(/\s+/g, " ");
+
+if(!text) return "";
+
+const match = text.match(/^(?:grup\s*)?([abc])$/i);
+if(match) return "Grup " + match[1].toUpperCase();
+
+if(text.toUpperCase() === "NA") return "NA";
+return text;
+}
 
 function normalizeFilterText(value){
     return String(value == null ? "" : value)
@@ -6204,7 +6216,7 @@ Number(value) || 0
 function normalizeGroupName(value){
     const text = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
     if(!text) return "";
-    const match = text.match(/^(?:grup\s*)?([abc])$/i);
+    const match = text.match(/^(?:grup\\s*)?([abc])$/i);
     if(match) return "Grup " + match[1].toUpperCase();
     if(text.toUpperCase() === "NA") return "NA";
     return text;
@@ -7045,6 +7057,28 @@ function renderDefectMachineMatrix(){
     `;
 
 
+    /* =================================================
+       HEADER
+    ================================================= */
+
+    header.innerHTML = `
+    <th style="font-size:20px !important;">JENIS DEFECT</th>
+        ${machineOrder
+            .map(
+                function(machine){
+
+ return `
+    <th style="font-size:20px !important;">
+        ${escapeHtml(machine)}
+    </th>
+`;
+
+                }
+            )
+            .join("")
+        }
+        <th style="font-size:20px !important;">TOTAL</th>
+    `;
 
 
     /* =================================================
