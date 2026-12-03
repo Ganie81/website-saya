@@ -3224,8 +3224,14 @@ async function exportJPG(){
    CONFIG
 ===================================================== */
 
-const API_URL =
-"https://script.google.com/macros/s/AKfycby0R6COBu8kszWSFrR-i4d0nN68mTbEEx38KbAE44YJDasQRbZPoGw8QHgBDTcUhepQ/exec?action=defect";
+const SUPABASE_URL =
+"https://gdsjfhrysequkzgsadzy.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
+
+const SUPABASE_TABLE = "data_defect_fp";
+const SUPABASE_PAGE_SIZE = 1000;
 
 const DATA_CACHE_KEY =
 "DEFECT_FLAT_DATA_CACHE_V2";
@@ -3466,183 +3472,106 @@ error
 async function loadDefectData(){
 
 if(!allData.length){
-
-setStatus(
-"⏳ SABAR..,biar di sayang Allah ﷻ"
-);
-
+setStatus("⏳ Menghubungkan ke Supabase...");
 }
-
-
-/* =====================================================
-   GOOGLE APPS SCRIPT
-===================================================== */
-
-if(
-typeof google !== "undefined" &&
-google.script &&
-google.script.run
-){
-
-google.script.run
-
-.withSuccessHandler(
-function(data){
-
-if(
-!Array.isArray(data)
-){
-
-if(!allData.length){
-
-setStatus(
-"⚠️ Data Defect Flat kosong"
-);
-
-setDefectData([]);
-
-}
-
-return;
-
-}
-
-cacheData(data);
-
-setDefectData(
-data,
-true
-);
-
-setStatus(
-"✅ Data diperbarui: " +
-Math.max(0,data.length - 1) +
-" baris"
-);
-
-}
-)
-
-.withFailureHandler(
-function(error){
-
-console.error(error);
-
-if(!allData.length){
-
-setStatus(
-"❌ Gagal: " +
-(
-error &&
-error.message
-? error.message
-: error
-)
-);
-
-}else{
-
-setStatus(
-"⚡ Menampilkan data terakhir • refresh gagal"
-);
-
-}
-
-}
-)
-
-.getDefectData();
-
-return;
-
-}
-
-
-/* =====================================================
-   FETCH API
-===================================================== */
 
 try{
 
-const response =
-await fetch(
-API_URL +
-"&_=" +
-Date.now(),
-{
+const columns = [
+"id",
+"tgl_p1",
+"roll_id",
+"kode_prod",
+"jumlah_pcs",
+"jenis_defect",
+"mesin",
+"motif",
+"blok_plus_isian",
+"grup",
+"operator",
+"created_at",
+"source_row"
+].join(",");
+
+let records = [];
+let offset = 0;
+
+while(true){
+
+const url =
+SUPABASE_URL +
+"/rest/v1/" + SUPABASE_TABLE +
+"?select=" + encodeURIComponent(columns) +
+"&order=id.asc";
+
+const response = await fetch(url,{
 method:"GET",
-cache:"no-store"
+cache:"no-store",
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer " + SUPABASE_KEY,
+"Accept":"application/json",
+"Range-Unit":"items",
+"Range":offset + "-" + (offset + SUPABASE_PAGE_SIZE - 1)
 }
-);
+});
 
 if(!response.ok){
+const detail = await response.text();
+throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,350));
+}
 
-throw new Error(
-"HTTP " +
-response.status
-);
+const page = await response.json();
+if(!Array.isArray(page)){
+throw new Error("Format data Supabase tidak sesuai");
+}
+
+records = records.concat(page);
+
+if(page.length < SUPABASE_PAGE_SIZE) break;
+offset += SUPABASE_PAGE_SIZE;
 
 }
 
-const result =
-await response.json();
+const headers = [
+"ID",
+"TGL P1",
+"ROLL ID",
+"KODE PROD",
+"JUMLAH PCS",
+"JENIS DEFECT",
+"MESIN",
+"MOTIF",
+"BLOK + ISIAN",
+"GRUP",
+"OPERATOR",
+"CREATED AT",
+"SOURCE ROW"
+];
 
-if(
-!Array.isArray(result)
-){
+const data = [headers].concat(records.map(row => headers.map((_,i) => {
+const keys = ["id","tgl_p1","roll_id","kode_prod","jumlah_pcs","jenis_defect","mesin","motif","blok_plus_isian","grup","operator","created_at","source_row"];
+return row[keys[i]] == null ? "" : row[keys[i]];
+})));
 
-if(!allData.length){
-
-setStatus(
-"⚠️ API berhasil tetapi data kosong"
-);
-
-setDefectData([]);
-
-}
-
-return;
-
-}
-
-cacheData(result);
-
-setDefectData(
-result,
-true
-);
-
-setStatus(
-"✅ Data diperbarui: " +
-Math.max(0,result.length - 1) +
-" baris"
-);
+cacheData(data);
+setDefectData(data,true);
+setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
 
 }catch(error){
 
-console.error(error);
+console.error("Gagal mengambil data Supabase:",error);
 
 if(!allData.length){
-
-setStatus(
-"❌ Gagal mengambil data: " +
-error.message
-);
-
+setStatus("❌ Supabase gagal: " + error.message);
 setDefectData([]);
-
 }else{
-
-setStatus(
-"⚡ Menampilkan data terakhir • refresh gagal"
-);
-
+setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
 }
 
 }
 
 }
-
 
 /* =====================================================
    CACHE DATA
@@ -3792,6 +3721,7 @@ tgl:
 findHeaderIndex(
 headers,
 [
+"tgl p1",
 "tgl flat",
 "tanggal flat",
 "tanggal",
