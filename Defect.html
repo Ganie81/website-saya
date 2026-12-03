@@ -3836,11 +3836,18 @@ const text = String(value == null ? "" : value)
 
 if(!text) return "";
 
-const match = text.match(/^grup\s*([a-z])$/i);
+const match = text.match(/^(?:grup\s*)?([abc])$/i);
 if(match) return "Grup " + match[1].toUpperCase();
 
 if(text.toUpperCase() === "NA") return "NA";
 return text;
+}
+
+function normalizeFilterText(value){
+    return String(value == null ? "" : value)
+        .trim()
+        .replace(/\\s+/g, " ")
+        .toLocaleLowerCase("id-ID");
 }
 
 
@@ -3904,32 +3911,32 @@ formatDisplayDate(tglRaw);
 const roll =
 String(
 getCell(row,idx.roll)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const kode =
 String(
 getCell(row,idx.kode)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const defect =
 String(
 getCell(row,idx.defect)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const mesin =
 String(
 getCell(row,idx.mesin)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const motif =
 String(
 getCell(row,idx.motif)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const blok =
 String(
 getCell(row,idx.blok)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const grup =
 normalizeGroupName(
@@ -3939,7 +3946,7 @@ getCell(row,idx.grup)
 const operator =
 String(
 getCell(row,idx.operator)
-).trim();
+).trim().replace(/\\s+/g, " ");
 
 const qty =
 parseQty(
@@ -5130,25 +5137,18 @@ sortSet(sets.rollId),
 ===================================================== */
 
 function sortSet(set){
-
-return [
-...set
-]
-.sort(
-function(a,b){
-
-return String(a).localeCompare(
-String(b),
-"id",
-{
-numeric:true,
-sensitivity:"base"
-}
-);
-
-}
-);
-
+const unique = new Map();
+[...set].forEach(function(value){
+    const display = String(value == null ? "" : value).trim().replace(/\\s+/g, " ");
+    const key = normalizeFilterText(display);
+    if(key && !unique.has(key)) unique.set(key, display);
+});
+return [...unique.values()].sort(function(a,b){
+    return String(a).localeCompare(String(b), "id", {
+        numeric:true,
+        sensitivity:"base"
+    });
+});
 }
 
 
@@ -5258,7 +5258,9 @@ mesin:
 toArray(f.mesin),
 
 grup:
-toArray(f.grup),
+toArray(f.grup).map(function(value){
+return normalizeGroupName(value);
+}),
 
 rollId:
 toArray(f.rollId)
@@ -5396,13 +5398,10 @@ return true;
 }
 
 
-return selected.includes(
-String(
-value == null
-? ""
-: value
-).trim()
-);
+const target = normalizeFilterText(value);
+return selected.some(function(item){
+return normalizeFilterText(item) === target;
+});
 
 }
 
@@ -6212,10 +6211,12 @@ Number(value) || 0
    C/c/Grup C/grup c dihitung sebagai GRUP C
 ===================================================== */
 function normalizeGroupName(value){
-    const raw = String(value == null ? "" : value).trim();
-    if(!raw) return "(Kosong)";
-    const cleaned = raw.replace(/^grup\s*/i, "").trim();
-    return cleaned ? "GRUP " + cleaned.toLocaleUpperCase("id-ID") : "(Kosong)";
+    const text = String(value == null ? "" : value).trim().replace(/\\s+/g, " ");
+    if(!text) return "";
+    const match = text.match(/^(?:grup\\s*)?([abc])$/i);
+    if(match) return "Grup " + match[1].toUpperCase();
+    if(text.toUpperCase() === "NA") return "NA";
+    return text;
 }
 
 /* =====================================================
