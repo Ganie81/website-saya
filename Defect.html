@@ -3849,6 +3849,12 @@ i++
 const row =
 rows[i];
 
+// Tandai baris jika ADA sel bernilai NA pada kolom mana pun.
+// Baris tetap disimpan agar dapat ditampilkan melalui filter Grup = NA.
+const hasNA = row.some(function(value){
+return String(value == null ? "" : value).trim().toUpperCase() === "NA";
+});
+
 let hasValue = false;
 
 for(
@@ -3960,6 +3966,8 @@ grup:grup,
 
 operator:operator,
 
+hasNA:hasNA,
+
 searchText:
 [
 tglDisplay,
@@ -4009,7 +4017,9 @@ pendingSavedFilter
 }else{
 
 filteredData =
-[...allData];
+allData.filter(function(row){
+return !row.hasNA;
+});
 
 }
 
@@ -5477,6 +5487,19 @@ return false;
 
 }
 
+// Default: keluarkan semua baris yang mengandung NA.
+// Pengecualian hanya jika pengguna secara khusus memilih Grup = NA.
+const tampilkanGrupNA =
+Array.isArray(f.grup) &&
+f.grup.some(function(value){
+return String(value).trim().toUpperCase() === "NA";
+}) &&
+String(row.grup || "").trim().toUpperCase() === "NA";
+
+if(row.hasNA && !tampilkanGrupNA){
+return false;
+}
+
 
 if(
 !matchesMulti(
@@ -5624,7 +5647,9 @@ id,
 
 
 filteredData =
-[...allData];
+allData.filter(function(row){
+return !row.hasNA;
+});
 
 
 currentPage = 1;
@@ -5752,7 +5777,9 @@ return;
 
 
 filteredData =
-[...allData];
+allData.filter(function(row){
+return !row.hasNA;
+});
 
 }
 
@@ -5816,7 +5843,9 @@ function setFilterValues(f){
 if(!f){
 
 filteredData =
-[...allData];
+allData.filter(function(row){
+return !row.hasNA;
+});
 
 return;
 
@@ -5931,7 +5960,9 @@ id,
 
 
 filteredData =
-[...allData];
+allData.filter(function(row){
+return !row.hasNA;
+});
 
 
 currentPage = 1;
