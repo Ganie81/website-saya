@@ -12,10 +12,6 @@
 
 <style>
 /* =====================================================
-   BACKGROUND DEFECT
-===================================================== */
-
-/* =====================================================
    GLOBAL
 ===================================================== */
 
@@ -67,10 +63,10 @@ body{
     ),
     url("DEFECT.jpg");
 
-background-size:cover;
-background-position:center;
-background-repeat:no-repeat;
-background-attachment:fixed;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
 
     color:var(--text);
 }
@@ -128,6 +124,7 @@ background-attachment:fixed;
             transparent 68%
         );
 }
+
 .header-top{
     display:flex;
     justify-content:space-between;
@@ -158,7 +155,8 @@ background-attachment:fixed;
 
     position:relative;
 }
- .title-icon{
+
+.title-icon{
     display:inline-flex;
 
     width:62px;
@@ -193,9 +191,9 @@ background-attachment:fixed;
     font-size:35px;
 
     line-height:1;
-transform:translateY(13px);
+    transform:translateY(13px);
     position:relative;
-}     
+}
 
 .title::after{
     content:"";
@@ -274,7 +272,8 @@ transform:translateY(13px);
     background:rgba(255,255,255,.25);
     transform:translateY(-1px);
 }
-      .nav button{
+
+.nav button{
     background:transparent;
     border:none;
     color:white;
@@ -282,7 +281,7 @@ transform:translateY(13px);
     padding:0;
     margin:0;
     cursor:pointer;
-      }
+}
 
 .status{
     margin-top:15px;
@@ -355,7 +354,7 @@ transform:translateY(13px);
 
     border-radius:16px;
 
-    padding:6px 16px 16px 16px;
+    padding:12px 16px 16px 16px;
 
     margin-bottom:18px;
 
@@ -365,7 +364,7 @@ transform:translateY(13px);
 
 .filter-header{
     display:flex;
-    justify-content:flex-end;
+    justify-content:space-between;
     align-items:center;
 
     gap:10px;
@@ -376,6 +375,12 @@ transform:translateY(13px);
 .filter-title{
     font-size:17px;
     font-weight:900;
+}
+
+.filter-hint{
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
 }
 
 .filter-grid{
@@ -394,6 +399,18 @@ transform:translateY(13px);
     font-size:12px;
     font-weight:800;
     color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.field label .opt-badge{
+    font-size:10px;
+    font-weight:700;
+    color:#2563eb;
+    background:#eff6ff;
+    padding:2px 6px;
+    border-radius:6px;
 }
 
 .field input,
@@ -411,22 +428,39 @@ transform:translateY(13px);
     color:var(--text);
 
     outline:none;
+    font-size:13px;
+    font-weight:600;
 }
 
 .field select[multiple]{
-    min-height:104px;
-    height:auto;
+    min-height:115px;
+    height:115px;
     max-height:180px;
     overflow-y:auto;
     display:block;
     width:100%;
-    padding:6px 8px;
+    padding:4px 6px;
     -webkit-overflow-scrolling:touch;
 }
 
 .field select[multiple] option{
-    padding:5px 6px;
-    min-height:26px;
+    padding:6px 8px;
+    min-height:28px;
+    font-size:13px;
+    font-weight:700;
+    color:#1e293b;
+    border-radius:5px;
+    margin-bottom:2px;
+}
+
+.field select[multiple] option:checked{
+    background:#2563eb linear-gradient(0deg, #2563eb 0%, #2563eb 100%);
+    color:#ffffff;
+}
+
+.field select[multiple] option:disabled{
+    color:#94a3b8;
+    font-style:italic;
 }
 
 .field input:focus,
@@ -442,12 +476,8 @@ transform:translateY(13px);
 ===================================================== */
 
 .filter-search-wrap{
-    display:none;
-    position:relative;
-}
-
-.filter-search-wrap.show{
     display:block;
+    position:relative;
 }
 
 .filter-search{
@@ -485,7 +515,7 @@ transform:translateY(13px);
     position:absolute;
 
     left:10px;
-    top:50%;
+    top:18px;
 
     transform:translateY(-50%);
 
@@ -505,7 +535,7 @@ transform:translateY(13px);
 
     margin-top:3px;
 
-    min-height:12px;
+    min-height:13px;
 }
 
 /* =====================================================
@@ -536,7 +566,7 @@ transform:translateY(13px);
 
     min-height:20px;
 
-    margin-bottom:10px;
+    margin-bottom:6px;
 }
 
 .active-filter-label{
@@ -711,9 +741,11 @@ transform:translateY(13px);
 
     border-color:#9a81c3;
 }
+
 .summary-card:has(#totalData){
     display:none;
 }
+
 .summary-label{
     position:relative;
     z-index:3;
@@ -781,6 +813,7 @@ transform:translateY(13px);
         0 4px 0 rgba(100,116,139,.75),
         0 6px 8px rgba(15,23,42,.45);
 }
+
 .focus-grid{
     display:grid;
 
@@ -1186,95 +1219,8 @@ transform:translateY(13px);
     position:relative;
     z-index:3;
 }
+
 /* =====================================================
-   PREMIUM MATRIX
-   MESIN × JENIS DEFECT
-===================================================== */
-
-.matrix-card{
-    position:relative;
-    overflow:hidden;
-
-    margin-top:18px;
-    padding:18px;
-
-    border-radius:20px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #fff8c7 0%,
-            #f4d96b 30%,
-            #d8aa32 60%,
-            #f7dc70 82%,
-            #fff4b0 100%
-        );
-
-    border:1px solid #9b6b16;
-
-    box-shadow:
-        0 12px 22px rgba(72,48,10,.30),
-        0 4px 7px rgba(72,48,10,.22),
-        inset 0 2px 2px rgba(255,255,255,.95),
-        inset 0 -4px 7px rgba(105,67,8,.25);
-}      
-      /* KILAU PREMIUM BAGIAN ATAS */
-
-.matrix-card::before{
-    content:"";
-
-    position:absolute;
-
-    left:10px;
-    right:10px;
-    top:7px;
-
-    height:34px;
-
-    border-radius:15px 15px 50% 50%;
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(255,255,255,.72),
-            rgba(255,255,255,.18),
-            transparent
-        );
-
-    pointer-events:none;
-
-    z-index:1;
-}
-
-
-/* GLOW PREMIUM */
-
-.matrix-card::after{
-    content:"";
-
-    position:absolute;
-
-    width:230px;
-    height:230px;
-
-    right:-100px;
-    top:-110px;
-
-    border-radius:50%;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(255,255,255,.55) 0%,
-            rgba(255,255,255,.15) 35%,
-            transparent 72%
-        );
-
-    pointer-events:none;
-
-    z-index:1;
-}
-      /* =====================================================
    AI ANALYSIS CARD
 ===================================================== */
 
@@ -1307,9 +1253,6 @@ transform:translateY(13px);
         inset 0 -4px 7px rgba(105,45,5,.25);
 }
 
-
-/* KILAU PREMIUM */
-
 .ai-analysis-card::before{
     content:"";
 
@@ -1336,24 +1279,18 @@ transform:translateY(13px);
     z-index:1;
 }
 
-
-/* JUDUL */
-
 .ai-analysis-title{
     position:relative;
     z-index:2;
 
-font-size:22px;
-font-weight:1000;
-letter-spacing:1.5px;
-text-transform:uppercase;
+    font-size:22px;
+    font-weight:1000;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
 
     text-shadow:
         0 2px 3px rgba(75,35,0,.65);
 }
-
-
-/* ISI ANALISA */
 
 .ai-analysis-content{
     position:relative;
@@ -1378,330 +1315,7 @@ text-transform:uppercase;
         inset 0 1px 2px rgba(255,255,255,.95),
         0 3px 6px rgba(72,40,5,.25);
 }
-/* =====================================================
-   JUDUL MATRIX PREMIUM
-===================================================== */
 
-.matrix-title{
-    position:relative;
-    z-index:3;
-
-    margin-bottom:5px;
-
-    color:#4b3108;
-
-    font-size:17px;
-    font-weight:950;
-
-    letter-spacing:.35px;
-
-    text-shadow:
-        0 1px 0 #fff5bd,
-        0 2px 2px rgba(72,45,4,.30);
-}
-
-
-.matrix-subtitle{
-    position:relative;
-    z-index:3;
-
-    margin-bottom:14px;
-
-    color:#72551a;
-
-    font-size:11px;
-    font-weight:750;
-
-    letter-spacing:.25px;
-}
-/* =====================================================
-   FRAME TABEL PREMIUM
-===================================================== */
-
-.matrix-wrap{
-    position:relative;
-
-    overflow:auto;
-
-    border-radius:14px;
-
-    background:#8b5e16;
-
-    border:1px solid #744b0b;
-
-    box-shadow:
-        0 7px 12px rgba(66,43,7,.32),
-        inset 0 1px 1px rgba(255,255,255,.65);
-
-    -webkit-overflow-scrolling:touch;
-}
-/* =====================================================
-   TABEL MATRIX
-===================================================== */
-
-.matrix-table{
-    width:100%;
-
-    min-width:650px;
-
-    border-collapse:separate;
-    border-spacing:0;
-
-    table-layout:fixed;
-
-    font-size:12px;
-}
-/* =====================================================
-   HEADER MATRIX PREMIUM
-===================================================== */
-
-.matrix-table thead th{
-    position:sticky;
-    top:0;
-
-    z-index:5;
-
-    height:43px;
-
-    padding:9px 10px;
-
-    color:#fffdf2;
-
-    background:
-        linear-gradient(
-            180deg,
-            #9a7025 0%,
-            #704b0d 45%,
-            #4d3107 100%
-        );
-
-    border-right:1px solid rgba(255,220,130,.30);
-    border-bottom:2px solid #3e2705;
-
-    text-align:center;
-
-    font-size:11px;
-    font-weight:950;
-
-    letter-spacing:.5px;
-
-    text-shadow:
-        0 1px 1px rgba(0,0,0,.75);
-
-    box-shadow:
-        inset 0 1px 1px rgba(255,255,255,.30),
-        inset 0 -2px 3px rgba(0,0,0,.20),
-        0 2px 4px rgba(55,34,3,.35);
-}
-/* KOLOM JENIS DEFECT */
-
-.matrix-table thead th:first-child{
-    position:sticky;
-    left:0;
-
-    z-index:8;
-
-    width:250px;
-
-    text-align:left;
-
-    padding-left:14px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #a97924 0%,
-            #704b0d 48%,
-            #4c3006 100%
-        );
-
-    border-right:2px solid #9c6b17;
-}
-/* =====================================================
-   ISI TABEL PREMIUM
-===================================================== */
-
-.matrix-table tbody td{
-    height:39px;
-
-    padding:7px 9px;
-      text-align:right;
-
-    color:#4b360d;
-
-    background:
-        linear-gradient(
-            180deg,
-            #fff8d9 0%,
-            #f4df91 48%,
-            #e8c85c 100%
-        );
-
-    border-right:1px solid rgba(118,77,10,.38);
-    border-bottom:1px solid rgba(118,77,10,.38);
-
-    text-align:center;
-
-    font-weight:800;
-
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.60);
-}
-/* BARIS SELANG-SELING */
-
-.matrix-table tbody tr:nth-child(even) td{
-    background:
-        linear-gradient(
-            180deg,
-            #fffbe5 0%,
-            #f0d77d 52%,
-            #dfbd4f 100%
-        );
-}
-/* =====================================================
-   KOLOM JENIS DEFECT PREMIUM
-===================================================== */
-
-.matrix-table tbody td:first-child{
-    position:sticky;
-    left:0;
-
-    z-index:4;
-
-    width:210px;
-
-    padding-left:14px;
-
-    color:#493006;
-
-    background:
-        linear-gradient(
-            145deg,
-            #fff4b7 0%,
-            #e8c45b 50%,
-            #c99b2f 100%
-        );
-
-    text-align:left;
-
-    font-weight:950;
-
-    box-shadow:
-        inset -2px 0 3px rgba(92,57,5,.20),
-        inset 0 1px 0 rgba(255,255,255,.75);
-}
-/* =====================================================
-   ANGKA CELL — 3D PREMIUM
-===================================================== */
-
-.matrix-value{
-    display:inline-flex;
-
-    align-items:center;
-    justify-content:flex-end;
-    min-width:34px;
-    height:25px;
-
-    padding:0 7px;
-
-    border-radius:7px;
-
-    color:#4a3006;
-
-    background:
-        linear-gradient(
-            145deg,
-            #fffce9 0%,
-            #f5d978 52%,
-            #c99826 100%
-        );
-
-    border:1px solid rgba(118,77,8,.42);
-
-    box-shadow:
-        0 2px 3px rgba(75,47,5,.25),
-        inset 0 1px 1px rgba(255,255,255,.85);
-
-    font-size:11px;
-    font-weight:950;
-}
-/* NILAI 0 — LEBIH REDUP */
-
-.matrix-value.zero{
-    color:#9b8147;
-
-    background:
-        linear-gradient(
-            145deg,
-            #f7f0d1,
-            #ded2a6
-        );
-
-    opacity:.72;
-
-    box-shadow:
-        inset 0 1px 2px rgba(80,55,10,.12);
-}
-/* =====================================================
-   NILAI TERTINGGI — GOLD 3D
-===================================================== */
-
-.matrix-value.top{
-    color:#fff;
-
-    background:
-    linear-gradient(
-        145deg,
-        #d5a832 0%,
-        #c99516 48%,
-        #895a06 100%
-    );
-
-    border-color:#805500;
-
-    box-shadow:
-        0 3px 7px rgba(61,37,3,.42),
-        inset 0 1px 2px rgba(255,255,255,.65),
-        inset 0 -2px 3px rgba(0,0,0,.25);
-
-    text-shadow:
-        0 1px 2px rgba(0,0,0,.65);
-
-    transform:translateY(-1px);
-}
-/* =====================================================
-   BAGIAN BAWAH TABEL
-===================================================== */
-
-.matrix-table tbody tr:last-child td{
-    border-bottom:none;
-}
-/* =====================================================
-   KOLOM TOTAL — PREMIUM
-===================================================== */
-
-.matrix-total{
-    font-weight:950 !important;
-
-    color:#fff8d0 !important;
-
-    background:
-        linear-gradient(
-            145deg,
-            #a87920 0%,
-            #70490b 48%,
-            #4b2d05 100%
-        ) !important;
-
-    border-left:2px solid #9d701d !important;
-
-    text-shadow:
-        0 1px 2px rgba(0,0,0,.65);
-
-    box-shadow:
-        inset 1px 0 2px rgba(255,255,255,.18),
-        inset 0 1px 1px rgba(255,255,255,.25);
-}
 /* =====================================================
    MATRIX MESIN × JENIS DEFECT
 ===================================================== */
@@ -1962,17 +1576,17 @@ text-transform:uppercase;
         0 4px 8px rgba(70,45,5,.30);
 }
 
+.matrix-table thead th:last-child{
+    background:linear-gradient(180deg,#9a7025 0%,#704b0d 45%,#4d3107 100%) !important;
+    color:#fffdf2 !important;
+}
 
-.matrix-table th:last-child,
-.matrix-table td:last-child{
-    background:linear-gradient(180deg,#fff9dc 0%,#f5e6ad 100%);
-    color:#654916;
+.matrix-table tbody td:last-child{
+    background:linear-gradient(180deg,#ffe98f 0%,#f5cf54 100%) !important;
+    color:#513500 !important;
     font-weight:1000;
 }
-.matrix-table thead th:last-child{
-    background:linear-gradient(180deg,#a87822 0%,#805710 100%);
-    color:#fffbea;
-}
+
 .matrix-grand-total .matrix-value{
     background:linear-gradient(145deg,#fffdf0 0%,#f1df9b 100%);
     border-color:#b28a32;
@@ -1988,6 +1602,32 @@ text-transform:uppercase;
     color:#755615 !important;
 
     font-weight:900 !important;
+}
+
+.matrix-table .matrix-total-row td{
+    background:
+        linear-gradient(
+            145deg,
+            #9b6b32,
+            #70451f
+        ) !important;
+
+    color:#ffffff !important;
+
+    font-weight:900 !important;
+
+    border-top:
+        2px solid
+        rgba(255,255,255,.55) !important;
+
+    border-bottom:
+        2px solid
+        rgba(70,40,15,.55) !important;
+}
+
+.matrix-table tbody tr.matrix-total-row td:last-child{
+    background:linear-gradient(145deg,#9b6b32,#70451f) !important;
+    color:#ffffff !important;
 }
 
 @media(max-width:700px){
@@ -2009,65 +1649,48 @@ text-transform:uppercase;
         min-width:680px;
     }
 
-    .matrix-table th,
-.matrix-table td{
-    padding:8px 7px;
-    font-size:15px;
+    .matrix-table th{
+        font-size:17px !important;
+        line-height:1.2;
+        padding:11px 8px;
+    }
+
+    .matrix-table thead th{
+        font-size:17px !important;
+        transform:none !important;
+    }
+
+    .matrix-table th:first-child{
+        min-width:105px;
+        max-width:125px;
+        font-size:17px !important;
+        white-space:normal;
+        overflow-wrap:anywhere;
+    }
+
+    .matrix-table td{
+        font-size:16px !important;
+        padding:9px 7px;
+    }
+
+    .matrix-table td:first-child{
+        min-width:105px;
+        max-width:125px;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        line-height:1.2;
+        font-size:16px !important;
+    }
+
+    .matrix-value{
+        font-size:16px !important;
+        font-weight:900;
+        min-width:44px;
+        min-height:31px;
+        padding:5px 7px;
+    }
 }
 
-.matrix-table th{
-    font-size:17px !important;
-    line-height:1.2;
-    padding:11px 8px;
-}
-
-.matrix-table thead th{
-    font-size:17px !important;
-    transform:none !important;
-}
-
-.matrix-table th:first-child{
-    min-width:105px;
-    max-width:125px;
-    font-size:17px !important;
-    white-space:normal;
-    overflow-wrap:anywhere;
-}
-
-.matrix-table td{
-    font-size:16px !important;
-    padding:9px 7px;
-}
-
-.matrix-table td:first-child{
-    min-width:105px;
-    max-width:125px;
-    white-space:normal;
-    overflow-wrap:anywhere;
-    line-height:1.2;
-    font-size:16px !important;
-}
-
-.matrix-value{
-    font-size:16px !important;
-    font-weight:900;
-    min-width:44px;
-    min-height:31px;
-    padding:5px 7px;
-}
-
-.matrix-table th:last-child,
-.matrix-table td:last-child{
-    background:linear-gradient(180deg,#fff9dc 0%,#f5e6ad 100%);
-    color:#654916;
-    font-weight:1000;
-}
-.matrix-table thead th:last-child{
-    background:linear-gradient(180deg,#a87822 0%,#805710 100%);
-    color:#fffbea;
-}
-
-}
 /* =====================================================
    TABLE
 ===================================================== */
@@ -2446,36 +2069,6 @@ tbody tr:hover{
     }
 
 }
-/* =====================================================
-   BARIS TOTAL MATRIX
-===================================================== */
-
-.matrix-table .matrix-total-row td{
-    background:
-        linear-gradient(
-            145deg,
-            #9b6b32,
-            #70451f
-        ) !important;
-
-    color:#ffffff !important;
-
-    font-weight:900 !important;
-
-    border-top:
-        2px solid
-        rgba(255,255,255,.55) !important;
-
-    border-bottom:
-        2px solid
-        rgba(70,40,15,.55) !important;
-}
-
-.matrix-table .matrix-total-row td:last-child{
-    background:linear-gradient(180deg,#fff4c7 0%,#ead48b 100%) !important;
-    color:#654916 !important;
-}
-      
 </style>
 
 </head>
@@ -2509,14 +2102,14 @@ tbody tr:hover{
         </button>
     </a>
 
-    <a href="javascript:void(0)">
-        <button onclick="toggleFilter()">
+    <a href="javascript:void(0)" onclick="toggleFilter(); return false;">
+        <button type="button">
             ☰ Filter
         </button>
     </a>
 
-    <a href="javascript:void(0)">
-        <button onclick="window.location.href='cek.html'">
+    <a href="javascript:void(0)" onclick="window.location.href='cek.html'; return false;">
+        <button type="button">
             🏠 HOME
         </button>
     </a>
@@ -2538,201 +2131,148 @@ tbody tr:hover{
 
 <div class="filter-card">
 
-<div class="filter-header" style="display:none;">
-
-<div class="filter-title">
-Filter Data
-</div>
-
-</div>
-
 <div
 id="activeFilterBar"
 class="active-filter-bar">
 </div>
 
-<div id="filterBody" style="display:none;">
+<div id="filterBody" style="display:none; margin-top:12px;">
+
+<div class="filter-header">
+    <div class="filter-title">Filter Data</div>
+    <div class="filter-hint">Tips: Tahan Ctrl / ketuk untuk memilih lebih dari satu</div>
+</div>
 
 <div class="filter-grid">
 
+<div class="field">
+    <label>Tanggal Dari</label>
+    <input type="date" id="dateFrom">
+</div>
 
 <div class="field">
-
-<label>Tanggal Dari</label>
-
-<input
-type="date"
-id="dateFrom">
-
+    <label>Tanggal Sampai</label>
+    <input type="date" id="dateTo">
 </div>
-
 
 <div class="field">
-
-<label>Tanggal Sampai</label>
-
-<input
-type="date"
-id="dateTo">
-
+    <label>
+        <span>Kode Produk</span>
+        <span class="opt-badge" id="kodeProdukBadge">0 opsi</span>
+    </label>
+    <div id="kodeProdukSearchWrap" class="filter-search-wrap">
+        <span class="filter-search-icon">🔎</span>
+        <input
+            type="search"
+            id="kodeProdukSearch"
+            class="filter-search"
+            placeholder="Telusuri kode produk..."
+            autocomplete="off">
+        <div id="kodeProdukSearchCount" class="filter-search-count"></div>
+    </div>
+    <select id="kodeProduk" multiple></select>
 </div>
-
 
 <div class="field">
-
-<label>Kode Produk</label>
-
-<select
-id="kodeProduk"
-multiple>
-</select>
-
+    <label>
+        <span>Motif</span>
+        <span class="opt-badge" id="motifBadge">0 opsi</span>
+    </label>
+    <div id="motifSearchWrap" class="filter-search-wrap">
+        <span class="filter-search-icon">🔎</span>
+        <input
+            type="search"
+            id="motifSearch"
+            class="filter-search"
+            placeholder="Telusuri motif..."
+            autocomplete="off">
+        <div id="motifSearchCount" class="filter-search-count"></div>
+    </div>
+    <select id="motif" multiple></select>
 </div>
-
 
 <div class="field">
-
-<label>Motif</label>
-
-<div
-id="motifSearchWrap"
-class="filter-search-wrap">
-
-<span class="filter-search-icon">
-🔎
-</span>
-
-<input
-type="search"
-id="motifSearch"
-class="filter-search"
-placeholder="Telusuri motif..."
-autocomplete="off">
-
-<div
-id="motifSearchCount"
-class="filter-search-count">
+    <label>
+        <span>Jenis Defect</span>
+        <span class="opt-badge" id="jenisDefectBadge">0 opsi</span>
+    </label>
+    <div id="jenisDefectSearchWrap" class="filter-search-wrap">
+        <span class="filter-search-icon">🔎</span>
+        <input
+            type="search"
+            id="jenisDefectSearch"
+            class="filter-search"
+            placeholder="Telusuri jenis defect..."
+            autocomplete="off">
+        <div id="jenisDefectSearchCount" class="filter-search-count"></div>
+    </div>
+    <select id="jenisDefect" multiple></select>
 </div>
-
-</div>
-
-<select
-id="motif"
-multiple>
-</select>
-
-</div>
-
 
 <div class="field">
-
-<label>Jenis Defect</label>
-
-<div
-id="jenisDefectSearchWrap"
-class="filter-search-wrap">
-
-<span class="filter-search-icon">
-🔎
-</span>
-
-<input
-type="search"
-id="jenisDefectSearch"
-class="filter-search"
-placeholder="Telusuri jenis defect..."
-autocomplete="off">
-
-<div
-id="jenisDefectSearchCount"
-class="filter-search-count">
+    <label>
+        <span>Mesin</span>
+        <span class="opt-badge" id="mesinBadge">0 opsi</span>
+    </label>
+    <div id="mesinSearchWrap" class="filter-search-wrap">
+        <span class="filter-search-icon">🔎</span>
+        <input
+            type="search"
+            id="mesinSearch"
+            class="filter-search"
+            placeholder="Telusuri mesin..."
+            autocomplete="off">
+        <div id="mesinSearchCount" class="filter-search-count"></div>
+    </div>
+    <select id="mesin" multiple></select>
 </div>
-
-</div>
-
-<select
-id="jenisDefect"
-multiple>
-</select>
-
-</div>
-
 
 <div class="field">
-
-<label>Mesin</label>
-
-<select
-id="mesin"
-multiple>
-</select>
-
+    <label>
+        <span>Grup</span>
+        <span class="opt-badge" id="grupBadge">4 opsi</span>
+    </label>
+    <select id="grup" multiple></select>
 </div>
-
 
 <div class="field">
-
-<label>Grup</label>
-
-<select
-id="grup"
-multiple>
-</select>
-
-</div>
-
-
-<div class="field">
-
-<label>Roll ID</label>
-
-<div
-id="rollIdSearchWrap"
-class="filter-search-wrap">
-
-<span class="filter-search-icon">
-🔎
-</span>
-
-<input
-type="search"
-id="rollIdSearch"
-class="filter-search"
-placeholder="Telusuri Roll ID..."
-autocomplete="off">
-
-<div
-id="rollIdSearchCount"
-class="filter-search-count">
+    <label>
+        <span>Roll ID</span>
+        <span class="opt-badge" id="rollIdBadge">0 opsi</span>
+    </label>
+    <div id="rollIdSearchWrap" class="filter-search-wrap">
+        <span class="filter-search-icon">🔎</span>
+        <input
+            type="search"
+            id="rollIdSearch"
+            class="filter-search"
+            placeholder="Telusuri Roll ID..."
+            autocomplete="off">
+        <div id="rollIdSearchCount" class="filter-search-count"></div>
+    </div>
+    <select id="rollId" multiple></select>
 </div>
 
 </div>
-
-<select
-id="rollId"
-multiple>
-</select>
-
-</div>
-
-</div>
-
 
 <div class="filter-actions">
 
 <button
+type="button"
 class="btn btn-primary"
 onclick="applyFilter()">
 🔎 Terapkan Filter
 </button>
 
 <button
+type="button"
 class="btn btn-light"
 onclick="clearFilter()">
 ↺ Bersihkan
 </button>
 
 <button
+type="button"
 class="btn btn-danger"
 onclick="resetSavedFilter()">
 🗑 Reset Filter Tersimpan
@@ -2825,7 +2365,6 @@ Baris data
 
 </div>
 
-
 </div>
 
 
@@ -2839,15 +2378,12 @@ Fokus Defect
 
 <div class="focus-grid">
 
-
 <div class="card focus-card">
 
 <div class="focus-head">
-
 <div class="focus-name">
 Defect Terbesar
 </div>
-
 </div>
 
 <div
@@ -2874,11 +2410,9 @@ style="display:none;">
 <div class="card focus-card">
 
 <div class="focus-head">
-
 <div class="focus-name">
 Mesin Terbesar
 </div>
-
 </div>
 
 <div
@@ -2905,11 +2439,9 @@ style="display:none;">
 <div class="card focus-card">
 
 <div class="focus-head">
-
 <div class="focus-name">
 Grup Terbesar
 </div>
-
 </div>
 
 <div
@@ -2944,7 +2476,6 @@ Ranking
 </div>
 
 <div class="ranking-grid">
-
 
 <div class="card ranking-card">
 
@@ -2983,6 +2514,7 @@ class="group-ranking-list">
 </div>
 
 </div>
+
 <!-- =====================================================
      KOMBINASI RANKING MESIN × JENIS DEFECT
 ===================================================== -->
@@ -3002,14 +2534,10 @@ class="group-ranking-list">
         <table class="matrix-table">
 
             <thead>
-
-                <tr id="matrixHeader">
-                </tr>
-
+                <tr id="matrixHeader"></tr>
             </thead>
 
-            <tbody id="matrixBody">
-            </tbody>
+            <tbody id="matrixBody"></tbody>
 
         </table>
 
@@ -3032,6 +2560,7 @@ class="group-ranking-list">
     </div>
 
 </div>
+
 <!-- =====================================================
      TABLE
 ===================================================== -->
@@ -3159,7 +2688,6 @@ async function exportJPG(){
     const oldFilterDisplay = filter ? filter.style.display : "";
     const oldStatusText = status ? status.textContent : "";
 
-    /* Simpan tampilan asli container sebelum export */
     const oldBackgroundImage = target.style.backgroundImage;
     const oldBackgroundSize = target.style.backgroundSize;
     const oldBackgroundPosition = target.style.backgroundPosition;
@@ -3172,12 +2700,6 @@ async function exportJPG(){
 
         if(status) status.textContent = "⏳ Menyiapkan gambar JPG...";
 
-        /*
-           Gambar DEFECT.jpg berada pada background BODY.
-           Karena yang di-capture adalah .container, background BODY
-           tidak ikut tertangkap. Salin sementara background tersebut
-           ke container agar gambar sarung/grounding ikut masuk JPG.
-        */
         const pageBackground = getComputedStyle(document.body).backgroundImage;
         if(pageBackground && pageBackground !== "none"){
             target.style.backgroundImage = pageBackground;
@@ -3214,7 +2736,6 @@ async function exportJPG(){
         if(filter) filter.style.display = oldFilterDisplay;
         if(status) status.textContent = oldStatusText;
 
-        /* Kembalikan tampilan dashboard persis seperti semula */
         target.style.backgroundImage = oldBackgroundImage;
         target.style.backgroundSize = oldBackgroundSize;
         target.style.backgroundPosition = oldBackgroundPosition;
@@ -3243,13 +2764,9 @@ const FILTER_CACHE_KEY =
 "DEFECT_FLAT_FILTER_V2";
 
 const PAGE_ROUTES = {
-
-produksi:"?page=produksi",
-
-cuci:"?page=cuci",
-
-defect:"?page=defect"
-
+    produksi:"?page=produksi",
+    cuci:"?page=cuci",
+    defect:"?page=defect"
 };
 
 
@@ -3277,61 +2794,68 @@ let savedFilterLoaded = false;
 
 let pendingSavedFilter = null;
 
-const filterOptionSignatures = {};
+/* Menyimpan daftar lengkap opsi per filter & pilihan aktif agar search/render selalu stabil */
+const filterMasterOptions = {
+    kodeProduk: [],
+    motif: [],
+    jenisDefect: [],
+    mesin: [],
+    grup: ["Grup A", "Grup B", "Grup C", "NA"],
+    rollId: []
+};
+
+const filterSelectedState = {
+    kodeProduk: new Set(),
+    motif: new Set(),
+    jenisDefect: new Set(),
+    mesin: new Set(),
+    grup: new Set(),
+    rollId: new Set()
+};
 
 const numberFormatter =
 new Intl.NumberFormat("id-ID");
 
 
 /* =====================================================
-   MULTI FILTER
+   MULTI FILTER & SEARCH CONFIG
 ===================================================== */
 
 const MULTI_FILTER_IDS = [
-
-"kodeProduk",
-"motif",
-"jenisDefect",
-"mesin",
-"grup",
-"rollId"
-
+    "kodeProduk",
+    "motif",
+    "jenisDefect",
+    "mesin",
+    "grup",
+    "rollId"
 ];
-
-
-/* =====================================================
-   SEARCH HANYA 3 FILTER
-===================================================== */
-
-const FILTER_SEARCH_IDS = [
-
-"motif",
-"jenisDefect",
-"rollId"
-
-];
-
 
 const FILTER_SEARCH_CONFIG = {
-
-motif:{
-    wrap:"motifSearchWrap",
-    input:"motifSearch",
-    count:"motifSearchCount"
-},
-
-jenisDefect:{
-    wrap:"jenisDefectSearchWrap",
-    input:"jenisDefectSearch",
-    count:"jenisDefectSearchCount"
-},
-
-rollId:{
-    wrap:"rollIdSearchWrap",
-    input:"rollIdSearch",
-    count:"rollIdSearchCount"
-}
-
+    kodeProduk:{
+        wrap:"kodeProdukSearchWrap",
+        input:"kodeProdukSearch",
+        count:"kodeProdukSearchCount"
+    },
+    motif:{
+        wrap:"motifSearchWrap",
+        input:"motifSearch",
+        count:"motifSearchCount"
+    },
+    jenisDefect:{
+        wrap:"jenisDefectSearchWrap",
+        input:"jenisDefectSearch",
+        count:"jenisDefectSearchCount"
+    },
+    mesin:{
+        wrap:"mesinSearchWrap",
+        input:"mesinSearch",
+        count:"mesinSearchCount"
+    },
+    rollId:{
+        wrap:"rollIdSearchWrap",
+        input:"rollIdSearch",
+        count:"rollIdSearchCount"
+    }
 };
 
 
@@ -3342,10 +2866,11 @@ rollId:{
 document.addEventListener(
 "DOMContentLoaded",
 async function(){
-restoreSavedFilterOnly();
-setupFilterSearch();
-await loadCachedData();
-loadDefectData();
+    restoreSavedFilterOnly();
+    setupFilterControls();
+    populateFilters();
+    await loadCachedData();
+    loadDefectData();
 }
 );
 
@@ -3355,27 +2880,14 @@ loadDefectData();
 ===================================================== */
 
 function navigateToPage(page){
-
-const route =
-PAGE_ROUTES[page];
-
-if(!route) return;
-
-try{
-
-const base =
-window.location.href.split("?")[0];
-
-window.top.location.href =
-base + route;
-
-}catch(error){
-
-window.location.href =
-route;
-
-}
-
+    const route = PAGE_ROUTES[page];
+    if(!route) return;
+    try{
+        const base = window.location.href.split("?")[0];
+        window.top.location.href = base + route;
+    }catch(error){
+        window.location.href = route;
+    }
 }
 
 
@@ -3384,17 +2896,10 @@ route;
 ===================================================== */
 
 function setStatus(message){
-
-const el =
-document.getElementById("status");
-
-if(el){
-
-el.textContent =
-message;
-
-}
-
+    const el = document.getElementById("status");
+    if(el){
+        el.textContent = message;
+    }
 }
 
 
@@ -3403,18 +2908,18 @@ message;
 ===================================================== */
 
 function toggleFilter(){
+    const body = document.getElementById("filterBody");
+    filterVisible = !filterVisible;
+    body.style.display = filterVisible ? "block" : "none";
 
-const body =
-document.getElementById("filterBody");
-
-filterVisible =
-!filterVisible;
-
-body.style.display =
-filterVisible
-? "block"
-: "none";
-
+    /* Pastikan saat panel filter dibuka, seluruh opsi filter ter-render segar */
+    if(filterVisible){
+        MULTI_FILTER_IDS.forEach(function(id){
+            const cfg = FILTER_SEARCH_CONFIG[id];
+            const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
+            renderSelectOptions(id, query);
+        });
+    }
 }
 
 
@@ -3427,41 +2932,41 @@ const DEFECT_CACHE_STORE = "dashboard_data";
 const DEFECT_CACHE_ID = "latest";
 
 function openDefectCacheDB(){
-return new Promise(function(resolve,reject){
-if(!("indexedDB" in window)){ reject(new Error("IndexedDB tidak tersedia")); return; }
-const request = indexedDB.open(DEFECT_CACHE_DB,1);
-request.onupgradeneeded = function(){
-const db = request.result;
-if(!db.objectStoreNames.contains(DEFECT_CACHE_STORE)) db.createObjectStore(DEFECT_CACHE_STORE);
-};
-request.onsuccess = function(){ resolve(request.result); };
-request.onerror = function(){ reject(request.error); };
-});
+    return new Promise(function(resolve,reject){
+        if(!("indexedDB" in window)){ reject(new Error("IndexedDB tidak tersedia")); return; }
+        const request = indexedDB.open(DEFECT_CACHE_DB,1);
+        request.onupgradeneeded = function(){
+            const db = request.result;
+            if(!db.objectStoreNames.contains(DEFECT_CACHE_STORE)) db.createObjectStore(DEFECT_CACHE_STORE);
+        };
+        request.onsuccess = function(){ resolve(request.result); };
+        request.onerror = function(){ reject(request.error); };
+    });
 }
 
 async function loadCachedData(){
-try{
-let data = null;
-try{
-const db = await openDefectCacheDB();
-data = await new Promise(function(resolve,reject){
-const tx = db.transaction(DEFECT_CACHE_STORE,"readonly");
-const req = tx.objectStore(DEFECT_CACHE_STORE).get(DEFECT_CACHE_ID);
-req.onsuccess = function(){ resolve(req.result || null); };
-req.onerror = function(){ reject(req.error); };
-});
-db.close();
-}catch(idbError){ console.warn("Cache IndexedDB belum tersedia",idbError); }
+    try{
+        let data = null;
+        try{
+            const db = await openDefectCacheDB();
+            data = await new Promise(function(resolve,reject){
+                const tx = db.transaction(DEFECT_CACHE_STORE,"readonly");
+                const req = tx.objectStore(DEFECT_CACHE_STORE).get(DEFECT_CACHE_ID);
+                req.onsuccess = function(){ resolve(req.result || null); };
+                req.onerror = function(){ reject(req.error); };
+            });
+            db.close();
+        }catch(idbError){ console.warn("Cache IndexedDB belum tersedia",idbError); }
 
-if(!Array.isArray(data)){
-const cached = localStorage.getItem(DATA_CACHE_KEY);
-if(cached) data = JSON.parse(cached);
-}
-if(Array.isArray(data) && data.length){
-setDefectData(data,false);
-setStatus("⚡ Data cache ditampilkan • memeriksa pembaruan...");
-}
-}catch(error){ console.warn("Cache tidak dapat digunakan",error); }
+        if(!Array.isArray(data)){
+            const cached = localStorage.getItem(DATA_CACHE_KEY);
+            if(cached) data = JSON.parse(cached);
+        }
+        if(Array.isArray(data) && data.length){
+            setDefectData(data,false);
+            setStatus("⚡ Data cache ditampilkan • memeriksa pembaruan...");
+        }
+    }catch(error){ console.warn("Cache tidak dapat digunakan",error); }
 }
 
 
@@ -3471,143 +2976,130 @@ setStatus("⚡ Data cache ditampilkan • memeriksa pembaruan...");
 
 async function loadDefectData(){
 
-if(!allData.length){
-setStatus("⏳ Menghubungkan ke Supabase...");
+    if(!allData.length){
+        setStatus("⏳ Menghubungkan ke Supabase...");
+    }
+
+    try{
+
+        const sourceColumns = [
+            {id:"id", label:"ID"},
+            {id:"tgl_p1", label:"TGL P1"},
+            {id:"roll_id", label:"ROLL ID"},
+            {id:"kode_prod", label:"KODE PROD"},
+            {id:"jumlah_pcs", label:"JUMLAH (Pcs)"},
+            {id:"jenis_defect", label:"JENIS DEFECT"},
+            {id:"mesin", label:"MESIN"},
+            {id:"motif", label:"MOTIF"},
+            {id:"blok_plus_isian", label:"BLOK + ISIAN"},
+            {id:"grup", label:"GRUP"},
+            {id:"operator", label:"OPERATOR"}
+        ];
+
+        const totalPagesPerBatch = 5;
+        let records = [];
+        let offset = 0;
+        let selesai = false;
+
+        async function ambilHalaman(pageOffset){
+
+            const params = new URLSearchParams();
+            params.set("select", sourceColumns.map(column => column.id).join(","));
+            params.set("order", "id.asc");
+
+            const url = SUPABASE_URL +
+                "/rest/v1/" + SUPABASE_TABLE +
+                "?" + params.toString();
+
+            const response = await fetch(url,{
+                method:"GET",
+                cache:"no-store",
+                headers:{
+                    "apikey":SUPABASE_KEY,
+                    "Authorization":"Bearer " + SUPABASE_KEY,
+                    "Accept":"application/json",
+                    "Range-Unit":"items",
+                    "Range":pageOffset + "-" + (pageOffset + SUPABASE_PAGE_SIZE - 1)
+                }
+            });
+
+            if(!response.ok){
+                const detail = await response.text();
+                throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,500));
+            }
+
+            const page = await response.json();
+            if(!Array.isArray(page)){
+                throw new Error("Format data Supabase tidak sesuai");
+            }
+            return page;
+        }
+
+        while(!selesai){
+
+            const offsets = [];
+            for(let i=0; i<totalPagesPerBatch; i++){
+                offsets.push(offset + (i * SUPABASE_PAGE_SIZE));
+            }
+
+            const pages = await Promise.all(offsets.map(ambilHalaman));
+
+            for(let i=0; i<pages.length; i++){
+                const page = pages[i];
+                records = records.concat(page);
+
+                if(page.length < SUPABASE_PAGE_SIZE){
+                    selesai = true;
+                    break;
+                }
+            }
+
+            offset += totalPagesPerBatch * SUPABASE_PAGE_SIZE;
+        }
+
+        const headers = sourceColumns.map(column => column.label);
+        const data = [headers].concat(records.map(row => sourceColumns.map(column =>
+            row[column.id] == null ? "" : row[column.id]
+        )));
+
+        cacheData(data);
+        setDefectData(data,true);
+        setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
+
+    }catch(error){
+
+        console.error("Gagal mengambil data Supabase:",error);
+
+        if(!allData.length){
+            setStatus("❌ Supabase gagal: " + error.message);
+            setDefectData([]);
+        }else{
+            setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
+        }
+    }
 }
 
-try{
-
-/*
-   PEMETAAN KOLOM SUPABASE:
-   Nama kolom database menggunakan snake_case.
-   Nama tampilan dashboard tetap mengikuti header master.
-*/
-const sourceColumns = [
-{id:"id", label:"ID"},
-{id:"tgl_p1", label:"TGL P1"},
-{id:"roll_id", label:"ROLL ID"},
-{id:"kode_prod", label:"KODE PROD"},
-{id:"jumlah_pcs", label:"JUMLAH (Pcs)"},
-{id:"jenis_defect", label:"JENIS DEFECT"},
-{id:"mesin", label:"MESIN"},
-{id:"motif", label:"MOTIF"},
-{id:"blok_plus_isian", label:"BLOK + ISIAN"},
-{id:"grup", label:"GRUP"},
-{id:"operator", label:"OPERATOR"}
-];
-
-/*
-   PENGAMBILAN DATA:
-   Ambil beberapa halaman Supabase secara paralel.
-   Semua baris tetap diambil agar KPI, grafik, dan filter lengkap.
-*/
-const totalPagesPerBatch = 5;
-let records = [];
-let offset = 0;
-let selesai = false;
-
-async function ambilHalaman(pageOffset){
-
-const params = new URLSearchParams();
-params.set("select", sourceColumns.map(column => column.id).join(","));
-params.set("order", "id.asc");
-
-const url = SUPABASE_URL +
-"/rest/v1/" + SUPABASE_TABLE +
-"?" + params.toString();
-
-const response = await fetch(url,{
-method:"GET",
-cache:"no-store",
-headers:{
-"apikey":SUPABASE_KEY,
-"Authorization":"Bearer " + SUPABASE_KEY,
-"Accept":"application/json",
-"Range-Unit":"items",
-"Range":pageOffset + "-" + (pageOffset + SUPABASE_PAGE_SIZE - 1)
-}
-});
-
-if(!response.ok){
-const detail = await response.text();
-throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,500));
-}
-
-const page = await response.json();
-if(!Array.isArray(page)){
-throw new Error("Format data Supabase tidak sesuai");
-}
-return page;
-
-}
-
-while(!selesai){
-
-const offsets = [];
-for(let i=0; i<totalPagesPerBatch; i++){
-offsets.push(offset + (i * SUPABASE_PAGE_SIZE));
-}
-
-const pages = await Promise.all(offsets.map(ambilHalaman));
-
-for(let i=0; i<pages.length; i++){
-const page = pages[i];
-records = records.concat(page);
-
-if(page.length < SUPABASE_PAGE_SIZE){
-selesai = true;
-break;
-}
-}
-
-offset += totalPagesPerBatch * SUPABASE_PAGE_SIZE;
-
-}
-
-const headers = sourceColumns.map(column => column.label);
-const data = [headers].concat(records.map(row => sourceColumns.map(column =>
-    row[column.id] == null ? "" : row[column.id]
-)));
-
-cacheData(data);
-setDefectData(data,true);
-setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
-
-}catch(error){
-
-console.error("Gagal mengambil data Supabase:",error);
-
-if(!allData.length){
-setStatus("❌ Supabase gagal: " + error.message);
-setDefectData([]);
-}else{
-setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
-}
-
-}
-
-}
 
 /* =====================================================
    CACHE DATA
 ===================================================== */
 
 async function cacheData(data){
-try{
-const db = await openDefectCacheDB();
-await new Promise(function(resolve,reject){
-const tx = db.transaction(DEFECT_CACHE_STORE,"readwrite");
-tx.objectStore(DEFECT_CACHE_STORE).put(data,DEFECT_CACHE_ID);
-tx.oncomplete = resolve;
-tx.onerror = function(){ reject(tx.error); };
-tx.onabort = function(){ reject(tx.error); };
-});
-db.close();
+    try{
+        const db = await openDefectCacheDB();
+        await new Promise(function(resolve,reject){
+            const tx = db.transaction(DEFECT_CACHE_STORE,"readwrite");
+            tx.objectStore(DEFECT_CACHE_STORE).put(data,DEFECT_CACHE_ID);
+            tx.oncomplete = resolve;
+            tx.onerror = function(){ reject(tx.error); };
+            tx.onabort = function(){ reject(tx.error); };
+        });
+        db.close();
 
-const text = JSON.stringify(data);
-if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
-else localStorage.removeItem(DATA_CACHE_KEY);
-}catch(error){ console.warn("Cache IndexedDB gagal disimpan",error); }
+        const text = JSON.stringify(data);
+        if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
+        else localStorage.removeItem(DATA_CACHE_KEY);
+    }catch(error){ console.warn("Cache IndexedDB gagal disimpan",error); }
 }
 
 
@@ -3616,52 +3108,23 @@ else localStorage.removeItem(DATA_CACHE_KEY);
 ===================================================== */
 
 function normalizeHeader(value){
-
-return String(
-value == null
-? ""
-: value
-)
-.trim()
-.toLowerCase()
-.replace(/\s+/g," ")
-.replace(/_/g," ");
-
+    return String(value == null ? "" : value)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g," ")
+        .replace(/_/g," ");
 }
 
-
-function findHeaderIndex(
-headers,
-aliases
-){
-
-const normalized =
-headers.map(normalizeHeader);
-
-for(
-let i = 0;
-i < aliases.length;
-i++
-){
-
-const target =
-normalizeHeader(
-aliases[i]
-);
-
-const index =
-normalized.indexOf(target);
-
-if(index !== -1){
-
-return index;
-
-}
-
-}
-
-return -1;
-
+function findHeaderIndex(headers, aliases){
+    const normalized = headers.map(normalizeHeader);
+    for(let i = 0; i < aliases.length; i++){
+        const target = normalizeHeader(aliases[i]);
+        const index = normalized.indexOf(target);
+        if(index !== -1){
+            return index;
+        }
+    }
+    return -1;
 }
 
 
@@ -3670,180 +3133,29 @@ return -1;
 ===================================================== */
 
 function getCell(row,index){
-
-if(
-index === -1 ||
-index == null
-){
-
-return "";
-
-}
-
-return row[index] == null
-? ""
-: row[index];
-
+    if(index === -1 || index == null){
+        return "";
+    }
+    return row[index] == null ? "" : row[index];
 }
 
 
 /* =====================================================
-   SET DATA
+   NORMALISASI NAMA GRUP (TUNGGAL & KONSISTEN)
 ===================================================== */
 
-function setDefectData(
-data,
-fresh
-){
-
-if(
-!Array.isArray(data) ||
-data.length === 0
-){
-
-allData = [];
-
-filteredData = [];
-
-populateFilters();
-
-renderDashboard();
-
-return;
-
-}
-
-
-const headers =
-data[0];
-
-const rows =
-data.slice(1);
-
-
-const idx = {
-
-tgl:
-findHeaderIndex(
-headers,
-[
-"tgl p1",
-"tgl flat",
-"tanggal flat",
-"tanggal",
-"tgl"
-]
-),
-
-roll:
-findHeaderIndex(
-headers,
-[
-"roll id",
-"roll",
-"id roll"
-]
-),
-
-kode:
-findHeaderIndex(
-headers,
-[
-"kode prod",
-"kode produk",
-"kode product",
-"kode"
-]
-),
-
-qty:
-findHeaderIndex(
-headers,
-[
-"jumlah (pcs)",
-"jumlah pcs",
-"jumlah",
-"qty",
-"pcs"
-]
-),
-
-defect:
-findHeaderIndex(
-headers,
-[
-"jenis defect",
-"jenis_defect",
-"defect"
-]
-),
-
-mesin:
-findHeaderIndex(
-headers,
-[
-"mesin",
-"nama mesin"
-]
-),
-
-motif:
-findHeaderIndex(
-headers,
-[
-"motif"
-]
-),
-
-blok:
-findHeaderIndex(
-headers,
-[
-"blok + isian",
-"blok isian",
-"blok+isian",
-"blok"
-]
-),
-
-grup:
-findHeaderIndex(
-headers,
-[
-"grup",
-"group"
-]
-),
-
-operator:
-findHeaderIndex(
-headers,
-[
-"operator",
-"nama operator"
-]
-)
-
-};
-
-
-/* =====================================================
-   NORMALIZE NAMA GRUP
-   Menyatukan perbedaan huruf besar/kecil dan spasi.
-   Contoh: grup c, Grup C, GRUP C -> Grup C.
-===================================================== */
 function normalizeGroupName(value){
-const text = String(value == null ? "" : value)
-.trim()
-.replace(/\s+/g, " ");
+    const text = String(value == null ? "" : value)
+        .trim()
+        .replace(/\s+/g, " ");
 
-if(!text) return "";
+    if(!text) return "";
 
-const match = text.match(/^(?:grup\s*)?([abc])$/i);
-if(match) return "Grup " + match[1].toUpperCase();
+    const match = text.match(/^(?:grup\s*)?([abc])$/i);
+    if(match) return "Grup " + match[1].toUpperCase();
 
-if(text.toUpperCase() === "NA") return "NA";
-return text;
+    if(text.toUpperCase() === "NA") return "NA";
+    return text;
 }
 
 function normalizeFilterText(value){
@@ -3855,197 +3167,112 @@ function normalizeFilterText(value){
 
 
 /* =====================================================
-   NORMALIZE ROW
+   SET DATA
 ===================================================== */
 
-const newData = [];
+function setDefectData(data, fresh){
 
-for(
-let i = 0;
-i < rows.length;
-i++
-){
+    if(!Array.isArray(data) || data.length === 0){
+        allData = [];
+        filteredData = [];
+        populateFilters();
+        renderDashboard();
+        return;
+    }
 
-const row =
-rows[i];
+    const headers = data[0];
+    const rows = data.slice(1);
 
-// Tandai baris jika ADA sel bernilai NA pada kolom mana pun.
-// Baris tetap disimpan agar dapat ditampilkan melalui filter Grup = NA.
-const hasNA = row.some(function(value){
-return String(value == null ? "" : value).trim().toUpperCase() === "NA";
-});
+    const idx = {
+        tgl: findHeaderIndex(headers, ["tgl p1","tgl flat","tanggal flat","tanggal","tgl"]),
+        roll: findHeaderIndex(headers, ["roll id","roll","id roll"]),
+        kode: findHeaderIndex(headers, ["kode prod","kode produk","kode product","kode"]),
+        qty: findHeaderIndex(headers, ["jumlah (pcs)","jumlah pcs","jumlah","qty","pcs"]),
+        defect: findHeaderIndex(headers, ["jenis defect","jenis_defect","defect"]),
+        mesin: findHeaderIndex(headers, ["mesin","nama mesin"]),
+        motif: findHeaderIndex(headers, ["motif"]),
+        blok: findHeaderIndex(headers, ["blok + isian","blok isian","blok+isian","blok"]),
+        grup: findHeaderIndex(headers, ["grup","group"]),
+        operator: findHeaderIndex(headers, ["operator","nama operator"])
+    };
 
-let hasValue = false;
+    const newData = [];
 
-for(
-let j = 0;
-j < row.length;
-j++
-){
+    for(let i = 0; i < rows.length; i++){
 
-if(
-String(
-row[j] == null
-? ""
-: row[j]
-).trim() !== ""
-){
+        const row = rows[i];
 
-hasValue = true;
-break;
+        const hasNA = row.some(function(value){
+            return String(value == null ? "" : value).trim().toUpperCase() === "NA";
+        });
 
-}
+        let hasValue = false;
+        for(let j = 0; j < row.length; j++){
+            if(String(row[j] == null ? "" : row[j]).trim() !== ""){
+                hasValue = true;
+                break;
+            }
+        }
+        if(!hasValue) continue;
 
-}
+        const tglRaw = getCell(row,idx.tgl);
+        const tglNorm = normalizeDate(tglRaw);
+        const tglDisplay = formatDisplayDate(tglRaw);
 
-if(!hasValue) continue;
+        const roll = String(getCell(row,idx.roll)).trim().replace(/\s+/g, " ");
+        const kode = String(getCell(row,idx.kode)).trim().replace(/\s+/g, " ");
+        const defect = String(getCell(row,idx.defect)).trim().replace(/\s+/g, " ");
+        const mesin = normalizeMachineName(getCell(row,idx.mesin));
+        const motif = String(getCell(row,idx.motif)).trim().replace(/\s+/g, " ");
+        const blok = String(getCell(row,idx.blok)).trim().replace(/\s+/g, " ");
+        const grup = normalizeGroupName(getCell(row,idx.grup));
+        const operator = String(getCell(row,idx.operator)).trim().replace(/\s+/g, " ");
+        const qty = parseQty(getCell(row,idx.qty));
 
+        newData.push({
+            tgl:tglDisplay,
+            dateNorm:tglNorm,
+            roll:roll,
+            kode:kode,
+            qty:qty,
+            defect:defect,
+            mesin:mesin,
+            motif:motif,
+            blok:blok,
+            grup:grup,
+            operator:operator,
+            hasNA:hasNA,
+            searchText:[
+                tglDisplay,
+                tglNorm || "",
+                roll,
+                kode,
+                qty,
+                defect,
+                mesin,
+                motif,
+                blok,
+                grup,
+                operator
+            ].join(" ").toLowerCase()
+        });
+    }
 
-const tglRaw =
-getCell(row,idx.tgl);
+    allData = newData;
 
-const tglNorm =
-normalizeDate(tglRaw);
+    /* Isi ulang seluruh dropdown filter */
+    populateFilters();
 
-const tglDisplay =
-formatDisplayDate(tglRaw);
+    /* Terapkan filter tersimpan jika ada */
+    if(savedFilterLoaded && pendingSavedFilter){
+        setFilterValues(pendingSavedFilter);
+    }else{
+        filteredData = allData.filter(function(row){
+            return !row.hasNA;
+        });
+    }
 
-
-const roll =
-String(
-getCell(row,idx.roll)
-).trim().replace(/\s+/g, " ");
-
-const kode =
-String(
-getCell(row,idx.kode)
-).trim().replace(/\s+/g, " ");
-
-const defect =
-String(
-getCell(row,idx.defect)
-).trim().replace(/\s+/g, " ");
-
-const mesin =
-String(
-getCell(row,idx.mesin)
-).trim().replace(/\s+/g, " ");
-
-const motif =
-String(
-getCell(row,idx.motif)
-).trim().replace(/\s+/g, " ");
-
-const blok =
-String(
-getCell(row,idx.blok)
-).trim().replace(/\s+/g, " ");
-
-const grup =
-normalizeGroupName(
-getCell(row,idx.grup)
-);
-
-const operator =
-String(
-getCell(row,idx.operator)
-).trim().replace(/\s+/g, " ");
-
-const qty =
-parseQty(
-getCell(row,idx.qty)
-);
-
-
-newData.push({
-
-/*
-   TANGGAL:
-   tgl       = tanggal untuk ditampilkan
-   dateNorm  = tanggal standar untuk filter
-*/
-tgl:tglDisplay,
-
-dateNorm:tglNorm,
-
-roll:roll,
-
-kode:kode,
-
-qty:qty,
-
-defect:defect,
-
-mesin:mesin,
-
-motif:motif,
-
-blok:blok,
-
-grup:grup,
-
-operator:operator,
-
-hasNA:hasNA,
-
-searchText:
-[
-tglDisplay,
-tglNorm || "",
-roll,
-kode,
-qty,
-defect,
-mesin,
-motif,
-blok,
-grup,
-operator
-]
-.join(" ")
-.toLowerCase()
-
-});
-
-}
-
-
-allData =
-newData;
-
-
-/* =====================================================
-   FILTER OPTIONS
-===================================================== */
-
-populateFilters();
-
-
-/* =====================================================
-   APPLY SAVED FILTER
-===================================================== */
-
-if(
-savedFilterLoaded &&
-pendingSavedFilter
-){
-
-setFilterValues(
-pendingSavedFilter
-);
-
-}else{
-
-filteredData =
-allData.filter(function(row){
-return !row.hasNA;
-});
-
-}
-
-
-renderDashboard();
-
+    renderDashboard();
 }
 
 
@@ -4054,984 +3281,249 @@ renderDashboard();
 ===================================================== */
 
 function parseQty(value){
+    if(value === null || value === undefined || value === ""){
+        return 0;
+    }
 
-if(
-value === null ||
-value === undefined ||
-value === ""
-){
+    let text = String(value).trim().replace(/pcs/gi,"").trim();
 
-return 0;
+    if(text.indexOf(",") !== -1 && text.indexOf(".") !== -1){
+        text = text.replace(/\./g,"").replace(",", ".");
+    }else if(text.indexOf(",") !== -1){
+        text = text.replace(",", ".");
+    }
 
-}
-
-let text =
-String(value).trim();
-
-text =
-text
-.replace(/pcs/gi,"")
-.trim();
-
-
-if(
-text.indexOf(",") !== -1 &&
-text.indexOf(".") !== -1
-){
-
-text =
-text
-.replace(/\./g,"")
-.replace(",", ".");
-
-}else if(
-text.indexOf(",") !== -1
-){
-
-text =
-text.replace(",", ".");
-
-}
-
-
-const number =
-parseFloat(
-text.replace(
-/[^0-9.-]/g,
-""
-)
-);
-
-
-return isNaN(number)
-? 0
-: number;
-
+    const number = parseFloat(text.replace(/[^0-9.-]/g,""));
+    return isNaN(number) ? 0 : number;
 }
 
 
 /* =====================================================
-   DATE
-   PERBAIKAN UTAMA
+   DATE NORMALIZATION
 ===================================================== */
-
-/*
-   Fungsi ini sengaja TIDAK menggunakan:
-
-   new Date(text)
-
-   secara langsung untuk format tanggal biasa,
-   karena JavaScript dapat terkena masalah timezone
-   sehingga tanggal bisa mundur/maju satu hari.
-
-   Semua tanggal akhirnya dibuat menjadi:
-
-   YYYY-MM-DD
-
-   tanpa konversi timezone.
-*/
 
 function normalizeDate(value){
 
-if(
-value === null ||
-value === undefined ||
-value === ""
-){
+    if(value === null || value === undefined || value === ""){
+        return null;
+    }
 
-return null;
+    if(Object.prototype.toString.call(value) === "[object Date]"){
+        if(isNaN(value.getTime())){
+            return null;
+        }
+        return (
+            String(value.getFullYear()) + "-" +
+            String(value.getMonth() + 1).padStart(2,"0") + "-" +
+            String(value.getDate()).padStart(2,"0")
+        );
+    }
 
+    const text = String(value).trim();
+    if(!text) return null;
+
+    let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(match) return makeSafeDate(match[1], match[2], match[3]);
+
+    match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+    if(match) return makeSafeDate(match[1], match[2], match[3]);
+
+    match = text.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})/);
+    if(match) return makeSafeDate(match[3], match[2], match[1]);
+
+    match = text.match(/^(\d{1,2})[-](\d{1,2})[-](\d{4})/);
+    if(match) return makeSafeDate(match[3], match[2], match[1]);
+
+    match = text.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{2})/);
+    if(match) return makeSafeDate("20" + match[3], match[2], match[1]);
+
+    match = text.match(/^(\d{1,2})[-](\d{1,2})[-](\d{2})/);
+    if(match) return makeSafeDate("20" + match[3], match[2], match[1]);
+
+    const monthNames = {
+        "januari":"01","februari":"02","maret":"03","april":"04",
+        "mei":"05","juni":"06","juli":"07","agustus":"08",
+        "september":"09","oktober":"10","november":"11","desember":"12",
+        "jan":"01","feb":"02","mar":"03","apr":"04",
+        "jun":"06","jul":"07","agu":"08","agt":"08",
+        "sep":"09","sept":"09","okt":"10","nov":"11","des":"12"
+    };
+
+    const monthPattern = "januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des";
+    const monthRegex = new RegExp("^(\\d{1,2})\\s+(" + monthPattern + ")\\s+(\\d{4})", "i");
+    match = text.match(monthRegex);
+    if(match){
+        const month = monthNames[match[2].toLowerCase()];
+        return makeSafeDate(match[3], month, match[1]);
+    }
+
+    const englishMonths = {
+        "january":"01","february":"02","march":"03","april":"04",
+        "may":"05","june":"06","july":"07","august":"08",
+        "september":"09","october":"10","november":"11","december":"12",
+        "jan":"01","feb":"02","mar":"03","apr":"04",
+        "jun":"06","jul":"07","aug":"08","sep":"09",
+        "oct":"10","nov":"11","dec":"12"
+    };
+
+    const englishMonthPattern = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec";
+    const englishMonthRegex = new RegExp("^(\\d{1,2})\\s+(" + englishMonthPattern + ")\\s+(\\d{4})", "i");
+    match = text.match(englishMonthRegex);
+    if(match){
+        const month = englishMonths[match[2].toLowerCase()];
+        return makeSafeDate(match[3], month, match[1]);
+    }
+
+    match = text.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+    if(match){
+        const month = englishMonths[match[1].toLowerCase()];
+        return makeSafeDate(match[3], month, match[2]);
+    }
+
+    if(/^\d+(?:\.\d+)?$/.test(text)){
+        const serial = Number(text);
+        if(serial > 20000 && serial < 100000){
+            const base = Date.UTC(1899, 11, 30);
+            const utcDate = new Date(base + Math.floor(serial) * 86400000);
+            return (
+                String(utcDate.getUTCFullYear()) + "-" +
+                String(utcDate.getUTCMonth() + 1).padStart(2,"0") + "-" +
+                String(utcDate.getUTCDate()).padStart(2,"0")
+            );
+        }
+    }
+
+    return null;
 }
 
+function makeSafeDate(year, month, day){
+    const y = Number(year);
+    const m = Number(month);
+    const d = Number(day);
 
-/* =====================================================
-   1. JIKA VALUE ADALAH OBJECT DATE
-===================================================== */
+    if(!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+    if(y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
 
-if(
-Object.prototype.toString.call(value) ===
-"[object Date]"
-){
+    const test = new Date(Date.UTC(y, m - 1, d));
+    if(test.getUTCFullYear() !== y || test.getUTCMonth() !== m - 1 || test.getUTCDate() !== d) return null;
 
-if(isNaN(value.getTime())){
-
-return null;
-
+    return (
+        String(y) + "-" +
+        String(m).padStart(2,"0") + "-" +
+        String(d).padStart(2,"0")
+    );
 }
-
-
-/*
-   Gunakan komponen lokal dari object Date.
-   Tidak menggunakan toISOString() agar tidak
-   bergeser karena UTC/timezone.
-*/
-
-return (
-String(value.getFullYear()) +
-"-" +
-String(value.getMonth() + 1).padStart(2,"0") +
-"-" +
-String(value.getDate()).padStart(2,"0")
-);
-
-}
-
-
-const text =
-String(value).trim();
-
-
-if(!text){
-
-return null;
-
-}
-
-
-/* =====================================================
-   2. FORMAT YYYY-MM-DD
-===================================================== */
-
-let match =
-text.match(
-/^(\d{4})-(\d{1,2})-(\d{1,2})$/
-);
-
-if(match){
-
-return makeSafeDate(
-match[1],
-match[2],
-match[3]
-);
-
-}
-
-
-/* =====================================================
-   3. FORMAT YYYY-MM-DD HH:MM:SS
-       ATAU ISO
-===================================================== */
-
-match =
-text.match(
-/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/
-);
-
-if(match){
-
-return makeSafeDate(
-match[1],
-match[2],
-match[3]
-);
-
-}
-
-
-/* =====================================================
-   4. FORMAT DD/MM/YYYY
-===================================================== */
-
-match =
-text.match(
-/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})/
-);
-
-if(match){
-
-return makeSafeDate(
-match[3],
-match[2],
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   5. FORMAT DD-MM-YYYY
-===================================================== */
-
-match =
-text.match(
-/^(\d{1,2})[-](\d{1,2})[-](\d{4})/
-);
-
-if(match){
-
-return makeSafeDate(
-match[3],
-match[2],
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   6. FORMAT DD/MM/YY
-===================================================== */
-
-match =
-text.match(
-/^(\d{1,2})[\/](\d{1,2})[\/](\d{2})/
-);
-
-if(match){
-
-return makeSafeDate(
-"20" + match[3],
-match[2],
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   7. FORMAT DD-MM-YY
-===================================================== */
-
-match =
-text.match(
-/^(\d{1,2})[-](\d{1,2})[-](\d{2})/
-);
-
-if(match){
-
-return makeSafeDate(
-"20" + match[3],
-match[2],
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   8. FORMAT INDONESIA
-      28 Agustus 2026
-===================================================== */
-
-const monthNames = {
-
-"januari":"01",
-"februari":"02",
-"maret":"03",
-"april":"04",
-"mei":"05",
-"juni":"06",
-"juli":"07",
-"agustus":"08",
-"september":"09",
-"oktober":"10",
-"november":"11",
-"desember":"12",
-
-"jan":"01",
-"feb":"02",
-"mar":"03",
-"apr":"04",
-"jun":"06",
-"jul":"07",
-"agu":"08",
-"agt":"08",
-"sep":"09",
-"sept":"09",
-"okt":"10",
-"nov":"11",
-"des":"12"
-
-};
-
-const monthPattern =
-"januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des";
-
-const monthRegex =
-new RegExp(
-"^(\\d{1,2})\\s+(" +
-monthPattern +
-")\\s+(\\d{4})",
-"i"
-);
-
-match =
-text.match(monthRegex);
-
-if(match){
-
-const month =
-monthNames[
-match[2].toLowerCase()
-];
-
-return makeSafeDate(
-match[3],
-month,
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   9. FORMAT ENGLISH MONTH
-      28 Aug 2026
-===================================================== */
-
-const englishMonths = {
-
-"january":"01",
-"february":"02",
-"march":"03",
-"april":"04",
-"may":"05",
-"june":"06",
-"july":"07",
-"august":"08",
-"september":"09",
-"october":"10",
-"november":"11",
-"december":"12",
-
-"jan":"01",
-"feb":"02",
-"mar":"03",
-"apr":"04",
-"may":"05",
-"jun":"06",
-"jul":"07",
-"aug":"08",
-"sep":"09",
-"oct":"10",
-"nov":"11",
-"dec":"12"
-
-};
-
-const englishMonthPattern =
-"january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec";
-
-const englishMonthRegex =
-new RegExp(
-"^(\\d{1,2})\\s+(" +
-englishMonthPattern +
-")\\s+(\\d{4})",
-"i"
-);
-
-match =
-text.match(englishMonthRegex);
-
-if(match){
-
-const month =
-englishMonths[
-match[2].toLowerCase()
-];
-
-return makeSafeDate(
-match[3],
-month,
-match[1]
-);
-
-}
-
-
-/* =====================================================
-   10. FORMAT GOOGLE / JAVASCRIPT DATE STRING
-       Contoh:
-       Fri Aug 28 2026 ...
-===================================================== */
-
-match =
-text.match(
-/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/
-);
-
-if(match){
-
-const month =
-englishMonths[
-match[1].toLowerCase()
-];
-
-return makeSafeDate(
-match[3],
-month,
-match[2]
-);
-
-}
-
-
-/* =====================================================
-   11. ANGKA SERIAL GOOGLE SHEETS
-===================================================== */
-
-if(
-/^\d+(?:\.\d+)?$/.test(text)
-){
-
-const serial =
-Number(text);
-
-
-/*
-   Google Sheets memakai sistem tanggal serial.
-   1 = 1899-12-31 secara konseptual,
-   tetapi ada kompatibilitas Excel leap-year bug.
-*/
-
-if(
-serial > 20000 &&
-serial < 100000
-){
-
-const base =
-Date.UTC(
-1899,
-11,
-30
-);
-
-const utcDate =
-new Date(
-base +
-Math.floor(serial) *
-86400000
-);
-
-return (
-String(utcDate.getUTCFullYear()) +
-"-" +
-String(utcDate.getUTCMonth() + 1).padStart(2,"0") +
-"-" +
-String(utcDate.getUTCDate()).padStart(2,"0")
-);
-
-}
-
-}
-
-
-return null;
-
-}
-
-
-/* =====================================================
-   SAFE DATE
-===================================================== */
-
-function makeSafeDate(
-year,
-month,
-day
-){
-
-const y =
-Number(year);
-
-const m =
-Number(month);
-
-const d =
-Number(day);
-
-
-if(
-!Number.isInteger(y) ||
-!Number.isInteger(m) ||
-!Number.isInteger(d)
-){
-
-return null;
-
-}
-
-
-if(
-y < 1900 ||
-y > 2200 ||
-m < 1 ||
-m > 12 ||
-d < 1 ||
-d > 31
-){
-
-return null;
-
-}
-
-
-/*
-   Validasi supaya tanggal seperti
-   31/02/2026 tidak diterima.
-*/
-
-const test =
-new Date(
-Date.UTC(
-y,
-m - 1,
-d
-)
-);
-
-
-if(
-test.getUTCFullYear() !== y ||
-test.getUTCMonth() !== m - 1 ||
-test.getUTCDate() !== d
-){
-
-return null;
-
-}
-
-
-return (
-String(y) +
-"-" +
-String(m).padStart(2,"0") +
-"-" +
-String(d).padStart(2,"0")
-);
-
-}
-
-
-/* =====================================================
-   FORMAT DISPLAY DATE
-   OUTPUT:
-   DD/MM/YYYY
-===================================================== */
 
 function formatDisplayDate(value){
-
-const normalized =
-normalizeDate(value);
-
-
-if(!normalized){
-
-/*
-   Kalau benar-benar tidak dikenali,
-   tampilkan nilai sumber apa adanya.
-*/
-return String(
-value == null
-? ""
-: value
-).trim();
-
-}
-
-
-const parts =
-normalized.split("-");
-
-
-return (
-parts[2] +
-"/" +
-parts[1] +
-"/" +
-parts[0]
-);
-
+    const normalized = normalizeDate(value);
+    if(!normalized){
+        return String(value == null ? "" : value).trim();
+    }
+    const parts = normalized.split("-");
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
 }
 
 
 /* =====================================================
-   SORT UNIQUE
+   SETUP FILTER CONTROLS & DYNAMIC RENDERING (ANTI-KOSONG)
 ===================================================== */
 
-function uniqueSorted(values){
+function setupFilterControls(){
 
-const set =
-new Set();
+    /* Event listener input pencarian pada setiap kolom filter */
+    Object.keys(FILTER_SEARCH_CONFIG).forEach(function(id){
+        const config = FILTER_SEARCH_CONFIG[id];
+        const input = document.getElementById(config.input);
+        if(!input) return;
 
-for(
-let i = 0;
-i < values.length;
-i++
-){
+        input.addEventListener("input", function(){
+            renderSelectOptions(id, this.value);
+        });
+    });
 
-const value =
-String(
-values[i] == null
-? ""
-: values[i]
-).trim();
+    /* Sinkronkan pilihan saat user klik/ubah opsi di <select multiple> */
+    MULTI_FILTER_IDS.forEach(function(id){
+        const select = document.getElementById(id);
+        if(!select) return;
 
-if(value){
+        select.addEventListener("change", function(){
+            const visibleValues = new Set(Array.from(select.options).map(o => o.value));
+            const selectedVisible = new Set(Array.from(select.selectedOptions).map(o => o.value));
 
-set.add(value);
+            /* Pertahankan pilihan yang sedang tersembunyi karena pencarian */
+            visibleValues.forEach(function(val){
+                if(selectedVisible.has(val)){
+                    filterSelectedState[id].add(val);
+                }else{
+                    filterSelectedState[id].delete(val);
+                }
+            });
 
+            renderFilterChips();
+        });
+    });
 }
 
-}
-
-
-return [
-...set
-]
-.sort(
-function(a,b){
-
-return a.localeCompare(
-b,
-"id",
-{
-numeric:true,
-sensitivity:"base"
-}
-);
-
-}
-);
-
-}
-
-
-/* =====================================================
-   FILTER SEARCH SETUP
-===================================================== */
-
-function setupFilterSearch(){
-
-FILTER_SEARCH_IDS.forEach(
-function(id){
-
-const config =
-FILTER_SEARCH_CONFIG[id];
-
-if(!config) return;
-
-
-const input =
-document.getElementById(
-config.input
-);
-
-if(!input) return;
-
-
-input.addEventListener(
-"input",
-function(){
-
-filterOptionSearch(
-id,
-this.value
-);
-
-}
-);
-
-}
-);
-
-}
-
-
-/* =====================================================
-   FILTER OPTION SEARCH
-===================================================== */
-
-function filterOptionSearch(
-selectId,
-searchValue
-){
-
-const select =
-document.getElementById(
-selectId
-);
-
-const config =
-FILTER_SEARCH_CONFIG[selectId];
-
-
-if(
-!select ||
-!config
-){
-
-return;
-
-}
-
-
-const query =
-String(
-searchValue || ""
-)
-.toLowerCase()
-.trim();
-
-
-const options =
-Array.from(
-select.options
-);
-
-
-let visible = 0;
-
-
-options.forEach(
-function(option){
-
-const text =
-String(
-option.textContent || ""
-)
-.toLowerCase();
-
-
-const matched =
-!query ||
-text.includes(query);
-
-
-option.hidden =
-!matched;
-
-
-if(matched){
-
-visible++;
-
-}
-
-}
-);
-
-
-const countEl =
-document.getElementById(
-config.count
-);
-
-
-if(countEl){
-
-if(query){
-
-countEl.textContent =
-visible +
-" pilihan ditemukan";
-
-}else{
-
-countEl.textContent =
-options.length +
-" pilihan";
-
-}
-
-}
-
-}
-
-
-/* =====================================================
-   UPDATE FILTER SEARCH UI
-===================================================== */
-
-function updateFilterSearch(
-selectId
-){
-
-const select =
-document.getElementById(
-selectId
-);
-
-const config =
-FILTER_SEARCH_CONFIG[selectId];
-
-
-if(
-!select ||
-!config
-){
-
-return;
-
-}
-
-
-const wrap =
-document.getElementById(
-config.wrap
-);
-
-const input =
-document.getElementById(
-config.input
-);
-
-const countEl =
-document.getElementById(
-config.count
-);
-
-
-if(!wrap) return;
-
-
-const optionCount =
-select.options.length;
-
-
-if(optionCount > 8){
-
-wrap.classList.add("show");
-
-
-if(countEl){
-
-countEl.textContent =
-optionCount +
-" pilihan";
-
-}
-
-}else{
-
-wrap.classList.remove("show");
-
-
-if(input){
-
-input.value = "";
-
-}
-
-
-Array.from(
-select.options
-)
-.forEach(
-function(option){
-
-option.hidden = false;
-
-}
-);
-
-
-if(countEl){
-
-countEl.textContent = "";
-
-}
-
-}
-
-}
-
-
-/* =====================================================
-   FILL SELECT
-===================================================== */
-
-function fillSelect(
-id,
-values,
-firstText
-){
-
-const select =
-document.getElementById(id);
-
-if(!select) return;
-
-
-const oldValues =
-getSelectedValues(select);
-
-
-const signature =
-values.join("\u0001");
-
-
-if(
-filterOptionSignatures[id] === signature &&
-select.options.length === values.length
-){
-
-setSelectedValues(
-select,
-oldValues
-);
-
-updateFilterSearch(id);
-
-return;
-
-}
-
-
-filterOptionSignatures[id] =
-signature;
-
-
-const fragment =
-document.createDocumentFragment();
-
-
-for(
-let i = 0;
-i < values.length;
-i++
-){
-
-const option =
-document.createElement(
-"option"
-);
-
-option.value =
-values[i];
-
-option.textContent =
-(id === "grup")
-? String(values[i]).replace(/^grup\s*/i, "")
-: values[i];
-
-fragment.appendChild(
-option
-);
-
-}
-
-
-select.innerHTML = "";
-
-select.appendChild(
-fragment
-);
-
-
-if(oldValues.length){
-
-setSelectedValues(
-select,
-oldValues
-);
-
-}
-
-
-updateFilterSearch(id);
-
+function renderSelectOptions(selectId, searchQuery){
+    const select = document.getElementById(selectId);
+    if(!select) return;
+
+    const masterValues = filterMasterOptions[selectId] || [];
+    const selectedSet = filterSelectedState[selectId] || new Set();
+    const query = String(searchQuery || "").toLowerCase().trim();
+
+    const filteredValues = query
+        ? masterValues.filter(function(val){
+            const label = (selectId === "grup")
+                ? String(val).replace(/^grup\s*/i, "")
+                : String(val);
+            return label.toLowerCase().includes(query) || String(val).toLowerCase().includes(query);
+        })
+        : masterValues;
+
+    const fragment = document.createDocumentFragment();
+
+    if(filteredValues.length === 0){
+        const emptyOpt = document.createElement("option");
+        emptyOpt.disabled = true;
+        emptyOpt.textContent = masterValues.length === 0
+            ? "⏳ Memuat data..."
+            : "Tidak ada pilihan cocok";
+        fragment.appendChild(emptyOpt);
+    }else{
+        for(let i = 0; i < filteredValues.length; i++){
+            const val = filteredValues[i];
+            const option = document.createElement("option");
+            option.value = val;
+            option.textContent = (selectId === "grup")
+                ? String(val).replace(/^grup\s*/i, "")
+                : val;
+            option.selected = selectedSet.has(val);
+            fragment.appendChild(option);
+        }
+    }
+
+    select.innerHTML = "";
+    select.appendChild(fragment);
+
+    /* Update badge jumlah opsi pada label */
+    const badge = document.getElementById(selectId + "Badge");
+    if(badge){
+        badge.textContent = masterValues.length + " opsi";
+    }
+
+    /* Update teks penghitung hasil pencarian */
+    const cfg = FILTER_SEARCH_CONFIG[selectId];
+    if(cfg){
+        const countEl = document.getElementById(cfg.count);
+        if(countEl){
+            if(query){
+                countEl.textContent = filteredValues.length + " dari " + masterValues.length + " pilihan";
+            }else{
+                countEl.textContent = masterValues.length + " pilihan tersedia";
+            }
+        }
+    }
 }
 
 
@@ -5041,97 +3533,52 @@ updateFilterSearch(id);
 
 function populateFilters(){
 
-const sets = {
+    const sets = {
+        kodeProduk: new Set(),
+        motif: new Set(),
+        jenisDefect: new Set(),
+        mesin: new Set(),
+        grup: new Set(["Grup A", "Grup B", "Grup C", "NA"]),
+        rollId: new Set()
+    };
 
-kodeProduk:new Set(),
+    for(let i = 0; i < allData.length; i++){
+        const row = allData[i];
 
-motif:new Set(),
+        if(row.kode) sets.kodeProduk.add(row.kode);
+        if(row.motif) sets.motif.add(row.motif);
+        if(row.defect) sets.jenisDefect.add(row.defect);
+        if(row.mesin) sets.mesin.add(row.mesin);
+        if(row.grup) sets.grup.add(row.grup);
+        if(row.roll) sets.rollId.add(row.roll);
+    }
 
-jenisDefect:new Set(),
+    filterMasterOptions.kodeProduk = sortSet(sets.kodeProduk);
+    filterMasterOptions.motif = sortSet(sets.motif);
+    filterMasterOptions.jenisDefect = sortSet(sets.jenisDefect);
+    filterMasterOptions.mesin = sortMachineList(Array.from(sets.mesin));
+    filterMasterOptions.grup = ["Grup A", "Grup B", "Grup C", "NA"];
+    filterMasterOptions.rollId = sortSet(sets.rollId);
 
-mesin:new Set(),
-
-grup:new Set(),
-
-rollId:new Set()
-
-};
-
-
-for(
-let i = 0;
-i < allData.length;
-i++
-){
-
-const row =
-allData[i];
-
-
-if(row.kode)
-sets.kodeProduk.add(row.kode);
-
-if(row.motif)
-sets.motif.add(row.motif);
-
-if(row.defect)
-sets.jenisDefect.add(row.defect);
-
-if(row.mesin)
-sets.mesin.add(row.mesin);
-
-if(row.grup)
-sets.grup.add(row.grup);
-
-if(row.roll)
-sets.rollId.add(row.roll);
-
+    MULTI_FILTER_IDS.forEach(function(id){
+        const cfg = FILTER_SEARCH_CONFIG[id];
+        const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
+        renderSelectOptions(id, query);
+    });
 }
 
-
-fillSelect(
-"kodeProduk",
-sortSet(sets.kodeProduk),
-"Semua Kode Produk"
-);
-
-
-fillSelect(
-"motif",
-sortSet(sets.motif),
-"Semua Motif"
-);
-
-
-fillSelect(
-"jenisDefect",
-sortSet(sets.jenisDefect),
-"Semua Jenis Defect"
-);
-
-
-fillSelect(
-"mesin",
-sortSet(sets.mesin),
-"Semua Mesin"
-);
-
-
-// Filter Grup dibatasi hanya A, B, C, dan NA.
-// Nama grup pada data sudah dinormalisasi sebelum masuk ke sini.
-fillSelect(
-"grup",
-["Grup A", "Grup B", "Grup C", "NA"],
-"Semua Grup"
-);
-
-
-fillSelect(
-"rollId",
-sortSet(sets.rollId),
-"Semua Roll ID"
-);
-
+function sortMachineList(list){
+    const unique = new Map();
+    list.forEach(function(val){
+        const clean = normalizeMachineName(val);
+        if(clean && !unique.has(clean)) unique.set(clean, clean);
+    });
+    return [...unique.values()].sort(function(a,b){
+        const na = Number((a.match(/\d+/) || [999])[0]);
+        const nb = Number((b.match(/\d+/) || [999])[0]);
+        if(na !== nb) return na - nb;
+        return a.localeCompare(b, "id", { sensitivity:"base" });
+    });
 }
 
 
@@ -5140,93 +3587,50 @@ sortSet(sets.rollId),
 ===================================================== */
 
 function sortSet(set){
-const unique = new Map();
-[...set].forEach(function(value){
-    const display = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
-    const key = normalizeFilterText(display);
-    if(key && !unique.has(key)) unique.set(key, display);
-});
-return [...unique.values()].sort(function(a,b){
-    return String(a).localeCompare(String(b), "id", {
-        numeric:true,
-        sensitivity:"base"
+    const unique = new Map();
+    [...set].forEach(function(value){
+        const display = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
+        const key = normalizeFilterText(display);
+        if(key && !unique.has(key)) unique.set(key, display);
     });
-});
+    return [...unique.values()].sort(function(a,b){
+        return String(a).localeCompare(String(b), "id", {
+            numeric:true,
+            sensitivity:"base"
+        });
+    });
 }
 
 
 /* =====================================================
-   GET SELECTED
+   GET & SET SELECTED VALUES
 ===================================================== */
 
 function getSelectedValues(select){
-
-if(!select){
-
-return [];
-
+    if(!select) return [];
+    const id = select.id;
+    if(filterSelectedState[id]){
+        return Array.from(filterSelectedState[id]);
+    }
+    return Array.from(select.selectedOptions)
+        .map(function(option){ return String(option.value).trim(); })
+        .filter(Boolean);
 }
 
+function setSelectedValues(select, values){
+    if(!select) return;
+    const id = select.id;
+    const wanted = Array.isArray(values)
+        ? values.map(function(v){ return String(v).trim(); }).filter(Boolean)
+        : values ? [String(values).trim()] : [];
 
-return Array.from(
-select.selectedOptions
-)
-.map(
-function(option){
+    if(filterSelectedState[id]){
+        filterSelectedState[id] = new Set(wanted);
+    }
 
-return String(
-option.value
-).trim();
-
-}
-)
-.filter(Boolean);
-
-}
-
-
-/* =====================================================
-   SET SELECTED
-===================================================== */
-
-function setSelectedValues(
-select,
-values
-){
-
-if(!select) return;
-
-
-const wanted =
-Array.isArray(values)
-? values.map(
-function(v){
-return String(v);
-}
-)
-: values
-? [String(values)]
-: [];
-
-
-const wantedSet =
-new Set(wanted);
-
-
-Array.from(
-select.options
-)
-.forEach(
-function(option){
-
-option.selected =
-wantedSet.has(
-option.value
-);
-
-}
-);
-
+    const cfg = FILTER_SEARCH_CONFIG[id];
+    const query = cfg ? (document.getElementById(cfg.input)?.value || "") : "";
+    renderSelectOptions(id, query);
 }
 
 
@@ -5235,85 +3639,29 @@ option.value
 ===================================================== */
 
 function normalizeFilter(f){
-
-f =
-f || {};
-
-
-return {
-
-dateFrom:
-f.dateFrom || "",
-
-dateTo:
-f.dateTo || "",
-
-kodeProduk:
-toArray(f.kodeProduk),
-
-motif:
-toArray(f.motif),
-
-jenisDefect:
-toArray(f.jenisDefect),
-
-mesin:
-toArray(f.mesin),
-
-grup:
-toArray(f.grup).map(function(value){
-return normalizeGroupName(value);
-}),
-
-rollId:
-toArray(f.rollId)
-
-};
-
+    f = f || {};
+    return {
+        dateFrom: f.dateFrom || "",
+        dateTo: f.dateTo || "",
+        kodeProduk: toArray(f.kodeProduk),
+        motif: toArray(f.motif),
+        jenisDefect: toArray(f.jenisDefect),
+        mesin: toArray(f.mesin).map(normalizeMachineName),
+        grup: toArray(f.grup).map(normalizeGroupName),
+        rollId: toArray(f.rollId)
+    };
 }
-
-
-/* =====================================================
-   TO ARRAY
-===================================================== */
 
 function toArray(value){
-
-if(Array.isArray(value)){
-
-return value
-.map(
-function(v){
-
-return String(
-v == null
-? ""
-: v
-).trim();
-
-}
-)
-.filter(Boolean);
-
-}
-
-
-if(
-value === null ||
-value === undefined ||
-value === ""
-){
-
-return [];
-
-}
-
-
-return [
-String(value).trim()
-]
-.filter(Boolean);
-
+    if(Array.isArray(value)){
+        return value
+            .map(function(v){ return String(v == null ? "" : v).trim(); })
+            .filter(Boolean);
+    }
+    if(value === null || value === undefined || value === ""){
+        return [];
+    }
+    return [String(value).trim()].filter(Boolean);
 }
 
 
@@ -5322,215 +3670,56 @@ String(value).trim()
 ===================================================== */
 
 function getFilter(){
-
-return {
-
-dateFrom:
-document.getElementById(
-"dateFrom"
-).value,
-
-dateTo:
-document.getElementById(
-"dateTo"
-).value,
-
-kodeProduk:
-getSelectedValues(
-document.getElementById(
-"kodeProduk"
-)
-),
-
-motif:
-getSelectedValues(
-document.getElementById(
-"motif"
-)
-),
-
-jenisDefect:
-getSelectedValues(
-document.getElementById(
-"jenisDefect"
-)
-),
-
-mesin:
-getSelectedValues(
-document.getElementById(
-"mesin"
-)
-),
-
-grup:
-getSelectedValues(
-document.getElementById(
-"grup"
-)
-),
-
-rollId:
-getSelectedValues(
-document.getElementById(
-"rollId"
-)
-)
-
-};
-
+    return {
+        dateFrom: document.getElementById("dateFrom").value,
+        dateTo: document.getElementById("dateTo").value,
+        kodeProduk: getSelectedValues(document.getElementById("kodeProduk")),
+        motif: getSelectedValues(document.getElementById("motif")),
+        jenisDefect: getSelectedValues(document.getElementById("jenisDefect")),
+        mesin: getSelectedValues(document.getElementById("mesin")),
+        grup: getSelectedValues(document.getElementById("grup")),
+        rollId: getSelectedValues(document.getElementById("rollId"))
+    };
 }
 
 
 /* =====================================================
-   MATCH MULTI
+   MATCH MULTI & ROW FILTER
 ===================================================== */
 
-function matchesMulti(
-selected,
-value
-){
-
-if(
-!Array.isArray(selected) ||
-selected.length === 0
-){
-
-return true;
-
+function matchesMulti(selected, value){
+    if(!Array.isArray(selected) || selected.length === 0){
+        return true;
+    }
+    const target = normalizeFilterText(value);
+    return selected.some(function(item){
+        return normalizeFilterText(item) === target;
+    });
 }
 
+function rowMatchesFilter(row, f){
+    if(f.dateFrom && (!row.dateNorm || row.dateNorm < f.dateFrom)) return false;
+    if(f.dateTo && (!row.dateNorm || row.dateNorm > f.dateTo)) return false;
+    if(!matchesMulti(f.kodeProduk, row.kode)) return false;
+    if(!matchesMulti(f.motif, row.motif)) return false;
+    if(!matchesMulti(f.jenisDefect, row.defect)) return false;
+    if(!matchesMulti(f.mesin, row.mesin)) return false;
+    if(!matchesMulti(f.grup, row.grup)) return false;
 
-const target = normalizeFilterText(value);
-return selected.some(function(item){
-return normalizeFilterText(item) === target;
-});
+    const tampilkanGrupNA =
+        Array.isArray(f.grup) &&
+        f.grup.some(function(value){
+            return String(value).trim().toUpperCase() === "NA";
+        }) &&
+        String(row.grup || "").trim().toUpperCase() === "NA";
 
-}
+    if(row.hasNA && !tampilkanGrupNA){
+        return false;
+    }
 
+    if(!matchesMulti(f.rollId, row.roll)) return false;
 
-/* =====================================================
-   FILTER ROW
-===================================================== */
-
-function rowMatchesFilter(
-row,
-f
-){
-
-if(
-f.dateFrom &&
-(
-!row.dateNorm ||
-row.dateNorm < f.dateFrom
-)
-){
-
-return false;
-
-}
-
-
-if(
-f.dateTo &&
-(
-!row.dateNorm ||
-row.dateNorm > f.dateTo
-)
-){
-
-return false;
-
-}
-
-
-if(
-!matchesMulti(
-f.kodeProduk,
-row.kode
-)
-){
-
-return false;
-
-}
-
-
-if(
-!matchesMulti(
-f.motif,
-row.motif
-)
-){
-
-return false;
-
-}
-
-
-if(
-!matchesMulti(
-f.jenisDefect,
-row.defect
-)
-){
-
-return false;
-
-}
-
-
-if(
-!matchesMulti(
-f.mesin,
-row.mesin
-)
-){
-
-return false;
-
-}
-
-
-if(
-!matchesMulti(
-f.grup,
-row.grup
-)
-){
-
-return false;
-
-}
-
-// Default: keluarkan semua baris yang mengandung NA.
-// Pengecualian hanya jika pengguna secara khusus memilih Grup = NA.
-const tampilkanGrupNA =
-Array.isArray(f.grup) &&
-f.grup.some(function(value){
-return String(value).trim().toUpperCase() === "NA";
-}) &&
-String(row.grup || "").trim().toUpperCase() === "NA";
-
-if(row.hasNA && !tampilkanGrupNA){
-return false;
-}
-
-
-if(
-!matchesMulti(
-f.rollId,
-row.roll
-)
-){
-
-return false;
-
-}
-
-
-return true;
-
+    return true;
 }
 
 
@@ -5539,63 +3728,29 @@ return true;
 ===================================================== */
 
 function applyFilter(){
+    const f = normalizeFilter(getFilter());
 
-const f =
-normalizeFilter(
-getFilter()
-);
+    pendingSavedFilter = f;
+    savedFilterLoaded = true;
+    saveFilter(f);
 
+    filteredData = allData.filter(function(row){
+        return rowMatchesFilter(row, f);
+    });
 
-pendingSavedFilter =
-f;
+    currentPage = 1;
+    currentSearch = "";
 
-savedFilterLoaded =
-true;
+    const search = document.getElementById("quickSearch");
+    if(search) search.value = "";
 
+    renderDashboard();
 
-saveFilter(f);
-
-
-filteredData =
-allData.filter(
-function(row){
-
-return rowMatchesFilter(
-row,
-f
-);
-
-}
-);
-
-
-currentPage = 1;
-
-currentSearch = "";
-
-
-const search =
-document.getElementById(
-"quickSearch"
-);
-
-
-if(search){
-
-search.value = "";
-
-}
-
-
-renderDashboard();
-
-
-setStatus(
-"🔎 Filter diterapkan • tersimpan di perangkat ini • " +
-filteredData.length +
-" data"
-);
-
+    setStatus(
+        "🔎 Filter diterapkan • tersimpan di perangkat ini • " +
+        formatNumber(filteredData.length) +
+        " data"
+    );
 }
 
 
@@ -5604,408 +3759,133 @@ filteredData.length +
 ===================================================== */
 
 function clearFilter(){
+    document.getElementById("dateFrom").value = "";
+    document.getElementById("dateTo").value = "";
 
-document.getElementById(
-"dateFrom"
-).value = "";
+    MULTI_FILTER_IDS.forEach(function(id){
+        filterSelectedState[id] = new Set();
 
+        const config = FILTER_SEARCH_CONFIG[id];
+        if(config){
+            const input = document.getElementById(config.input);
+            if(input) input.value = "";
+        }
 
-document.getElementById(
-"dateTo"
-).value = "";
+        renderSelectOptions(id, "");
+    });
 
+    filteredData = allData.filter(function(row){
+        return !row.hasNA;
+    });
 
-MULTI_FILTER_IDS.forEach(
-function(id){
+    currentPage = 1;
+    currentSearch = "";
 
-const select =
-document.getElementById(id);
+    const search = document.getElementById("quickSearch");
+    if(search) search.value = "";
 
+    renderDashboard();
 
-if(select){
-
-setSelectedValues(
-select,
-[]
-);
-
-}
-
-
-const config =
-FILTER_SEARCH_CONFIG[id];
-
-
-if(config){
-
-const input =
-document.getElementById(
-config.input
-);
-
-
-if(input){
-
-input.value = "";
-
-}
-
-
-filterOptionSearch(
-id,
-""
-);
-
-}
-
-}
-);
-
-
-filteredData =
-allData.filter(function(row){
-return !row.hasNA;
-});
-
-
-currentPage = 1;
-
-currentSearch = "";
-
-
-const search =
-document.getElementById(
-"quickSearch"
-);
-
-
-if(search){
-
-search.value = "";
-
-}
-
-
-renderDashboard();
-
-
-setStatus(
-"↺ Filter tampilan dibersihkan • filter tersimpan tetap aman"
-);
-
+    setStatus("↺ Filter tampilan dibersihkan • filter tersimpan tetap aman");
 }
 
 
 /* =====================================================
-   SAVE FILTER
+   SAVE & RESTORE FILTER
 ===================================================== */
 
 function saveFilter(filter){
-
-try{
-
-localStorage.setItem(
-FILTER_CACHE_KEY,
-JSON.stringify(
-normalizeFilter(filter)
-)
-);
-
-}catch(error){
-
-console.warn(
-"Filter tidak tersimpan",
-error
-);
-
+    try{
+        localStorage.setItem(FILTER_CACHE_KEY, JSON.stringify(normalizeFilter(filter)));
+    }catch(error){
+        console.warn("Filter tidak tersimpan", error);
+    }
 }
-
-}
-
-
-/* =====================================================
-   RESTORE SAVED FILTER ONLY
-===================================================== */
 
 function restoreSavedFilterOnly(){
-
-try{
-
-const saved =
-localStorage.getItem(
-FILTER_CACHE_KEY
-);
-
-
-if(!saved){
-
-pendingSavedFilter = null;
-
-savedFilterLoaded = false;
-
-return;
-
+    try{
+        const saved = localStorage.getItem(FILTER_CACHE_KEY);
+        if(!saved){
+            pendingSavedFilter = null;
+            savedFilterLoaded = false;
+            return;
+        }
+        pendingSavedFilter = normalizeFilter(JSON.parse(saved));
+        savedFilterLoaded = true;
+    }catch(error){
+        console.warn("Saved filter gagal dibaca", error);
+        pendingSavedFilter = null;
+        savedFilterLoaded = false;
+    }
 }
-
-
-pendingSavedFilter =
-normalizeFilter(
-JSON.parse(saved)
-);
-
-
-savedFilterLoaded = true;
-
-
-}catch(error){
-
-console.warn(
-"Saved filter gagal dibaca",
-error
-);
-
-pendingSavedFilter = null;
-
-savedFilterLoaded = false;
-
-}
-
-}
-
-
-/* =====================================================
-   RESTORE FILTER
-===================================================== */
-
-function restoreSavedFilter(){
-
-if(
-pendingSavedFilter
-){
-
-setFilterValues(
-pendingSavedFilter
-);
-
-return;
-
-}
-
-
-filteredData =
-allData.filter(function(row){
-return !row.hasNA;
-});
-
-}
-
-
-/* =====================================================
-   BASIC FILTER VALUES
-===================================================== */
 
 function setBasicFilterValues(f){
+    if(!f) return;
+    const filter = normalizeFilter(f);
 
-if(!f) return;
+    document.getElementById("dateFrom").value = filter.dateFrom;
+    document.getElementById("dateTo").value = filter.dateTo;
 
-
-const filter =
-normalizeFilter(f);
-
-
-document.getElementById(
-"dateFrom"
-).value =
-filter.dateFrom;
-
-
-document.getElementById(
-"dateTo"
-).value =
-filter.dateTo;
-
-
-MULTI_FILTER_IDS.forEach(
-function(id){
-
-const el =
-document.getElementById(id);
-
-
-if(
-el &&
-filter[id] !== undefined
-){
-
-setSelectedValues(
-el,
-filter[id]
-);
-
+    MULTI_FILTER_IDS.forEach(function(id){
+        const el = document.getElementById(id);
+        if(el && filter[id] !== undefined){
+            setSelectedValues(el, filter[id]);
+        }
+    });
 }
-
-}
-);
-
-}
-
-
-/* =====================================================
-   APPLY SAVED FILTER
-===================================================== */
 
 function setFilterValues(f){
-
-if(!f){
-
-filteredData =
-allData.filter(function(row){
-return !row.hasNA;
-});
-
-return;
-
+    if(!f){
+        filteredData = allData.filter(function(row){
+            return !row.hasNA;
+        });
+        return;
+    }
+    const filter = normalizeFilter(f);
+    setBasicFilterValues(filter);
+    filteredData = allData.filter(function(row){
+        return rowMatchesFilter(row, filter);
+    });
 }
-
-
-const filter =
-normalizeFilter(f);
-
-
-setBasicFilterValues(
-filter
-);
-
-
-filteredData =
-allData.filter(
-function(row){
-
-return rowMatchesFilter(
-row,
-filter
-);
-
-}
-);
-
-}
-
-
-/* =====================================================
-   RESET SAVED FILTER
-===================================================== */
 
 function resetSavedFilter(){
+    try{
+        localStorage.removeItem(FILTER_CACHE_KEY);
+    }catch(error){
+        console.warn(error);
+    }
 
-try{
+    pendingSavedFilter = null;
+    savedFilterLoaded = false;
 
-localStorage.removeItem(
-FILTER_CACHE_KEY
-);
+    document.getElementById("dateFrom").value = "";
+    document.getElementById("dateTo").value = "";
 
-}catch(error){
+    MULTI_FILTER_IDS.forEach(function(id){
+        filterSelectedState[id] = new Set();
 
-console.warn(error);
+        const config = FILTER_SEARCH_CONFIG[id];
+        if(config){
+            const input = document.getElementById(config.input);
+            if(input) input.value = "";
+        }
 
-}
+        renderSelectOptions(id, "");
+    });
 
+    filteredData = allData.filter(function(row){
+        return !row.hasNA;
+    });
 
-pendingSavedFilter =
-null;
+    currentPage = 1;
+    currentSearch = "";
 
-savedFilterLoaded =
-false;
+    const search = document.getElementById("quickSearch");
+    if(search) search.value = "";
 
+    renderDashboard();
 
-document.getElementById(
-"dateFrom"
-).value = "";
-
-
-document.getElementById(
-"dateTo"
-).value = "";
-
-
-MULTI_FILTER_IDS.forEach(
-function(id){
-
-const select =
-document.getElementById(id);
-
-
-if(select){
-
-setSelectedValues(
-select,
-[]
-);
-
-}
-
-
-const config =
-FILTER_SEARCH_CONFIG[id];
-
-
-if(config){
-
-const input =
-document.getElementById(
-config.input
-);
-
-
-if(input){
-
-input.value = "";
-
-}
-
-
-filterOptionSearch(
-id,
-""
-);
-
-}
-
-}
-);
-
-
-filteredData =
-allData.filter(function(row){
-return !row.hasNA;
-});
-
-
-currentPage = 1;
-
-currentSearch = "";
-
-
-const search =
-document.getElementById(
-"quickSearch"
-);
-
-
-if(search){
-
-search.value = "";
-
-}
-
-
-renderDashboard();
-
-
-setStatus(
-"✅ Filter tersimpan berhasil direset • menampilkan semua data"
-);
-
+    setStatus("✅ Filter tersimpan berhasil direset • menampilkan semua data");
 }
 
 
@@ -6014,305 +3894,113 @@ setStatus(
 ===================================================== */
 
 function renderFilterChips(){
+    const f = getFilter();
+    const bar = document.getElementById("activeFilterBar");
+    if(!bar) return;
 
-const f =
-getFilter();
+    bar.innerHTML = "";
 
+    const labels = {
+        dateFrom:"Dari",
+        dateTo:"Sampai",
+        kodeProduk:"Kode",
+        motif:"Motif",
+        jenisDefect:"Defect",
+        mesin:"Mesin",
+        grup:"Grup",
+        rollId:"Roll"
+    };
 
-const bar =
-document.getElementById(
-"activeFilterBar"
-);
+    let count = 0;
 
+    ["dateFrom","dateTo"].forEach(function(key){
+        if(f[key]){
+            count++;
+            const chip = document.createElement("div");
+            chip.className = "chip";
+            chip.textContent = labels[key] + ": " + f[key];
+            bar.appendChild(chip);
+        }
+    });
 
-if(!bar) return;
+    MULTI_FILTER_IDS.forEach(function(key){
+        if(Array.isArray(f[key]) && f[key].length){
+            f[key].forEach(function(value){
+                count++;
+                const chip = document.createElement("div");
+                chip.className = "chip";
+                chip.textContent = labels[key] + ": " + value;
+                bar.appendChild(chip);
+            });
+        }
+    });
 
+    const label = document.createElement("span");
+    label.className = "active-filter-label";
 
-bar.innerHTML = "";
-
-
-const labels = {
-
-dateFrom:"Dari",
-
-dateTo:"Sampai",
-
-kodeProduk:"Kode",
-
-motif:"Motif",
-
-jenisDefect:"Defect",
-
-mesin:"Mesin",
-
-grup:"Grup",
-
-rollId:"Roll"
-
-};
-
-
-let count = 0;
-
-
-[
-"dateFrom",
-"dateTo"
-]
-.forEach(
-function(key){
-
-if(f[key]){
-
-count++;
-
-
-const chip =
-document.createElement(
-"div"
-);
-
-chip.className =
-"chip";
-
-chip.textContent =
-labels[key] +
-": " +
-f[key];
-
-bar.appendChild(
-chip
-);
-
-}
-
-}
-);
-
-
-MULTI_FILTER_IDS.forEach(
-function(key){
-
-if(
-Array.isArray(f[key]) &&
-f[key].length
-){
-
-f[key].forEach(
-function(value){
-
-count++;
-
-
-const chip =
-document.createElement(
-"div"
-);
-
-chip.className =
-"chip";
-
-chip.textContent =
-labels[key] +
-": " +
-value;
-
-bar.appendChild(
-chip
-);
-
-}
-);
-
-}
-
-}
-);
-
-
-const label =
-document.createElement(
-"span"
-);
-
-label.className =
-"active-filter-label";
-
-
-if(count === 0){
-
-label.textContent =
-"Filter aktif: Semua Data";
-
-bar.appendChild(
-label
-);
-
-}else{
-
-label.textContent =
-"Filter aktif:";
-
-bar.insertBefore(
-label,
-bar.firstChild
-);
-
-}
-
+    if(count === 0){
+        label.textContent = "Filter aktif: Semua Data";
+        bar.appendChild(label);
+    }else{
+        label.textContent = "Filter aktif:";
+        bar.insertBefore(label, bar.firstChild);
+    }
 }
 
 
 /* =====================================================
-   DASHBOARD
+   DASHBOARD RENDER
 ===================================================== */
 
 function renderDashboard(){
-
-const aggregate =
-buildDashboardAggregate(
-filteredData
-);
-
-
-renderSummary(
-aggregate
-);
-
-renderFocus(
-aggregate
-);
-
-renderRanking(
-aggregate
-);
-renderDefectMachineMatrix(); 
-
- generateAIAnalysis();     
-
-renderFilterChips();
-
-renderTable();
-
+    const aggregate = buildDashboardAggregate(filteredData);
+    renderSummary(aggregate);
+    renderFocus(aggregate);
+    renderRanking(aggregate);
+    renderDefectMachineMatrix();
+    generateAIAnalysis();
+    renderFilterChips();
+    renderTable();
 }
-
-
-/* =====================================================
-   NUMBER
-===================================================== */
 
 function formatNumber(value){
-
-return numberFormatter.format(
-Number(value) || 0
-);
-
+    return numberFormatter.format(Number(value) || 0);
 }
 
-/* =====================================================
-   NORMALISASI NAMA GRUP UNTUK RANKING
-   C/c/Grup C/grup c dihitung sebagai GRUP C
-===================================================== */
-function normalizeGroupName(value){
-    const text = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
-    if(!text) return "";
-    const match = text.match(/^(?:grup\\s*)?([abc])$/i);
-    if(match) return "Grup " + match[1].toUpperCase();
-    if(text.toUpperCase() === "NA") return "NA";
-    return text;
-}
 
 /* =====================================================
    ANALISA AI — BERDASARKAN DATA FILTER
 ===================================================== */
 
 function generateAIAnalysis(){
-
-    const box =
-        document.getElementById("aiAnalysisContent");
-
-    if(!box){
-        return;
-    }
+    const box = document.getElementById("aiAnalysisContent");
+    if(!box) return;
 
     if(!filteredData || filteredData.length === 0){
-
-        box.innerHTML =
-            "TIDAK ADA DATA PADA FILTER YANG DIPILIH.";
-
+        box.innerHTML = "TIDAK ADA DATA PADA FILTER YANG DIPILIH.";
         return;
     }
 
-
     let totalDefect = 0;
-
     const defectMap = new Map();
     const machineMap = new Map();
-      const groupMap = new Map();
-
+    const groupMap = new Map();
 
     filteredData.forEach(row => {
-
-        const qty =
-            Number(row.qty) || 0;
-
-        const defect =
-            String(row.defect || "TIDAK DIKETAHUI")
-            .trim();
-
-        const machine =
-            String(row.mesin || "TIDAK DIKETAHUI")
-            .trim();
-          
-      const grup = normalizeGroupName(row.grup);
-
+        const qty = Number(row.qty) || 0;
+        const defect = String(row.defect || "TIDAK DIKETAHUI").trim();
+        const machine = String(row.mesin || "TIDAK DIKETAHUI").trim();
+        const grup = normalizeGroupName(row.grup) || "TIDAK DIKETAHUI";
 
         totalDefect += qty;
-
-
-        defectMap.set(
-            defect,
-            (defectMap.get(defect) || 0) + qty
-        );
-
-
-machineMap.set(
-    machine,
-    (machineMap.get(machine) || 0) + qty
-);
-
-
-groupMap.set(
-    grup,
-    (groupMap.get(grup) || 0) + qty
-);
-
+        defectMap.set(defect, (defectMap.get(defect) || 0) + qty);
+        machineMap.set(machine, (machineMap.get(machine) || 0) + qty);
+        groupMap.set(grup, (groupMap.get(grup) || 0) + qty);
     });
 
-
-    const topDefect =
-        [...defectMap.entries()]
-        .sort((a,b) => b[1] - a[1])[0];
-
-
-    const topMachine =
-        [...machineMap.entries()]
-        .sort((a,b) => b[1] - a[1])[0];
-      
-const topGroup =
-    [...groupMap.entries()]
-    .sort((a,b) => b[1] - a[1])[0];
-
-const topGroups =
-    [...groupMap.entries()]
-    .sort((a,b) => b[1] - a[1])
-    .slice(0,3);
-
-const topGroupPercent =
-    totalDefect > 0
-    ? ((topGroup[1] / totalDefect) * 100).toFixed(1)
-    : 0;
-
+    const topDefect = [...defectMap.entries()].sort((a,b) => b[1] - a[1])[0];
+    const topMachine = [...machineMap.entries()].sort((a,b) => b[1] - a[1])[0];
+    const topGroups = [...groupMap.entries()].sort((a,b) => b[1] - a[1]).slice(0,3);
 
     box.innerHTML = `
         <strong>RINGKASAN PENCAPAIAN</strong><br><br>
@@ -6321,386 +4009,131 @@ const topGroupPercent =
         <strong>${formatNumber(totalDefect)} PCS</strong><br>
 
         DEFECT DOMINAN:
-        <strong>${topDefect[0]}</strong>
+        <strong>${escapeHtml(topDefect[0])}</strong>
         (${formatNumber(topDefect[1])} PCS)<br>
 
         MESIN DENGAN DEFECT TERTINGGI:
-        <strong>${topMachine[0]}</strong>
+        <strong>${escapeHtml(topMachine[0])}</strong>
         (${formatNumber(topMachine[1])} PCS)<br><br>
 
-<strong>GRUP FOKUS:</strong><br>
+        <strong>GRUP FOKUS:</strong><br>
 
-${topGroups.map((item,index) => `
-<strong>GRUP ${item[0]}:</strong>
-(${formatNumber(item[1])} PCS)<br>
-`).join("")}
+        ${topGroups.map(item => `
+            <strong>${escapeHtml(item[0].toUpperCase())}:</strong>
+            (${formatNumber(item[1])} PCS)<br>
+        `).join("")}
 
-<br>
+        <br>
         <strong>FOKUS PERBAIKAN:</strong><br>
         PRIORITASKAN ANALISA PADA
-        <strong>${topMachine[0]}</strong>
+        <strong>${escapeHtml(topMachine[0])}</strong>
         DAN JENIS DEFECT
-        <strong>${topDefect[0]}</strong>.
+        <strong>${escapeHtml(topDefect[0])}</strong>.
     `;
+}
 
-      }
+
 /* =====================================================
    BUILD DASHBOARD AGGREGATE
 ===================================================== */
 
 function buildDashboardAggregate(data){
+    const defectMap = new Map();
+    const mesinMap = new Map();
+    const grupMap = new Map();
+    const rollSet = new Set();
+    const defectSet = new Set();
 
-const defectMap =
-new Map();
+    let totalPcs = 0;
 
-const mesinMap =
-new Map();
+    for(let i = 0; i < data.length; i++){
+        const row = data[i];
+        const qty = Number(row.qty) || 0;
 
-const grupMap =
-new Map();
+        totalPcs += qty;
+        if(row.roll) rollSet.add(row.roll);
+        if(row.defect) defectSet.add(row.defect);
 
-const rollSet =
-new Set();
+        const defect = String(row.defect || "(Kosong)").trim() || "(Kosong)";
+        const mesin = normalizeMachineName(row.mesin) || "(Kosong)";
+        const grup = normalizeGroupName(row.grup) || "(Kosong)";
 
-const defectSet =
-new Set();
+        defectMap.set(defect, (defectMap.get(defect) || 0) + qty);
+        mesinMap.set(mesin, (mesinMap.get(mesin) || 0) + qty);
+        grupMap.set(grup, (grupMap.get(grup) || 0) + qty);
+    }
 
-
-let totalPcs = 0;
-
-
-for(
-let i = 0;
-i < data.length;
-i++
-){
-
-const row =
-data[i];
-
-
-const qty =
-Number(row.qty) || 0;
-
-
-totalPcs += qty;
-
-
-if(row.roll){
-
-rollSet.add(
-row.roll
-);
-
+    return {
+        totalPcs: totalPcs,
+        totalRoll: rollSet.size,
+        totalJenis: defectSet.size,
+        totalData: data.length,
+        defect: sortMap(defectMap),
+        mesin: sortMap(mesinMap),
+        grup: sortMap(grupMap)
+    };
 }
-
-
-if(row.defect){
-
-defectSet.add(
-row.defect
-);
-
-}
-
-
-const defect =
-String(
-row.defect || "(Kosong)"
-).trim() ||
-"(Kosong)";
-
-
-const mesin =
-normalizeMachineName(row.mesin) ||
-"(Kosong)";
-
-
-const grup = normalizeGroupName(row.grup);
-
-
-defectMap.set(
-defect,
-(defectMap.get(defect) || 0) +
-qty
-);
-
-
-mesinMap.set(
-mesin,
-(mesinMap.get(mesin) || 0) +
-qty
-);
-
-
-grupMap.set(
-grup,
-(grupMap.get(grup) || 0) +
-qty
-);
-
-}
-
-
-return {
-
-totalPcs:totalPcs,
-
-totalRoll:rollSet.size,
-
-totalJenis:defectSet.size,
-
-totalData:data.length,
-
-defect:sortMap(
-defectMap
-),
-
-mesin:sortMap(
-mesinMap
-),
-
-grup:sortMap(
-grupMap
-)
-
-};
-
-}
-
-
-/* =====================================================
-   SORT MAP
-===================================================== */
 
 function sortMap(map){
-
-return [
-...map.entries()
-]
-.sort(
-function(a,b){
-
-return b[1] - a[1];
-
-}
-);
-
+    return [...map.entries()].sort(function(a,b){
+        return b[1] - a[1];
+    });
 }
 
 
 /* =====================================================
-   SUMMARY
+   SUMMARY & FOCUS
 ===================================================== */
 
-function renderSummary(
-aggregate
-){
-
-document.getElementById(
-"totalPcs"
-).textContent =
-formatNumber(
-aggregate.totalPcs
-);
-
-
-document.getElementById(
-"totalRoll"
-).textContent =
-formatNumber(
-aggregate.totalRoll
-);
-
-
-document.getElementById(
-"totalJenis"
-).textContent =
-formatNumber(
-aggregate.totalJenis
-);
-
-
-document.getElementById(
-"totalData"
-).textContent =
-formatNumber(
-aggregate.totalData
-);
-
+function renderSummary(aggregate){
+    document.getElementById("totalPcs").textContent = formatNumber(aggregate.totalPcs);
+    document.getElementById("totalRoll").textContent = formatNumber(aggregate.totalRoll);
+    document.getElementById("totalJenis").textContent = formatNumber(aggregate.totalJenis);
+    document.getElementById("totalData").textContent = formatNumber(aggregate.totalData);
 }
 
-
-/* =====================================================
-   FOCUS
-===================================================== */
-
-function renderFocus(
-aggregate
-){
-
-const total =
-aggregate.totalPcs;
-
-
-renderFocusGroup(
-aggregate.defect,
-"focusDefectPcs",
-"focusDefectPercent",
-"defectMiniList",
-total
-);
-
-
-renderFocusGroup(
-aggregate.mesin,
-"focusMesinPcs",
-"focusMesinPercent",
-"mesinMiniList",
-total
-);
-
-
-renderFocusGroup(
-aggregate.grup,
-"focusGrupPcs",
-"focusGrupPercent",
-"grupMiniList",
-total
-);
-
+function renderFocus(aggregate){
+    const total = aggregate.totalPcs;
+    renderFocusGroup(aggregate.defect, "focusDefectPcs", "focusDefectPercent", "defectMiniList", total);
+    renderFocusGroup(aggregate.mesin, "focusMesinPcs", "focusMesinPercent", "mesinMiniList", total);
+    renderFocusGroup(aggregate.grup, "focusGrupPcs", "focusGrupPercent", "grupMiniList", total);
 }
 
+function renderFocusGroup(grouped, numberId, percentId, listId, total){
+    const top = grouped[0];
+    const numberEl = document.getElementById(numberId);
+    const percentEl = document.getElementById(percentId);
+    const listEl = document.getElementById(listId);
 
-/* =====================================================
-   FOCUS GROUP
-===================================================== */
+    if(!top){
+        numberEl.textContent = "0";
+        percentEl.textContent = "Tidak ada data";
+        listEl.innerHTML = '<div class="empty">Tidak ada data</div>';
+        return;
+    }
 
-function renderFocusGroup(
-grouped,
-numberId,
-percentId,
-listId,
-total
-){
+    const percent = total > 0 ? (top[1] / total) * 100 : 0;
+    numberEl.textContent = formatNumber(top[1]);
+    percentEl.textContent = top[0] + " • " + percent.toFixed(1) + "%";
 
-const top =
-grouped[0];
+    const fragment = document.createDocumentFragment();
+    grouped.slice(0,5).forEach(function(item){
+        const row = document.createElement("div");
+        row.className = "mini-row";
 
+        const span = document.createElement("span");
+        span.textContent = item[0];
 
-const numberEl =
-document.getElementById(
-numberId
-);
+        const strong = document.createElement("strong");
+        strong.textContent = formatNumber(item[1]);
 
+        row.appendChild(span);
+        row.appendChild(strong);
+        fragment.appendChild(row);
+    });
 
-const percentEl =
-document.getElementById(
-percentId
-);
-
-
-const listEl =
-document.getElementById(
-listId
-);
-
-
-if(!top){
-
-numberEl.textContent =
-"0";
-
-
-percentEl.textContent =
-"Tidak ada data";
-
-
-listEl.innerHTML =
-'<div class="empty">Tidak ada data</div>';
-
-return;
-
-}
-
-
-const percent =
-total > 0
-? top[1] / total * 100
-: 0;
-
-
-numberEl.textContent =
-formatNumber(top[1]);
-
-
-percentEl.textContent =
-top[0] +
-" • " +
-percent.toFixed(1) +
-"%";
-
-
-const fragment =
-document.createDocumentFragment();
-
-
-grouped
-.slice(0,5)
-.forEach(
-function(item){
-
-const row =
-document.createElement(
-"div"
-);
-
-row.className =
-"mini-row";
-
-
-const span =
-document.createElement(
-"span"
-);
-
-span.textContent =
-item[0];
-
-
-const strong =
-document.createElement(
-"strong"
-);
-
-strong.textContent =
-formatNumber(
-item[1]
-);
-
-
-row.appendChild(
-span
-);
-
-row.appendChild(
-strong
-);
-
-fragment.appendChild(
-row
-);
-
-}
-);
-
-
-listEl.innerHTML = "";
-
-listEl.appendChild(
-fragment
-);
-
+    listEl.innerHTML = "";
+    listEl.appendChild(fragment);
 }
 
 
@@ -6708,1301 +4141,377 @@ fragment
    RANKING
 ===================================================== */
 
-function renderRanking(
-aggregate
-){
+function renderRanking(aggregate){
+    renderRankingList(aggregate.defect, "defectRanking");
+    renderRankingList(aggregate.mesin, "mesinRanking");
+    renderRankingList(aggregate.grup, "groupRanking");
+}
 
-renderRankingList(
-aggregate.defect,
-"defectRanking"
-);
+function renderRankingList(grouped, elementId){
+    const list = document.getElementById(elementId);
 
+    if(!grouped.length){
+        list.innerHTML = '<div class="empty">Tidak ada data</div>';
+        return;
+    }
 
-renderRankingList(
-aggregate.mesin,
-"mesinRanking"
-);
+    const fragment = document.createDocumentFragment();
 
+    grouped.slice(0,10).forEach(function(item,index){
+        let rankClass = "";
+        if(index === 0) rankClass = "rank-1";
+        else if(index === 1) rankClass = "rank-2";
+        else if(index === 2) rankClass = "rank-3";
 
-renderRankingList(
-aggregate.grup,
-"groupRanking"
-);
+        const rankingItem = document.createElement("div");
+        rankingItem.className = "ranking-item";
 
+        const rank = document.createElement("div");
+        rank.className = "rank " + rankClass;
+        rank.textContent = index + 1;
+
+        const name = document.createElement("div");
+        name.className = "rank-name";
+        name.textContent = item[0];
+
+        const value = document.createElement("div");
+        value.className = "rank-value";
+        value.textContent = formatNumber(item[1]) + " Pcs";
+
+        rankingItem.appendChild(rank);
+        rankingItem.appendChild(name);
+        rankingItem.appendChild(value);
+        fragment.appendChild(rankingItem);
+    });
+
+    list.innerHTML = "";
+    list.appendChild(fragment);
 }
 
 
-/* =====================================================
-   RANKING LIST
-===================================================== */
-
-function renderRankingList(
-grouped,
-elementId
-){
-
-const list =
-document.getElementById(
-elementId
-);
-
-
-if(!grouped.length){
-
-list.innerHTML =
-'<div class="empty">Tidak ada data</div>';
-
-return;
-
-}
-
-
-const fragment =
-document.createDocumentFragment();
-
-
-grouped
-.slice(0,10)
-.forEach(
-function(item,index){
-
-let rankClass = "";
-
-
-if(index === 0){
-
-rankClass =
-"rank-1";
-
-}else if(index === 1){
-
-rankClass =
-"rank-2";
-
-}else if(index === 2){
-
-rankClass =
-"rank-3";
-
-}
-
-
-const rankingItem =
-document.createElement(
-"div"
-);
-
-rankingItem.className =
-"ranking-item";
-
-
-const rank =
-document.createElement(
-"div"
-);
-
-rank.className =
-"rank " +
-rankClass;
-
-rank.textContent =
-index + 1;
-
-
-const name =
-document.createElement(
-"div"
-);
-
-name.className =
-"rank-name";
-
-name.textContent =
-item[0];
-
-
-const value =
-document.createElement(
-"div"
-);
-
-value.className =
-"rank-value";
-
-value.textContent =
-formatNumber(item[1]) +
-" Pcs";
-
-
-rankingItem.appendChild(
-rank
-);
-
-rankingItem.appendChild(
-name
-);
-
-rankingItem.appendChild(
-value
-);
-
-
-fragment.appendChild(
-rankingItem
-);
-
-}
-);
-
-
-list.innerHTML = "";
-
-list.appendChild(
-fragment
-);
-
-}
 /* =====================================================
    MATRIX MESIN × JENIS DEFECT
 ===================================================== */
 
 function renderDefectMachineMatrix(){
+    const header = document.getElementById("matrixHeader");
+    const body = document.getElementById("matrixBody");
+    if(!header || !body) return;
 
-    const header =
-        document.getElementById("matrixHeader");
-
-    const body =
-        document.getElementById("matrixBody");
-
-
-    if(!header || !body){
-
-        return;
-
+    const machineSet = new Set();
+    for(let i = 0; i < filteredData.length; i++){
+        const machine = normalizeMachineName(filteredData[i].mesin);
+        if(machine) machineSet.add(machine);
     }
 
+    const machineOrder = Array.from(machineSet).sort(function(a,b){
+        const na = Number((a.match(/\d+/) || [999])[0]);
+        const nb = Number((b.match(/\d+/) || [999])[0]);
+        if(na !== nb) return na - nb;
+        return a.localeCompare(b, "id", { sensitivity:"base" });
+    });
 
-    /* =================================================
-       AMBIL MESIN AKTIF DARI DATA HASIL FILTER
-       MESIN TIDAK DI-HARDCODE
-    ================================================= */
+    const matrix = new Map();
+    for(let i = 0; i < filteredData.length; i++){
+        const row = filteredData[i];
+        const defect = String(row.defect || "(Kosong)").trim() || "(Kosong)";
+        const machine = normalizeMachineName(row.mesin);
+        if(!machine) continue;
 
-    const machineSet =
-        new Set();
-
-
-    for(
-        let i = 0;
-        i < filteredData.length;
-        i++
-    ){
-
-        const machine =
-            normalizeMachineName(
-                filteredData[i].mesin
-            );
-
-
-        if(machine){
-
-            machineSet.add(
-                machine
-            );
-
-        }
-
+        if(!matrix.has(defect)) matrix.set(defect, new Map());
+        const defectMap = matrix.get(defect);
+        const oldValue = Number(defectMap.get(machine) || 0);
+        const qty = Number(row.qty || 0);
+        defectMap.set(machine, oldValue + qty);
     }
-
-
-    /* =================================================
-       URUTKAN MESIN
-       FLAT 1
-       FLAT 2
-       FLAT 3
-       ...
-       FLAT 10
-    ================================================= */
-
-    const machineOrder =
-        Array.from(machineSet)
-            .sort(
-                function(a,b){
-
-                    const na =
-                        Number(
-                            (a.match(/\d+/) || [999])[0]
-                        );
-
-
-                    const nb =
-                        Number(
-                            (b.match(/\d+/) || [999])[0]
-                        );
-
-
-                    if(na !== nb){
-
-                        return na - nb;
-
-                    }
-
-
-                    return a.localeCompare(
-                        b,
-                        "id",
-                        {
-                            sensitivity:"base"
-                        }
-                    );
-
-                }
-            );
-
-
-    /* =================================================
-       MATRIX
-       DEFECT
-         └── MESIN
-               └── TOTAL PCS
-    ================================================= */
-
-    const matrix =
-        new Map();
-
-
-    for(
-        let i = 0;
-        i < filteredData.length;
-        i++
-    ){
-
-        const row =
-            filteredData[i];
-
-
-        const defect =
-            String(
-                row.defect || "(Kosong)"
-            )
-            .trim() ||
-            "(Kosong)";
-
-
-        const machine =
-            normalizeMachineName(
-                row.mesin
-            );
-
-
-        if(!machine){
-
-            continue;
-
-        }
-
-
-        if(!matrix.has(defect)){
-
-            matrix.set(
-                defect,
-                new Map()
-            );
-
-        }
-
-
-        const defectMap =
-            matrix.get(defect);
-
-
-        const oldValue =
-            Number(
-                defectMap.get(machine) || 0
-            );
-
-
-        const qty =
-            Number(
-                row.qty || 0
-            );
-
-
-        defectMap.set(
-            machine,
-            oldValue + qty
-        );
-
-    }
-          /* =================================================
-       HEADER MATRIX
-    ================================================= */
 
     header.innerHTML = `
-    <th style="font-size:20px !important;">JENIS DEFECT</th>
-        ${machineOrder
-            .map(
-                function(machine){
-
-                    return `
-    <th style="font-size:20px !important;">
-        ${escapeHtml(machine)}
-    </th>
-`;
-
-                }
-            )
-            .join("")
-        }
+        <th style="font-size:20px !important;">JENIS DEFECT</th>
+        ${machineOrder.map(function(machine){
+            return `<th style="font-size:20px !important;">${escapeHtml(machine)}</th>`;
+        }).join("")}
         <th style="font-size:20px !important;">TOTAL</th>
     `;
 
-
-    /* =================================================
-       HEADER
-    ================================================= */
-
-    header.innerHTML = `
-    <th style="font-size:20px !important;">JENIS DEFECT</th>
-        ${machineOrder
-            .map(
-                function(machine){
-
- return `
-    <th style="font-size:20px !important;">
-        ${escapeHtml(machine)}
-    </th>
-`;
-
-                }
-            )
-            .join("")
-        }
-        <th style="font-size:20px !important;">TOTAL</th>
-    `;
-
-
-    /* =================================================
-       TIDAK ADA DATA
-    ================================================= */
-
-    const entries =
-        Array.from(
-            matrix.entries()
-        )
-        .sort(
-            function(a,b){
-
-                return a[0].localeCompare(
-                    b[0],
-                    "id",
-                    {
-                        numeric:true,
-                        sensitivity:"base"
-                    }
-                );
-
-            }
-        );
-
+    const entries = Array.from(matrix.entries()).sort(function(a,b){
+        return a[0].localeCompare(b[0], "id", { numeric:true, sensitivity:"base" });
+    });
 
     if(!entries.length){
-
         body.innerHTML = `
             <tr>
-                <td
-                    colspan="${machineOrder.length + 2}"
-                    class="matrix-empty"
-                >
+                <td colspan="${machineOrder.length + 2}" class="matrix-empty">
                     Tidak ada data sesuai filter
                 </td>
             </tr>
         `;
-
         return;
-
     }
 
-
-    /* =================================================
-   CARI NILAI TERTINGGI PER FLAT
-================================================= */
-
-const maxByMachine = new Map();
-
-
-for(
-    let i = 0;
-    i < entries.length;
-    i++
-){
-
-    const machineMap =
-        entries[i][1];
-
-
-    for(
-        let j = 0;
-        j < machineOrder.length;
-        j++
-    ){
-
-        const machine =
-            machineOrder[j];
-
-
-        const value =
-            Number(
-                machineMap.get(machine) || 0
-            );
-
-
-        const oldMax =
-            Number(
-                maxByMachine.get(machine) || 0
-            );
-
-
-        if(value > oldMax){
-
-            maxByMachine.set(
-                machine,
-                value
-            );
-
+    const maxByMachine = new Map();
+    for(let i = 0; i < entries.length; i++){
+        const machineMap = entries[i][1];
+        for(let j = 0; j < machineOrder.length; j++){
+            const machine = machineOrder[j];
+            const value = Number(machineMap.get(machine) || 0);
+            const oldMax = Number(maxByMachine.get(machine) || 0);
+            if(value > oldMax) maxByMachine.set(machine, value);
         }
-
     }
-
-}
-
-    /* =================================================
-       RENDER BARIS
-    ================================================= */
 
     const html = [];
-      /* =================================================
-   TOTAL PER MESIN
-   HANYA UNTUK BARIS TOTAL DI BAWAH
-================================================= */
+    const totalByMachine = new Map();
+    for(let j = 0; j < machineOrder.length; j++){
+        totalByMachine.set(machineOrder[j], 0);
+    }
 
-const totalByMachine = new Map();
-
-for(
-    let j = 0;
-    j < machineOrder.length;
-    j++
-){
-
-    totalByMachine.set(
-        machineOrder[j],
-        0
-    );
-
-}
-
-
-    for(
-        let i = 0;
-        i < entries.length;
-        i++
-    ){
-
-        const defect =
-            entries[i][0];
-
-
-        const machineMap =
-            entries[i][1];
-
+    for(let i = 0; i < entries.length; i++){
+        const defect = entries[i][0];
+        const machineMap = entries[i][1];
         let defectTotal = 0;
 
         html.push(`
             <tr>
-<td style="font-size:17px !important;">
-    ${escapeHtml(defect)}
-</td>
+                <td style="font-size:17px !important;">${escapeHtml(defect)}</td>
+                ${machineOrder.map(function(machine){
+                    const value = Number(machineMap.get(machine) || 0);
+                    totalByMachine.set(machine, Number(totalByMachine.get(machine) || 0) + value);
+                    defectTotal += value;
 
-                ${machineOrder
-                    .map(
-                        function(machine){
-
-                            const value =
-                                Number(
-                                    machineMap.get(machine) || 0
-                                );
-                              totalByMachine.set(
-    machine,
-    Number(
-        totalByMachine.get(machine) || 0
-    ) + value
-);
-                            defectTotal += value;
-
-
-                            const zeroClass =
-                                value === 0
-                                    ? "zero"
-                                    : "";
-
-
-                            const topClass =
-    value > 0 &&
-    value === maxByMachine.get(machine)
-        ? "top"
-        : "";
-
-
-                            return `
-                                <td style="text-align:right;">
-
-                                    <span
-                                        class="
-                                            matrix-value
-                                            ${zeroClass}
-                                            ${topClass}
-                                        "
-                                    >
-                                        ${formatNumber(value)} Pcs
-                                    </span>
-
-                                </td>
-                            `;
-
-                        }
-                    )
-                    .join("")
-                }
-                <td class="matrix-grand-total">
-                    <span class="matrix-value">${formatNumber(defectTotal)} Pcs</span>
-                </td>
-
-            </tr>
-        `);
-
-    }
-/* =================================================
-   TOTAL PER MESIN — BARIS PALING BAWAH
-================================================= */
-
-const grandTotal = Array.from(totalByMachine.values())
-    .reduce((sum, value) => sum + Number(value || 0), 0);
-
-html.push(`
-    <tr
-    class="matrix-total-row"
-    style="
-        background:rgba(0,0,0,.16);
-    "
->
-
-        <td
-            style="
-                font-size:17px !important;
-                font-weight:900;
-                text-align:left;
-            "
-        >
-            TOTAL
-        </td>
-
-        ${machineOrder
-            .map(
-                function(machine){
-
-                    const total =
-                        Number(
-                            totalByMachine.get(machine) || 0
-                        );
-
+                    const zeroClass = value === 0 ? "zero" : "";
+                    const topClass = value > 0 && value === maxByMachine.get(machine) ? "top" : "";
 
                     return `
                         <td style="text-align:right;">
-
-                            <span
-                                class="matrix-value"
-                                style="font-weight:900;"
-                            >
-                                ${formatNumber(total)} Pcs
+                            <span class="matrix-value ${zeroClass} ${topClass}">
+                                ${formatNumber(value)} Pcs
                             </span>
-
                         </td>
                     `;
+                }).join("")}
+                <td class="matrix-grand-total">
+                    <span class="matrix-value">${formatNumber(defectTotal)} Pcs</span>
+                </td>
+            </tr>
+        `);
+    }
 
-                }
-            )
-            .join("")
-        }
-        <td class="matrix-grand-total">
-            <span class="matrix-value" style="font-weight:1000;">${formatNumber(grandTotal)} Pcs</span>
-        </td>
+    const grandTotal = Array.from(totalByMachine.values())
+        .reduce((sum, value) => sum + Number(value || 0), 0);
 
-    </tr>
-`);
+    html.push(`
+        <tr class="matrix-total-row">
+            <td style="font-size:17px !important; font-weight:900; text-align:left;">TOTAL</td>
+            ${machineOrder.map(function(machine){
+                const total = Number(totalByMachine.get(machine) || 0);
+                return `
+                    <td style="text-align:right;">
+                        <span class="matrix-value" style="font-weight:900;">
+                            ${formatNumber(total)} Pcs
+                        </span>
+                    </td>
+                `;
+            }).join("")}
+            <td class="matrix-grand-total">
+                <span class="matrix-value" style="font-weight:1000;">${formatNumber(grandTotal)} Pcs</span>
+            </td>
+        </tr>
+    `);
 
-    body.innerHTML =
-        html.join("");
-
+    body.innerHTML = html.join("");
 }
 
 
 /* =====================================================
    NORMALIZE NAMA MESIN
-   CONTOH:
-   FLAT1  → FLAT 1
-   FLAT 1 → FLAT 1
-   FLAT7  → FLAT 7
-   FLAT 8 → FLAT 8
-   FLAT10 → FLAT 10
 ===================================================== */
 
 function normalizeMachineName(value){
-
-    const text =
-        String(
-            value || ""
-        )
+    const text = String(value || "")
         .trim()
         .toUpperCase()
-        .replace(
-            /\s+/g,
-            " "
-        );
+        .replace(/\s+/g, " ");
 
-
-    // FLAT PRINT 7 adalah nama lain dari FLAT 7,
-    // sehingga seluruh nilainya digabung ke satu kategori.
     if(/^FLAT\s*PRINT\s*7$/.test(text)){
         return "FLAT 7";
     }
 
-    const match =
-        text.match(
-            /^FLAT\s*([0-9]+)$/
-        );
-
-
-    if(!match){
-
-        return text;
-
-    }
-
-
+    const match = text.match(/^FLAT\s*([0-9]+)$/);
+    if(!match) return text;
     return `FLAT ${match[1]}`;
-
 }
 
+
 /* =====================================================
-   QUICK SEARCH
+   QUICK SEARCH, SORT, TABLE & PAGINATION
 ===================================================== */
 
 function quickSearch(){
-
-const input =
-document.getElementById(
-"quickSearch"
-);
-
-
-currentSearch =
-input.value
-.toLowerCase()
-.trim();
-
-
-currentPage = 1;
-
-
-renderTable();
-
+    const input = document.getElementById("quickSearch");
+    currentSearch = input.value.toLowerCase().trim();
+    currentPage = 1;
+    renderTable();
 }
-
-
-/* =====================================================
-   SORT
-===================================================== */
 
 function sortTable(field){
+    if(sortField === field){
+        sortDirection *= -1;
+    }else{
+        sortField = field;
+        sortDirection = 1;
+    }
 
-if(sortField === field){
+    filteredData.sort(function(a,b){
+        let av = a[field] ?? "";
+        let bv = b[field] ?? "";
 
-sortDirection *= -1;
+        if(field === "qty"){
+            av = Number(av);
+            bv = Number(bv);
+        }else if(field === "tgl"){
+            av = a.dateNorm || "";
+            bv = b.dateNorm || "";
+        }else{
+            av = String(av).toLowerCase();
+            bv = String(bv).toLowerCase();
+        }
 
-}else{
+        if(av < bv) return -1 * sortDirection;
+        if(av > bv) return 1 * sortDirection;
+        return 0;
+    });
 
-sortField =
-field;
-
-sortDirection =
-1;
-
+    currentPage = 1;
+    renderTable();
 }
-
-
-filteredData.sort(
-function(a,b){
-
-let av =
-a[field] ?? "";
-
-let bv =
-b[field] ?? "";
-
-
-if(field === "qty"){
-
-av =
-Number(av);
-
-bv =
-Number(bv);
-
-}else if(field === "tgl"){
-
-/*
-   Sort tanggal menggunakan dateNorm,
-   bukan teks DD/MM/YYYY.
-*/
-
-av =
-a.dateNorm || "";
-
-bv =
-b.dateNorm || "";
-
-}else{
-
-av =
-String(av)
-.toLowerCase();
-
-bv =
-String(bv)
-.toLowerCase();
-
-}
-
-
-if(av < bv){
-
-return -1 *
-sortDirection;
-
-}
-
-
-if(av > bv){
-
-return 1 *
-sortDirection;
-
-}
-
-
-return 0;
-
-}
-);
-
-
-currentPage = 1;
-
-
-renderTable();
-
-}
-
-
-/* =====================================================
-   TABLE
-===================================================== */
 
 function renderTable(){
-
-let data =
-filteredData;
-
-
-if(currentSearch){
-
-data =
-filteredData.filter(
-function(row){
-
-return row.searchText
-.includes(
-currentSearch
-);
-
+    let data = filteredData;
+    if(currentSearch){
+        data = filteredData.filter(function(row){
+            return row.searchText.includes(currentSearch);
+        });
+    }
+    renderTableData(data);
 }
-);
-
-}
-
-
-renderTableData(
-data
-);
-
-}
-
-
-/* =====================================================
-   TABLE DATA
-===================================================== */
 
 function renderTableData(data){
+    const tbody = document.getElementById("tableBody");
 
-const tbody =
-document.getElementById(
-"tableBody"
-);
+    if(!data || data.length === 0){
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="10" class="empty">
+                    Tidak ada data sesuai filter
+                </td>
+            </tr>
+        `;
+        document.getElementById("pageInfo").textContent = "0 data";
+        document.getElementById("pageButtons").innerHTML = "";
+        return;
+    }
 
+    const totalPages = Math.ceil(data.length / rowsPerPage);
+    if(currentPage > totalPages) currentPage = totalPages;
 
-if(
-!data ||
-data.length === 0
-){
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const pageRows = data.slice(start, end);
 
-tbody.innerHTML = `
+    const fragment = document.createDocumentFragment();
 
-<tr>
+    pageRows.forEach(function(row){
+        const tr = document.createElement("tr");
 
-<td
-colspan="10"
-class="empty">
+        function addCell(value, className){
+            const td = document.createElement("td");
+            if(className) td.className = className;
+            td.textContent = value == null ? "" : value;
+            tr.appendChild(td);
+        }
 
-Tidak ada data sesuai filter
+        addCell(row.tgl);
+        addCell(row.roll);
+        addCell(row.kode);
+        addCell(formatNumber(row.qty), "qty");
 
-</td>
+        const defectTd = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "defect-badge";
+        badge.textContent = row.defect || "";
+        defectTd.appendChild(badge);
+        tr.appendChild(defectTd);
 
-</tr>
+        addCell(row.mesin);
+        addCell(row.motif);
+        addCell(row.blok);
+        addCell(row.grup);
+        addCell(row.operator);
 
-`;
+        fragment.appendChild(tr);
+    });
 
+    tbody.innerHTML = "";
+    tbody.appendChild(fragment);
 
-document.getElementById(
-"pageInfo"
-).textContent =
-"0 data";
+    document.getElementById("pageInfo").textContent =
+        "Menampilkan " + (start + 1) + "-" + Math.min(end, data.length) + " dari " + data.length + " data";
 
-
-document.getElementById(
-"pageButtons"
-).innerHTML =
-"";
-
-
-return;
-
+    renderPagination(totalPages, data);
 }
 
+function renderPagination(totalPages, data){
+    const container = document.getElementById("pageButtons");
+    container.innerHTML = "";
 
-const totalPages =
-Math.ceil(
-data.length /
-rowsPerPage
-);
+    if(totalPages <= 1) return;
 
+    const prev = document.createElement("button");
+    prev.className = "page-btn";
+    prev.textContent = "‹";
+    prev.disabled = currentPage === 1;
+    prev.onclick = function(){
+        if(currentPage > 1){
+            currentPage--;
+            renderTableData(data);
+        }
+    };
+    container.appendChild(prev);
 
-if(
-currentPage >
-totalPages
-){
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, currentPage + 2);
 
-currentPage =
-totalPages;
+    for(let i = start; i <= end; i++){
+        const btn = document.createElement("button");
+        btn.className = "page-btn" + (i === currentPage ? " active" : "");
+        btn.textContent = i;
+        btn.onclick = function(){
+            currentPage = i;
+            renderTableData(data);
+        };
+        container.appendChild(btn);
+    }
 
+    const next = document.createElement("button");
+    next.className = "page-btn";
+    next.textContent = "›";
+    next.disabled = currentPage === totalPages;
+    next.onclick = function(){
+        if(currentPage < totalPages){
+            currentPage++;
+            renderTableData(data);
+        }
+    };
+    container.appendChild(next);
 }
-
-
-const start =
-(currentPage - 1) *
-rowsPerPage;
-
-
-const end =
-start +
-rowsPerPage;
-
-
-const pageRows =
-data.slice(
-start,
-end
-);
-
-
-const fragment =
-document.createDocumentFragment();
-
-
-pageRows.forEach(
-function(row){
-
-const tr =
-document.createElement(
-"tr"
-);
-
-
-function addCell(
-value,
-className
-){
-
-const td =
-document.createElement(
-"td"
-);
-
-
-if(className){
-
-td.className =
-className;
-
-}
-
-
-td.textContent =
-value == null
-? ""
-: value;
-
-
-tr.appendChild(
-td
-);
-
-}
-
-
-addCell(
-row.tgl
-);
-
-
-addCell(
-row.roll
-);
-
-
-addCell(
-row.kode
-);
-
-
-addCell(
-formatNumber(row.qty),
-"qty"
-);
-
-
-const defectTd =
-document.createElement(
-"td"
-);
-
-
-const badge =
-document.createElement(
-"span"
-);
-
-
-badge.className =
-"defect-badge";
-
-
-badge.textContent =
-row.defect || "";
-
-
-defectTd.appendChild(
-badge
-);
-
-tr.appendChild(
-defectTd
-);
-
-
-addCell(
-row.mesin
-);
-
-
-addCell(
-row.motif
-);
-
-
-addCell(
-row.blok
-);
-
-
-addCell(
-row.grup
-);
-
-
-addCell(
-row.operator
-);
-
-
-fragment.appendChild(
-tr
-);
-
-}
-);
-
-
-tbody.innerHTML = "";
-
-tbody.appendChild(
-fragment
-);
-
-
-document.getElementById(
-"pageInfo"
-).textContent =
-"Menampilkan " +
-(start + 1) +
-"-" +
-Math.min(
-end,
-data.length
-) +
-" dari " +
-data.length +
-" data";
-
-
-renderPagination(
-totalPages,
-data
-);
-
-}
-
-
-/* =====================================================
-   PAGINATION
-===================================================== */
-
-function renderPagination(
-totalPages,
-data
-){
-
-const container =
-document.getElementById(
-"pageButtons"
-);
-
-
-container.innerHTML =
-"";
-
-
-if(totalPages <= 1){
-
-return;
-
-}
-
-
-/* PREVIOUS */
-
-const prev =
-document.createElement(
-"button"
-);
-
-
-prev.className =
-"page-btn";
-
-
-prev.textContent =
-"‹";
-
-
-prev.disabled =
-currentPage === 1;
-
-
-prev.onclick =
-function(){
-
-if(currentPage > 1){
-
-currentPage--;
-
-renderTableData(
-data
-);
-
-}
-
-};
-
-
-container.appendChild(
-prev
-);
-
-
-/* PAGE RANGE */
-
-let start =
-Math.max(
-1,
-currentPage - 2
-);
-
-
-let end =
-Math.min(
-totalPages,
-currentPage + 2
-);
-
-
-for(
-let i = start;
-i <= end;
-i++
-){
-
-const btn =
-document.createElement(
-"button"
-);
-
-
-btn.className =
-"page-btn" +
-(
-i === currentPage
-? " active"
-: ""
-);
-
-
-btn.textContent =
-i;
-
-
-btn.onclick =
-function(){
-
-currentPage =
-i;
-
-
-renderTableData(
-data
-);
-
-};
-
-
-container.appendChild(
-btn
-);
-
-}
-
-
-/* NEXT */
-
-const next =
-document.createElement(
-"button"
-);
-
-
-next.className =
-"page-btn";
-
-
-next.textContent =
-"›";
-
-
-next.disabled =
-currentPage === totalPages;
-
-
-next.onclick =
-function(){
-
-if(
-currentPage <
-totalPages
-){
-
-currentPage++;
-
-renderTableData(
-data
-);
-
-}
-
-};
-
-
-container.appendChild(
-next
-);
-
-}
-
-
-/* =====================================================
-   ESCAPE HTML
-===================================================== */
 
 function escapeHtml(value){
-
-return String(
-value == null
-? ""
-: value
-)
-
-.replace(
-/&/g,
-"&amp;"
-)
-
-.replace(
-/</g,
-"&lt;"
-)
-
-.replace(
-/>/g,
-"&gt;"
-)
-
-.replace(
-/"/g,
-"&quot;"
-)
-
-.replace(
-/'/g,
-"&#039;"
-);
-
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 </script>
@@ -8010,23 +4519,3 @@ value == null
 </body>
 
 </html>
-
-<style>
-/* PENYAMAAN WARNA KOLOM TOTAL PADA MATRIX */
-.matrix-table thead th:last-child{
-    background:linear-gradient(180deg,#9a7025 0%,#704b0d 45%,#4d3107 100%) !important;
-    color:#fffdf2 !important;
-}
-
-/* Seluruh kolom TOTAL mengikuti warna kolom JENIS DEFECT */
-.matrix-table tbody td:last-child{
-    background:linear-gradient(180deg,#ffe98f 0%,#f5cf54 100%) !important;
-    color:#513500 !important;
-}
-
-/* Sel TOTAL paling kanan pada baris TOTAL mengikuti warna baris TOTAL */
-.matrix-table tbody tr.matrix-total-row td:last-child{
-    background:linear-gradient(145deg,#9b6b32,#70451f) !important;
-    color:#ffffff !important;
-}
-</style>
