@@ -1460,6 +1460,34 @@ tbody tr:hover td{
 }
 
 
+
+.export-data-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-wrap:wrap;
+    margin:-5px 0 13px;
+}
+.btn-excel{
+    background:#166534;
+    color:#fff;
+}
+.btn-excel:hover{background:#14532d;}
+.btn-sheets{
+    background:#1d4ed8;
+    color:#fff;
+}
+.btn-sheets:hover{background:#1e40af;}
+.export-data-info{
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+}
+@media(max-width:600px){
+    .export-data-actions .btn{flex:1 1 100%;}
+    .export-data-info{width:100%;}
+}
+
 /* TOMBOL EXPORT JPG - DISAMAKAN DENGAN TOMBOL HOME */
 .jpg-export-btn{
     text-decoration:none;
@@ -1837,6 +1865,16 @@ Menunggu data...
 
 <div class="card-title">
 📋 Detail Data Cuci
+</div>
+
+<div class="export-data-actions">
+    <button type="button" class="btn btn-excel" onclick="downloadDetailXLS()">
+        ⬇ Download Excel (.xls)
+    </button>
+    <button type="button" class="btn btn-sheets" onclick="downloadDetailCSV()">
+        ⬇ Google Sheets (.csv)
+    </button>
+    <span id="exportDataInfo" class="export-data-info">Mengikuti hasil filter aktif</span>
 </div>
 
 <div class="table-wrapper">
@@ -3858,6 +3896,101 @@ function renderBigPie(
 
 }
 
+
+
+/* =====================================================
+   EXPORT DETAIL DATA CUCI - XLS & GOOGLE SHEETS CSV
+   File berisi seluruh baris hasil filter aktif.
+===================================================== */
+
+const DETAIL_HEADERS = [
+    "Timestamp",
+    "Grup Washing",
+    "Shift",
+    "Kode Produk",
+    "No Roll",
+    "Motif",
+    "Warna Blok",
+    "Mesin Washing",
+    "PCS Ke-",
+    "Hasil Uji",
+    "Kebijakan"
+];
+
+function getDetailExportRows(){
+    return filteredData.map(item => {
+        const row = item.row || [];
+        const timestamp = item.date !== null
+            ? formatDate(item.date)
+            : String(row[0] ?? "");
+        return [
+            timestamp,
+            row[1] ?? "",
+            row[2] ?? "",
+            row[3] ?? "",
+            row[4] ?? "",
+            row[5] ?? "",
+            row[6] ?? "",
+            row[7] ?? "",
+            row[8] ?? "",
+            row[9] ?? "",
+            row[10] ?? ""
+        ].map(value => String(value ?? ""));
+    });
+}
+
+function getExportFileName(extension){
+    const now = new Date();
+    const stamp = [
+        now.getFullYear(),
+        String(now.getMonth()+1).padStart(2,"0"),
+        String(now.getDate()).padStart(2,"0")
+    ].join("");
+    return "Detail_Data_Cuci_" + stamp + "." + extension;
+}
+
+function saveExportFile(content, mimeType, fileName){
+    const blob = new Blob(["\ufeff", content], {type:mimeType});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function downloadDetailXLS(){
+    if(!filteredData.length){
+        alert("Tidak ada detail data untuk diunduh. Periksa filter aktif.");
+        return;
+    }
+    const rows = getDetailExportRows();
+    const esc = value => String(value).replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;").replace(/>/g,"&gt;")
+        .replace(/\"/g,"&quot;");
+    const tableRows = [DETAIL_HEADERS, ...rows].map((row,index) =>
+        "<tr>" + row.map(value => index === 0
+            ? "<th>" + esc(value) + "</th>"
+            : "<td>" + esc(value) + "</td>").join("") + "</tr>"
+    ).join("");
+    const html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head>" +
+        "<body><table border=\"1\">" + tableRows + "</table></body></html>";
+    saveExportFile(html, "application/vnd.ms-excel;charset=utf-8", getExportFileName("xls"));
+}
+
+function downloadDetailCSV(){
+    if(!filteredData.length){
+        alert("Tidak ada detail data untuk diunduh. Periksa filter aktif.");
+        return;
+    }
+    const rows = [DETAIL_HEADERS, ...getDetailExportRows()];
+    const csv = rows.map(row => row.map(value =>
+        "\"" + String(value).replace(/\"/g,"\"\"") + "\""
+    ).join(",")).join("\r\n");
+    saveExportFile(csv, "text/csv;charset=utf-8", getExportFileName("csv"));
+}
 
 /* =====================================================
    TABLE
