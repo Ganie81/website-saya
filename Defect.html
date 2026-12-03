@@ -3338,16 +3338,11 @@ rollId:{
 
 document.addEventListener(
 "DOMContentLoaded",
-function(){
-
+async function(){
 restoreSavedFilterOnly();
-
 setupFilterSearch();
-
-loadCachedData();
-
+await loadCachedData();
 loadDefectData();
-
 }
 );
 
@@ -3424,44 +3419,46 @@ filterVisible
    LOAD CACHE
 ===================================================== */
 
-function loadCachedData(){
+const DEFECT_CACHE_DB = "DEFECT_FLAT_CACHE_DB";
+const DEFECT_CACHE_STORE = "dashboard_data";
+const DEFECT_CACHE_ID = "latest";
 
+function openDefectCacheDB(){
+return new Promise(function(resolve,reject){
+if(!("indexedDB" in window)){ reject(new Error("IndexedDB tidak tersedia")); return; }
+const request = indexedDB.open(DEFECT_CACHE_DB,1);
+request.onupgradeneeded = function(){
+const db = request.result;
+if(!db.objectStoreNames.contains(DEFECT_CACHE_STORE)) db.createObjectStore(DEFECT_CACHE_STORE);
+};
+request.onsuccess = function(){ resolve(request.result); };
+request.onerror = function(){ reject(request.error); };
+});
+}
+
+async function loadCachedData(){
 try{
+let data = null;
+try{
+const db = await openDefectCacheDB();
+data = await new Promise(function(resolve,reject){
+const tx = db.transaction(DEFECT_CACHE_STORE,"readonly");
+const req = tx.objectStore(DEFECT_CACHE_STORE).get(DEFECT_CACHE_ID);
+req.onsuccess = function(){ resolve(req.result || null); };
+req.onerror = function(){ reject(req.error); };
+});
+db.close();
+}catch(idbError){ console.warn("Cache IndexedDB belum tersedia",idbError); }
 
-const cached =
-localStorage.getItem(
-DATA_CACHE_KEY
-);
-
-if(!cached) return;
-
-const data =
-JSON.parse(cached);
-
-if(
-Array.isArray(data)
-){
-
-setDefectData(
-data,
-false
-);
-
-setStatus(
-"⚡ Data tersimpan ditampilkan • memperbarui..."
-);
-
+if(!Array.isArray(data)){
+const cached = localStorage.getItem(DATA_CACHE_KEY);
+if(cached) data = JSON.parse(cached);
 }
-
-}catch(error){
-
-console.warn(
-"Cache tidak dapat digunakan",
-error
-);
-
+if(Array.isArray(data) && data.length){
+setDefectData(data,false);
+setStatus("⚡ Data cache ditampilkan • memeriksa pembaruan...");
 }
-
+}catch(error){ console.warn("Cache tidak dapat digunakan",error); }
 }
 
 
@@ -3497,10 +3494,9 @@ const sourceColumns = [
 ];
 
 /*
-   PERCEPATAN:
+   PENGAMBILAN DATA:
    Ambil beberapa halaman Supabase secara paralel.
-   Batas setiap halaman tetap 1.000 baris agar sesuai
-   konfigurasi standar Supabase/PostgREST.
+   Semua baris tetap diambil agar KPI, grafik, dan filter lengkap.
 */
 const totalPagesPerBatch = 5;
 let records = [];
@@ -3593,31 +3589,22 @@ setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
    CACHE DATA
 ===================================================== */
 
-function cacheData(data){
-
+async function cacheData(data){
 try{
+const db = await openDefectCacheDB();
+await new Promise(function(resolve,reject){
+const tx = db.transaction(DEFECT_CACHE_STORE,"readwrite");
+tx.objectStore(DEFECT_CACHE_STORE).put(data,DEFECT_CACHE_ID);
+tx.oncomplete = resolve;
+tx.onerror = function(){ reject(tx.error); };
+tx.onabort = function(){ reject(tx.error); };
+});
+db.close();
 
-const text =
-JSON.stringify(data);
-
-if(text.length < 2500000){
-
-localStorage.setItem(
-DATA_CACHE_KEY,
-text
-);
-
-}
-
-}catch(error){
-
-console.warn(
-"Cache data gagal",
-error
-);
-
-}
-
+const text = JSON.stringify(data);
+if(text.length < 2500000) localStorage.setItem(DATA_CACHE_KEY,text);
+else localStorage.removeItem(DATA_CACHE_KEY);
+}catch(error){ console.warn("Cache IndexedDB gagal disimpan",error); }
 }
 
 
