@@ -2814,11 +2814,13 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
 
-const SUPABASE_TABLE = "data_defect_fp";
+// Dashboard membaca hanya snapshot terbaru dari tabel append-only.
+const SUPABASE_TABLE = "data_defect_fp_current";
 const SUPABASE_PAGE_SIZE = 1000;
 
+// Cache baru agar data dari tabel arsip lama tidak tercampur.
 const DATA_CACHE_KEY =
-"DEFECT_FLAT_DATA_CACHE_V2";
+"DEFECT_FLAT_DATA_CACHE_CURRENT_V1";
 
 const FILTER_CACHE_KEY =
 "DEFECT_FLAT_FILTER_V2";
@@ -3016,7 +3018,7 @@ function clearSingleMultiFilter(id){
 
 const DEFECT_CACHE_DB = "DEFECT_FLAT_CACHE_DB";
 const DEFECT_CACHE_STORE = "dashboard_data";
-const DEFECT_CACHE_ID = "latest";
+const DEFECT_CACHE_ID = "latest_current_snapshot_v1";
 
 function openDefectCacheDB(){
     return new Promise(function(resolve,reject){
@@ -3069,8 +3071,50 @@ async function loadDefectData(){
 
     try{
 
+        const headersAuth = {
+            "apikey":SUPABASE_KEY,
+            "Authorization":"Bearer " + SUPABASE_KEY,
+            "Accept":"application/json"
+        };
+
+        // 1. Cari snapshot paling baru berdasarkan waktu snapshot.
+        // current_id menjadi pemecah seri jika snapshot_at sama.
+        const latestUrl =
+            `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
+            `?select=snapshot_id,snapshot_at` +
+            `&snapshot_id=not.is.null` +
+            `&order=snapshot_at.desc,current_id.desc` +
+            `&limit=1`;
+
+        const latestResponse = await fetch(latestUrl,{
+            method:"GET",
+            cache:"no-store",
+            headers:headersAuth
+        });
+
+        if(!latestResponse.ok){
+            const detail = await latestResponse.text();
+            throw new Error(
+                "Gagal mencari snapshot terbaru (HTTP " +
+                latestResponse.status + "): " + detail.slice(0,500)
+            );
+        }
+
+        const latestRows = await latestResponse.json();
+
+        if(!Array.isArray(latestRows) || latestRows.length === 0 ||
+           !latestRows[0].snapshot_id){
+            throw new Error(
+                "Snapshot terbaru tidak ditemukan atau snapshot_id masih kosong"
+            );
+        }
+
+        const latestSnapshotId = String(latestRows[0].snapshot_id);
+
+        // 2. Ambil hanya baris yang termasuk snapshot terbaru.
+        // current_id adalah primary key tabel baru dan urutan stabil.
         const sourceColumns = [
-            {id:"id", label:"ID"},
+            {id:"current_id", label:"ID"},
             {id:"tgl_p1", label:"TGL P1"},
             {id:"roll_id", label:"ROLL ID"},
             {id:"kode_prod", label:"KODE PROD"},
@@ -3084,7 +3128,11 @@ async function loadDefectData(){
         ];
 
         const selectStr = sourceColumns.map(column => column.id).join(",");
-        const baseUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=${encodeURIComponent(selectStr)}&order=id.asc`;
+        const baseUrl =
+            `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
+            `?select=${encodeURIComponent(selectStr)}` +
+            `&snapshot_id=eq.${encodeURIComponent(latestSnapshotId)}` +
+            `&order=current_id.asc`;
 
         const totalPagesPerBatch = 10;
         let records = [];
@@ -3096,17 +3144,19 @@ async function loadDefectData(){
                 method:"GET",
                 cache:"no-store",
                 headers:{
-                    "apikey":SUPABASE_KEY,
-                    "Authorization":"Bearer " + SUPABASE_KEY,
-                    "Accept":"application/json",
+                    ...headersAuth,
                     "Range-Unit":"items",
-                    "Range":pageOffset + "-" + (pageOffset + SUPABASE_PAGE_SIZE - 1)
+                    "Range":pageOffset + "-" +
+                        (pageOffset + SUPABASE_PAGE_SIZE - 1)
                 }
             });
 
             if(!response.ok){
                 const detail = await response.text();
-                throw new Error("Supabase HTTP " + response.status + ": " + detail.slice(0,500));
+                throw new Error(
+                    "Supabase HTTP " + response.status + ": " +
+                    detail.slice(0,500)
+                );
             }
 
             const page = await response.json();
@@ -3127,11 +3177,13 @@ async function loadDefectData(){
 
             for(let i=0; i<pages.length; i++){
                 const page = pages[i];
+
                 if(page.length > 0){
                     for(let j=0; j<page.length; j++){
                         records.push(page[j]);
                     }
                 }
+
                 if(page.length < SUPABASE_PAGE_SIZE){
                     selesai = true;
                     break;
@@ -3149,10 +3201,12 @@ async function loadDefectData(){
         for(let r = 0; r < records.length; r++){
             const rec = records[r];
             const rowArr = new Array(colLen);
+
             for(let c = 0; c < colLen; c++){
                 const val = rec[colIds[c]];
                 rowArr[c] = val == null ? "" : val;
             }
+
             rows[r] = rowArr;
         }
 
@@ -3160,7 +3214,10 @@ async function loadDefectData(){
 
         cacheData(data);
         setDefectData(data,true);
-        setStatus("✅ Supabase terhubung • " + formatNumber(records.length) + " baris data");
+        setStatus(
+            "✅ Supabase terhubung • snapshot terbaru • " +
+            formatNumber(records.length) + " baris data"
+        );
 
     }catch(error){
 
@@ -3170,11 +3227,13 @@ async function loadDefectData(){
             setStatus("❌ Supabase gagal: " + error.message);
             setDefectData([]);
         }else{
-            setStatus("⚡ Menampilkan data terakhir • koneksi Supabase gagal");
+            setStatus(
+                "⚡ Menampilkan data cache terakhir • " +
+                "pembaruan Supabase gagal"
+            );
         }
     }
 }
-
 
 /* =====================================================
    CACHE DATA
