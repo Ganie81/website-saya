@@ -506,9 +506,20 @@ body::before{
 }
 
 
-#rollID{
+.roll-input-wrap{
+
+    position:relative;
 
     flex:1;
+
+    min-width:0;
+
+}
+
+
+#rollID{
+
+    width:100%;
 
     min-width:0;
 
@@ -542,6 +553,99 @@ body::before{
 #rollID:focus{
 
     border-color:#f5d27b;
+
+}
+
+
+.roll-dropdown{
+
+    display:none;
+
+    position:absolute;
+
+    left:0;
+
+    right:0;
+
+    top:calc(100% + 5px);
+
+    z-index:1000;
+
+    max-height:280px;
+
+    overflow-y:auto;
+
+    background:#fff;
+
+    color:#0f172a;
+
+    border:1px solid #cbd5e1;
+
+    border-radius:10px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.5);
+
+}
+
+
+.roll-dropdown.show{
+
+    display:block;
+
+}
+
+
+.roll-option{
+
+    display:block;
+
+    width:100%;
+
+    padding:12px 14px;
+
+    border:0;
+
+    border-bottom:1px solid #e5e7eb;
+
+    background:#fff;
+
+    color:#0f172a;
+
+    text-align:left;
+
+    font-size:16px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+}
+
+
+.roll-option:last-child{
+
+    border-bottom:0;
+
+}
+
+
+.roll-option.active,
+.roll-option:active{
+
+    background:#d1fae5;
+
+}
+
+
+.roll-status{
+
+    margin-top:9px;
+
+    font-size:13px;
+
+    line-height:1.5;
+
+    color:#fff2d5;
 
 }
 
@@ -1941,8 +2045,22 @@ body::before{
     </div>
 
 </button>
-   
 
+   <!-- MENU CEK SERIAN -->
+<button
+    class="app-menu-item"
+    onclick="window.location.href='https://ganie81.github.io/website-saya/seri.html'"
+>
+
+    <div class="app-menu-icon">
+        🎨
+    </div>
+
+    <div class="app-menu-name">
+        CEK SERIAN
+    </div>
+
+</button>
 
 
     <button
@@ -2116,16 +2234,23 @@ body::before{
 
     <div class="search-row">
 
-        <input
-            type="text"
-            id="rollID"
-            placeholder="Masukkan Roll ID..."
-            autocomplete="off"
-        >
+        <div class="roll-input-wrap">
+            <input
+                type="search"
+                id="rollID"
+                placeholder="Ketik atau pilih Roll ID..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="rollDropdown"
+                aria-expanded="false"
+            >
+            <div id="rollDropdown" class="roll-dropdown" role="listbox"></div>
+        </div>
 
 
         <button
             class="btn-cari"
+            type="button"
             onclick="cariRoll()"
         >
 
@@ -2133,6 +2258,10 @@ body::before{
 
         </button>
 
+    </div>
+
+    <div id="statusRollList" class="roll-status">
+        Menyiapkan daftar Roll ID...
     </div>
 
 </div>
@@ -2505,1126 +2634,736 @@ body::before{
 </div>
 
 
-<script>
-
-/* =====================================================
-   URL APPS SCRIPT
-===================================================== */
-
-const WEB_APP_URL =
-    "https://script.google.com/macros/s/AKfycbyCnKXqqgxhn3lfES6DoDAUw8BuF10u0hwSlqe_J4R5lOqmMa8bVUCkvYQHhazTa-4j/exec";
-
-
-/* =====================================================
-   BUKA / TUTUP PENELUSURAN ROLL ID
-===================================================== */
-
-function bukaPencarianRoll(){
-
-    const searchArea =
-        document.getElementById("searchArea");
-
-    const pengaturanArea =
-        document.getElementById("pengaturanArea");
-
-    if(!searchArea) return;
-
-
-    if(pengaturanArea){
-
-        pengaturanArea.style.display =
-            "none";
-
-    }
-
-
-    const sedangTerbuka =
-        searchArea.style.display === "block";
-
-
-    if(sedangTerbuka){
-
-        searchArea.style.display =
-            "none";
-
-        return;
-
-    }
-
-
-    searchArea.style.display =
-        "block";
-
-
-    const input =
-        document.getElementById("rollID");
-
-    if(input){
-
-        input.focus();
-
-    }
-
-}
-
-
-/* =====================================================
-   HELPER
-===================================================== */
-
-function isi(id,nilai){
-
-    const el =
-        document.getElementById(id);
-
-    if(!el) return;
-
-
-    if(
-        nilai === null ||
-        nilai === undefined ||
-        String(nilai).trim() === ""
-    ){
-
-        el.textContent = "-";
-
-    }else{
-
-        el.textContent = nilai;
-
-    }
-
-}
-
-
-/* =====================================================
-   STATUS
-===================================================== */
-
-function tampilStatus(id,nilai){
-
-    const el =
-        document.getElementById(id);
-
-    if(!el) return;
-
-
-    if(String(nilai) === "✓"){
-
-        el.textContent = "✓";
-
-        el.className =
-            "status-icon status-ok";
-
-    }else{
-
-        el.textContent = "–";
-
-        el.className =
-            "status-icon status-no";
-
-    }
-
-}
-
-
-/* =====================================================
-   RESET TAMPILAN
-===================================================== */
-
-function resetTampilan(){
-
-    const ids = [
-
-        "nomorRoll",
-
-        "motif",
-        "warna",
-        "isianWarna",
-        "kodeProduk",
-        "qty",
-
-        "flatTanggal",
-        "steamTanggal",
-        "curingTanggal",
-        "washingTanggal",
-
-        "flatMesin",
-        "steamMesin",
-        "curingMesin",
-        "washingMesin",
-
-        "flatGrupShift",
-        "steamGrupShift",
-        "curingGrupShift",
-        "washingGrupShift",
-
-        "flatNama",
-        "steamNama",
-        "curingNama",
-        "washingNama"
-
-    ];
-
-
-    ids.forEach(function(id){
-
-        isi(id,"-");
-
-    });
-
-
-    [
-        "statusFlat",
-        "statusSteam",
-        "statusCuring",
-        "statusWashing"
-
-    ].forEach(function(id){
-
-        tampilStatus(id,"-");
-
-    });
-
-}
-
-
-/* =====================================================
-   TAMPILKAN DATA PROSES
-===================================================== */
-
-function tampilProses(prefix,data){
-
-    if(
-        !data ||
-        typeof data !== "object"
-    ){
-
-        return;
-
-    }
-
-
-    isi(
-        prefix + "Tanggal",
-        data["TANGGAL"]
-    );
-
-
-    isi(
-        prefix + "Mesin",
-        data["MESIN"]
-    );
-
-
-    isi(
-        prefix + "Nama",
-        data["NAMA"]
-    );
-
-}
-
-
-/* =====================================================
-   CARI ROLL ID
-===================================================== */
-
-async function cariRoll(){
-
-    const input =
-        document.getElementById("rollID");
-
-    const rollID =
-        input.value.trim();
-
-
-    localStorage.setItem(
-        "LAST_ROLL_ID",
-        rollID
-    );
-
-
-    if(!rollID){
-
-        alert(
-            "Silakan masukkan Nomor Roll ID."
-        );
-
-        input.focus();
-
-        return;
-
-    }
-
-
-    const loading =
-        document.getElementById("loading");
-
-    const hasil =
-        document.getElementById("hasil");
-
-
-    loading.style.display =
-        "block";
-
-    hasil.style.display =
-        "none";
-
-
-    resetTampilan();
-
-
-    try{
-
-        const url =
-    WEB_APP_URL +
-    "?rollID=" +
-    encodeURIComponent(rollID) +
-    "&_t=" +
-    Date.now();
-
-
-const response =
-    await fetch(url, {
-        cache: "no-store"
-    });
-
-
-        if(!response.ok){
-
-            throw new Error(
-                "HTTP " +
-                response.status
-            );
-
-        }
-
-
-        const data =
-            await response.json();
-
-
-        if(!data.sukses){
-
-            throw new Error(
-                data.pesan ||
-                "Data tidak ditemukan."
-            );
-
-        }
-
-
-        isi(
-            "nomorRoll",
-            data.rollID
-        );
-
-
-        tampilStatus(
-            "statusFlat",
-            data.status
-                ? data.status.FLAT
-                : "-"
-        );
-
-
-        tampilStatus(
-            "statusSteam",
-            data.status
-                ? data.status.STEAM
-                : "-"
-        );
-
-
-        tampilStatus(
-            "statusCuring",
-            data.status
-                ? data.status.CURING
-                : "-"
-        );
-
-
-        tampilStatus(
-            "statusWashing",
-            data.status
-                ? data.status.WASHING
-                : "-"
-        );
-
-
-        const flat =
-            data.data &&
-            data.data.FLAT;
-
-
-        if(
-            flat &&
-            typeof flat === "object"
-        ){
-
-            isi(
-                "motif",
-                flat["Motif Printing"]
-            );
-
-
-            isi(
-                "warna",
-                flat["WARNA"]
-            );
-
-
-            isi(
-                "isianWarna",
-                flat["ISIAN WARNA"]
-            );
-
-
-            isi(
-                "kodeProduk",
-                flat["KODE PRODUK"]
-            );
-
-
-            isi(
-                "qty",
-                flat["QTY"]
-                    ? flat["QTY"] + " Pcs"
-                    : "-"
-            );
-
-
-            tampilProses(
-                "flat",
-                flat
-            );
-
-
-            isi(
-                "flatGrupShift",
-                flat["GRUB"]
-            );
-
-        }
-
-
-        const steam =
-            data.data &&
-            data.data.STEAM;
-
-
-        if(
-            steam &&
-            typeof steam === "object"
-        ){
-
-            tampilProses(
-                "steam",
-                steam
-            );
-
-
-            isi(
-                "steamGrupShift",
-                steam["SHIFT"]
-            );
-
-        }
-
-
-        const curing =
-            data.data &&
-            data.data.CURING;
-
-
-        if(
-            curing &&
-            typeof curing === "object"
-        ){
-
-            tampilProses(
-                "curing",
-                curing
-            );
-
-
-            isi(
-                "curingGrupShift",
-                curing["SHIFT"]
-            );
-
-        }
-
-
-        const washing =
-            data.data &&
-            data.data.WASHING;
-
-
-        if(
-            washing &&
-            typeof washing === "object"
-        ){
-
-            tampilProses(
-                "washing",
-                washing
-            );
-
-
-            isi(
-                "washingGrupShift",
-                washing["SHIFT"]
-            );
-
-        }
-
-
-        hasil.style.display =
-            "block";
-
-
-    }catch(error){
-
-        alert(
-            error.message ||
-            "Terjadi kesalahan saat mengambil data."
-        );
-
-
-        hasil.style.display =
-            "none";
-
-    }finally{
-
-        loading.style.display =
-            "none";
-
-    }
-
-}
-
-
-/* =====================================================
-   ENTER = CARI
-===================================================== */
-
-document
-    .getElementById("rollID")
-    .addEventListener(
-        "keydown",
-        function(event){
-
-            if(
-                event.key === "Enter"
-            ){
-
-                cariRoll();
-
-            }
-
-        }
-    );
-
-
-/* =====================================================
-   PENGATURAN
-===================================================== */
-
-function bukaPengaturan(){
-
-    const pengaturanArea =
-        document.getElementById(
-            "pengaturanArea"
-        );
-
-    const searchArea =
-        document.getElementById(
-            "searchArea"
-        );
-
-    const hasil =
-        document.getElementById(
-            "hasil"
-        );
-
-
-    if(!pengaturanArea) return;
-
-
-    if(searchArea){
-
-        searchArea.style.display =
-            "none";
-
-    }
-
-
-    if(hasil){
-
-        hasil.style.display =
-            "none";
-
-    }
-
-
-    const sedangTerbuka =
-        pengaturanArea.style.display === "block";
-
-
-    if(sedangTerbuka){
-
-        pengaturanArea.style.display =
-            "none";
-
-        return;
-
-    }
-
-
-    pengaturanArea.style.display =
-        "block";
-
-
-    setTimeout(function(){
-
-        pengaturanArea.scrollIntoView({
-            behavior:"smooth",
-            block:"start"
-        });
-
-    },50);
-
-}
-
-
-/* =====================================================
-   TUTUP PENGATURAN
-===================================================== */
-
-function tutupPengaturan(){
-
-    const pengaturanArea =
-        document.getElementById(
-            "pengaturanArea"
-        );
-
-
-    if(!pengaturanArea) return;
-
-
-    pengaturanArea.style.display =
-        "none";
-
-
-    window.scrollTo({
-
-        top:0,
-
-        behavior:"smooth"
-
-    });
-
-}
-
-
-/* =====================================================
-   REFRESH APLIKASI
-===================================================== */
-
-function refreshAplikasi(){
-
-    window.location.reload();
-
-}
-
-
-/* =====================================================
-   HAPUS ROLL ID TERAKHIR
-===================================================== */
-
-function hapusRollTerakhir(){
-
-    const roll =
-        localStorage.getItem(
-            "LAST_ROLL_ID"
-        );
-
-
-    if(!roll){
-
-        alert(
-            "Belum ada Roll ID yang tersimpan."
-        );
-
-        return;
-
-    }
-
-
-    const yakin =
-        confirm(
-            "Hapus Roll ID terakhir?\n\n" +
-            roll
-        );
-
-
-    if(!yakin) return;
-
-
-    localStorage.removeItem(
-        "LAST_ROLL_ID"
-    );
-
-
-    const input =
-        document.getElementById(
-            "rollID"
-        );
-
-
-    if(input){
-
-        input.value = "";
-
-    }
-
-
-    alert(
-        "Roll ID terakhir berhasil dihapus."
-    );
-
-}
-
-
-/* =====================================================
-   INFORMASI APLIKASI
-===================================================== */
-
-function informasiAplikasi(){
-
-    alert(
-
-        "DEPARTMENT PRINTING\n\n" +
-
-        "PT BEHAESTEX\n\n" +
-
-        "Menu utama untuk mengakses:\n" +
-
-        "• Produksi\n" +
-
-        "• Defect Flat\n" +
-
-        "• Cuci\n" +
-
-        "• Laporan Harian\n" +
-
-        "• Cek Roll ID\n\n" +
-
-        "Versi aplikasi: PWA"
-
-    );
-
-}
-
-
-/* =====================================================
-   CEK PERANGKAT
-===================================================== */
-
-function cekModeAplikasi(){
-
-    const lebar =
-        window.innerWidth;
-
-
-    if(lebar <= 600){
-
-        alert(
-            "PERANGKAT SAAT INI\n\n" +
-            "📱 HP / Layar kecil\n\n" +
-            "Tampilan otomatis menggunakan mode HP."
-        );
-
-    }else{
-
-        alert(
-            "PERANGKAT SAAT INI\n\n" +
-            "💻 DESKTOP / KOMPUTER\n\n" +
-            "Tampilan otomatis menggunakan mode Desktop."
-        );
-
-    }
-
-}
-
-</script>
-
-
-<script>
-
-if ("serviceWorker" in navigator) {
-
-    window.addEventListener(
-        "load",
-        function() {
-
-            navigator.serviceWorker
-                .register("./sw.js")
-
-                .then(function() {
-
-                    console.log(
-                        "PWA Service Worker aktif"
-                    );
-
-                })
-
-                .catch(function(error) {
-
-                    console.log(
-                        "PWA Service Worker gagal:",
-                        error
-                    );
-
-                });
-
-        }
-    );
-
-}
-
-</script>
-
 <!-- ==========================================
-     SISTEM AKSES APLIKASI
-     PT BEHAESTEX
+     LOGIN SUPABASE AUTH
 ========================================== -->
-
 <style>
 #aksesOverlay{
-  position:fixed;
-  inset:0;
-  z-index:999999;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:linear-gradient(135deg,#071426,#123c35,#071426);
+  position:fixed; inset:0; z-index:999999;
+  display:none; align-items:center; justify-content:center;
+  padding:20px; background:linear-gradient(135deg,#071426,#123c35,#071426);
   font-family:Arial,sans-serif;
 }
 #aksesOverlay .akses-card{
-  width:100%;
-  max-width:390px;
-  padding:26px 22px;
-  border-radius:18px;
-  background:#fff;
-  box-shadow:0 15px 45px #0008;
+  width:100%; max-width:390px; padding:26px 22px;
+  border-radius:18px; background:#fff; box-shadow:0 15px 45px #0008;
   text-align:center;
 }
-#aksesOverlay h2{
-  margin:0 0 8px;
-  color:#064e3b;
-}
-#aksesOverlay p{
-  color:#475569;
-  font-size:14px;
-  line-height:1.5;
-}
+#aksesOverlay h2{margin:0 0 8px;color:#064e3b;}
+#aksesOverlay p{color:#475569;font-size:14px;line-height:1.5;}
 #aksesOverlay input{
-  width:100%;
-  box-sizing:border-box;
-  padding:13px;
-  margin:7px 0;
-  border:1px solid #cbd5e1;
-  border-radius:9px;
-  font-size:16px;
+  width:100%; box-sizing:border-box; padding:13px; margin:7px 0;
+  border:1px solid #cbd5e1; border-radius:9px; font-size:16px;
 }
 #aksesOverlay button{
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  border:0;
-  border-radius:9px;
-  background:#047857;
-  color:white;
-  font-weight:bold;
-  font-size:16px;
-  cursor:pointer;
+  width:100%; padding:13px; margin-top:10px; border:0;
+  border-radius:9px; background:#047857; color:white;
+  font-weight:bold; font-size:16px; cursor:pointer;
 }
-#aksesOverlay button:disabled{
-  opacity:.6;
-  cursor:wait;
-}
+#aksesOverlay button:disabled{opacity:.6;cursor:wait;}
 #aksesPesan{
-  margin-top:14px;
-  padding:12px;
-  border-radius:8px;
-  background:#374151;
-  color:#f9fafb;
-  border:1px solid #4b5563;
-  font-size:13px;
-  font-weight:600;
-  line-height:1.6;
-  overflow-wrap:anywhere;
+  margin-top:14px;padding:12px;border-radius:8px;
+  background:#374151;color:#f9fafb;border:1px solid #4b5563;
+  font-size:13px;font-weight:600;line-height:1.6;overflow-wrap:anywhere;
+}
+#tombolLogout{
+  position:fixed;right:12px;top:12px;z-index:99990;
+  display:none;padding:9px 13px;border:0;border-radius:9px;
+  background:#b91c1c;color:#fff;font-weight:bold;box-shadow:0 3px 12px #0003;
 }
 </style>
 
 <div id="aksesOverlay">
   <div class="akses-card">
-    <h2>🔐 AKSES APLIKASI</h2>
-    <p>
-      PT BEHAESTEX<br>
-      Masukkan nama dan email untuk meminta akses aplikasi.
-    </p>
-
-    <input
-      id="aksesNama"
-      type="text"
-      placeholder="Nama pengguna"
-      autocomplete="name"
-    >
-
-    <input
-      id="aksesEmail"
-      type="email"
-      placeholder="Email Google"
-      autocomplete="email"
-      inputmode="email"
-    >
-
-    <button id="aksesTombol" type="button" onclick="kirimPengajuanAkses()">
-      AJUKAN / PERIKSA AKSES
-    </button>
-
-    <div id="aksesPesan">
-      Memeriksa akses aplikasi...
-    </div>
+    <h2>🔐 LOGIN APLIKASI</h2>
+    <p>PT BEHAESTEX<br>Masuk menggunakan email dan password yang terdaftar di Supabase Auth.</p>
+    <form id="formLoginSupabase">
+      <input id="aksesEmail" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="aksesPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button id="aksesTombol" type="submit">LOGIN</button>
+    </form>
+    <div id="aksesPesan" role="status">Memeriksa sesi login...</div>
   </div>
 </div>
 
+<button id="tombolLogout" type="button">LOGOUT</button>
 
- <script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 (function(){
-  'use strict';
+'use strict';
 
-  const API_AKSES =
-    'https://script.google.com/macros/s/AKfycbxA8OLvFoMVZ6O4i_TmuaD_HLv-XNiyyZnMtHr6pNc-Qek0IvZ9AJ5jfEFlD-AvYGId/exec';
+const SUPABASE_URL = "https://gdsjfhrysequkzgsadzy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
+const ROLL_CACHE_KEY = "CEK_ROLL_ID_SYSTEM_CACHE_V1";
 
-  const KUNCI_EMAIL = 'BEHAESTEX_EMAIL_AKSES_V1';
-  const KUNCI_NAMA = 'BEHAESTEX_NAMA_AKSES_V1';
-  const KUNCI_PERSETUJUAN = 'BEHAESTEX_PERSETUJUAN_AT_V1';
+let rollListLoaded = false;
+let rollListLoading = false;
+let rollIds = [];
+let activeRollIndex = -1;
+let rollRealtimeChannel = null;
 
-  const MASA_AKSES = 24 * 60 * 60 * 1000;
+function norm(v){
+    return String(v ?? "").trim().toLocaleUpperCase("id-ID");
+}
 
-  const overlay = document.getElementById('aksesOverlay');
-  const pesan = document.getElementById('aksesPesan');
-  const tombol = document.getElementById('aksesTombol');
-  const inputEmail = document.getElementById('aksesEmail');
-  const inputNama = document.getElementById('aksesNama');
+function fmtCount(n){
+    return new Intl.NumberFormat("id-ID").format(n);
+}
 
-  let sedangMemeriksa = false;
-  let timerPemeriksaan = null;
+function hydrateRollCache(){
+    if(rollListLoaded) return;
+    rollListLoaded = true;
+    try{
+        const cached = JSON.parse(localStorage.getItem(ROLL_CACHE_KEY) || "[]");
+        if(Array.isArray(cached) && cached.length){
+            mergeRollIds(cached, false);
+        }
+    }catch(e){}
+}
 
-  function tampilkanOverlay(teks){
-    overlay.style.display = 'flex';
-    overlay.style.visibility = 'visible';
-    pesan.textContent = teks;
-  }
+function saveRollCache(){
+    try{
+        localStorage.setItem(ROLL_CACHE_KEY, JSON.stringify(rollIds));
+    }catch(e){}
+}
 
-  function bukaAplikasi(){
-    overlay.style.display = 'none';
-    overlay.style.visibility = 'hidden';
-  }
-
-  function ambilEmail(){
-    return (inputEmail.value || '').trim().toLowerCase();
-  }
-
-  function simpanIdentitas(email, nama){
-    localStorage.setItem(KUNCI_EMAIL, email);
-    if(nama) localStorage.setItem(KUNCI_NAMA, nama);
-  }
-
-  function simpanPersetujuan(){
-    localStorage.setItem(KUNCI_PERSETUJUAN, String(Date.now()));
-  }
-
-  function hapusPersetujuan(){
-    localStorage.removeItem(KUNCI_PERSETUJUAN);
-    if(timerPemeriksaan){
-      clearTimeout(timerPemeriksaan);
-      timerPemeriksaan = null;
-    }
-  }
-
-  function persetujuanMasihBerlaku(){
-    const waktu = Number(localStorage.getItem(KUNCI_PERSETUJUAN) || 0);
-    return waktu > 0 && Date.now() - waktu < MASA_AKSES;
-  }
-
-  async function periksaAkses(email){
-    const url = API_AKSES +
-      '?action=checkAccess&email=' +
-      encodeURIComponent(email) +
-      '&_=' + Date.now();
-
-    const response = await fetch(url, {
-      method: 'GET',
-      cache: 'no-store'
+function mergeRollIds(values, shouldShow){
+    const known = new Set(rollIds.map(norm));
+    let added = 0;
+    (values || []).forEach(function(value){
+        const id = String(value ?? "").trim();
+        const key = norm(id);
+        if(id && key && !known.has(key)){
+            known.add(key);
+            rollIds.push(id);
+            added++;
+        }
     });
-
-    if(!response.ok){
-      throw new Error('Server memberikan respons ' + response.status);
+    if(added){
+        rollIds.sort(function(a, b){
+            return a.localeCompare(b, "id", { numeric:true, sensitivity:"base" });
+        });
+        saveRollCache();
+        const input = document.getElementById("rollID");
+        if(shouldShow && input && document.activeElement === input){
+            showRollSuggestions();
+        }
     }
+    return added;
+}
 
-    return await response.json();
-  }
+function updateRollStatus(text){
+    const el = document.getElementById("statusRollList");
+    if(el) el.textContent = text;
+}
 
-  function jadwalkanPemeriksaan(email){
-    if(timerPemeriksaan) clearTimeout(timerPemeriksaan);
+function startRollRealtime(){
+    if(rollRealtimeChannel || !window.supabaseClient) return;
+    rollRealtimeChannel = window.supabaseClient
+        .channel("cek-roll-id-sistem-live")
+        .on(
+            "postgres_changes",
+            { event:"INSERT", schema:"public", table:"roll_flatprint" },
+            function(payload){
+                const added = mergeRollIds([payload.new?.roll_id_sistem], true);
+                if(added){
+                    updateRollStatus("✓ " + fmtCount(rollIds.length) + " Roll ID tersimpan • diperbarui realtime");
+                }
+            }
+        )
+        .subscribe();
+}
 
-    const waktu = Number(localStorage.getItem(KUNCI_PERSETUJUAN) || 0);
-    const sisa = Math.max(1000, MASA_AKSES - (Date.now() - waktu));
+window.loadRollOptions = async function(){
+    hydrateRollCache();
+    if(rollListLoading || !window.supabaseClient) return;
+    rollListLoading = true;
 
-    timerPemeriksaan = setTimeout(function(){
-      prosesPemeriksaan(email);
-    }, sisa);
-  }
-
-  async function prosesPemeriksaan(email){
-    if(sedangMemeriksa) return;
-
-    sedangMemeriksa = true;
-    tampilkanOverlay('Sedang memeriksa status persetujuan...');
+    updateRollStatus(
+        rollIds.length
+            ? "✓ " + fmtCount(rollIds.length) + " Roll ID siap dari penyimpanan • sinkronisasi cepat..."
+            : "Menyiapkan daftar Roll ID..."
+    );
+    startRollRealtime();
 
     try{
-      const data = await periksaAkses(email);
+        const hasCache = rollIds.length > 0;
+        if(hasCache){
+            const { data, error } = await window.supabaseClient
+                .from("roll_flatprint")
+                .select("roll_id_sistem")
+                .not("roll_id_sistem", "is", null)
+                .order("id", { ascending:false })
+                .limit(1000);
+            if(error) throw new Error(error.message);
+            mergeRollIds((data || []).map(function(row){ return row.roll_id_sistem; }), true);
+        }else{
+            const pageSize = 1000;
+            let from = 0;
+            const found = [];
+            while(true){
+                const { data, error } = await window.supabaseClient
+                    .from("roll_flatprint")
+                    .select("roll_id_sistem")
+                    .not("roll_id_sistem", "is", null)
+                    .order("roll_id_sistem", { ascending:true })
+                    .range(from, from + pageSize - 1);
+                if(error) throw new Error(error.message);
+                const rows = data || [];
+                found.push.apply(found, rows.map(function(row){ return row.roll_id_sistem; }));
+                if(rows.length < pageSize) break;
+                from += pageSize;
+            }
+            mergeRollIds(found, true);
+        }
 
-      if(data.success && data.approved === true){
-        simpanPersetujuan();
-        bukaAplikasi();
-        jadwalkanPemeriksaan(email);
-        return;
-      }
-
-      hapusPersetujuan();
-
-      if(data.status === 'DITOLAK'){
-        tampilkanOverlay('❌ Akses ditolak oleh admin. Silakan hubungi admin.');
-      }else if(data.status === 'MENUNGGU'){
-        tampilkanOverlay('⏳ Akses masih menunggu persetujuan admin.');
-      }else{
-        tampilkanOverlay('🔒 Akses belum disetujui. Silakan periksa kembali.');
-      }
-
-    }catch(error){
-      /*
-       * Jika pemeriksaan berkala gagal karena internet,
-       * jangan langsung mengunci pengguna.
-       */
-      if(persetujuanMasihBerlaku()){
-        bukaAplikasi();
-        jadwalkanPemeriksaan(email);
-      }else{
-        tampilkanOverlay('Tidak bisa memeriksa server. Periksa koneksi internet.');
-      }
-
+        updateRollStatus(
+            rollIds.length
+                ? "✓ " + fmtCount(rollIds.length) + " Roll ID siap • tersimpan otomatis"
+                : "Belum ada Roll ID pada tabel FlatPrint."
+        );
+    }catch(err){
+        updateRollStatus(
+            rollIds.length
+                ? "✓ " + fmtCount(rollIds.length) + " Roll ID siap dari penyimpanan lokal"
+                : "Daftar Roll ID gagal dimuat: " + err.message
+        );
     }finally{
-      sedangMemeriksa = false;
+        rollListLoading = false;
     }
-  }
+};
 
-  window.kirimPengajuanAkses = async function(){
-    const email = ambilEmail();
-    const nama = inputNama.value.trim();
+function closeRollDropdown(){
+    const box = document.getElementById("rollDropdown");
+    const input = document.getElementById("rollID");
+    if(box){
+        box.classList.remove("show");
+        box.innerHTML = "";
+    }
+    if(input){
+        input.setAttribute("aria-expanded", "false");
+    }
+    activeRollIndex = -1;
+}
 
-    if(!nama){
-      tampilkanOverlay('Nama pengguna wajib diisi.');
-      inputNama.focus();
-      return;
+function chooseRoll(id){
+    const input = document.getElementById("rollID");
+    if(!input) return;
+    input.value = id;
+    closeRollDropdown();
+    if(typeof window.cariRoll === "function"){
+        window.cariRoll();
+    }
+}
+
+function showRollSuggestions(){
+    hydrateRollCache();
+    const input = document.getElementById("rollID");
+    const box = document.getElementById("rollDropdown");
+    if(!input || !box) return;
+
+    const q = norm(input.value);
+    const matches = (q ? rollIds.filter(function(id){ return norm(id).includes(q); }) : rollIds)
+        .sort(function(a, b){
+            return Number(!norm(a).startsWith(q)) - Number(!norm(b).startsWith(q)) ||
+                a.localeCompare(b, "id", { numeric:true, sensitivity:"base" });
+        })
+        .slice(0, 50);
+
+    box.innerHTML = "";
+    activeRollIndex = -1;
+
+    if(!matches.length){
+        closeRollDropdown();
+        return;
     }
 
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      tampilkanOverlay('Masukkan alamat email yang valid.');
-      inputEmail.focus();
-      return;
+    matches.forEach(function(id){
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "roll-option";
+        item.setAttribute("role", "option");
+        item.textContent = id;
+        item.addEventListener("mousedown", function(e){ e.preventDefault(); });
+        item.addEventListener("click", function(){ chooseRoll(id); });
+        box.appendChild(item);
+    });
+
+    box.classList.add("show");
+    input.setAttribute("aria-expanded", "true");
+}
+
+function moveRollSelection(delta){
+    const box = document.getElementById("rollDropdown");
+    if(!box) return false;
+    const items = Array.prototype.slice.call(box.querySelectorAll(".roll-option"));
+    if(!items.length) return false;
+    activeRollIndex = Math.max(0, Math.min(items.length - 1, activeRollIndex + delta));
+    items.forEach(function(el, i){
+        el.classList.toggle("active", i === activeRollIndex);
+    });
+    items[activeRollIndex].scrollIntoView({ block:"nearest" });
+    return true;
+}
+
+/* =====================================================
+   BUKA / TUTUP PENELUSURAN ROLL ID
+===================================================== */
+
+window.bukaPencarianRoll = function(){
+    const searchArea = document.getElementById("searchArea");
+    const pengaturanArea = document.getElementById("pengaturanArea");
+    if(!searchArea) return;
+
+    if(pengaturanArea){
+        pengaturanArea.style.display = "none";
+    }
+
+    const sedangTerbuka = searchArea.style.display === "block";
+    if(sedangTerbuka){
+        searchArea.style.display = "none";
+        closeRollDropdown();
+        return;
+    }
+
+    searchArea.style.display = "block";
+    hydrateRollCache();
+
+    const input = document.getElementById("rollID");
+    if(input){
+        input.focus();
+        showRollSuggestions();
+    }
+    if(window.supabaseClient){
+        window.loadRollOptions();
+    }
+};
+
+/* =====================================================
+   HELPER & RESET TAMPILAN
+===================================================== */
+
+function isi(id, nilai){
+    const el = document.getElementById(id);
+    if(!el) return;
+
+    if(nilai === null || nilai === undefined || String(nilai).trim() === ""){
+        el.textContent = "-";
+    }else{
+        el.textContent = nilai;
+    }
+}
+
+function tampilStatus(id, nilai){
+    const el = document.getElementById(id);
+    if(!el) return;
+
+    if(String(nilai) === "✓"){
+        el.textContent = "✓";
+        el.className = "status-icon status-ok";
+    }else{
+        el.textContent = "–";
+        el.className = "status-icon status-no";
+    }
+}
+
+window.resetTampilan = function(){
+    const ids = [
+        "nomorRoll",
+        "motif",
+        "warna",
+        "isianWarna",
+        "kodeProduk",
+        "qty",
+        "flatTanggal",
+        "steamTanggal",
+        "curingTanggal",
+        "washingTanggal",
+        "flatMesin",
+        "steamMesin",
+        "curingMesin",
+        "washingMesin",
+        "flatGrupShift",
+        "steamGrupShift",
+        "curingGrupShift",
+        "washingGrupShift",
+        "flatNama",
+        "steamNama",
+        "curingNama",
+        "washingNama"
+    ];
+
+    ids.forEach(function(id){ isi(id, "-"); });
+
+    ["statusFlat", "statusSteam", "statusCuring", "statusWashing"].forEach(function(id){
+        tampilStatus(id, "-");
+    });
+};
+
+/* =====================================================
+   CARI ROLL ID
+===================================================== */
+
+window.cariRoll = async function(){
+    const input = document.getElementById("rollID");
+    const rollID = input.value.trim();
+
+    if(!rollID){
+        alert("Silakan masukkan Nomor Roll ID.");
+        input.focus();
+        return;
+    }
+
+    if(!window.supabaseClient){
+        alert("Koneksi Supabase belum siap. Muat ulang halaman.");
+        return;
+    }
+
+    closeRollDropdown();
+    localStorage.setItem("LAST_ROLL_ID", rollID);
+    mergeRollIds([rollID], false);
+
+    const loading = document.getElementById("loading");
+    const hasil = document.getElementById("hasil");
+
+    loading.style.display = "block";
+    hasil.style.display = "none";
+    window.resetTampilan();
+
+    try{
+        const { data, error } = await window.supabaseClient
+            .rpc("cek_roll_id", { p_roll_id: rollID });
+
+        if(error){
+            throw new Error(error.message || "Gagal mengambil data dari Supabase.");
+        }
+
+        if(!data || typeof data !== "object"){
+            throw new Error("Respons RPC kosong atau tidak sesuai format.");
+        }
+
+        const flatRows = Array.isArray(data.flatprint) ? data.flatprint : [];
+        const steamRows = Array.isArray(data.steamer) ? data.steamer : [];
+        const curingRows = Array.isArray(data.curing) ? data.curing : [];
+        const washingRows = Array.isArray(data.washing) ? data.washing : [];
+
+        const flat = flatRows[0] || null;
+        const steam = steamRows[0] || null;
+        const curing = curingRows[0] || null;
+        const washing = washingRows[0] || null;
+
+        isi("nomorRoll", data.roll_id || rollID);
+
+        if(flat){
+            isi("motif", flat.motif_printing);
+            isi("warna", flat.warna);
+            isi("isianWarna", flat.isian_warna);
+            isi("kodeProduk", flat.kode_produk);
+            isi("qty", flat.qty ? flat.qty + " Pcs" : "-");
+        }
+
+        tampilStatus("statusFlat", flat ? "✓" : "-");
+        tampilStatus("statusSteam", steam ? "✓" : "-");
+        tampilStatus("statusCuring", curing ? "✓" : "-");
+        tampilStatus("statusWashing", washing ? "✓" : "-");
+
+        if(flat){
+            isi("flatTanggal", flat.tanggal);
+            isi("flatMesin", flat.mesin);
+            isi("flatGrupShift", flat.grub);
+            isi("flatNama", flat.nama);
+        }
+
+        if(steam){
+            isi("steamTanggal", steam.tanggal);
+            isi("steamMesin", steam.mesin);
+            isi("steamGrupShift", steam.shift);
+            isi("steamNama", steam.nama);
+        }
+
+        if(curing){
+            isi("curingTanggal", curing.tanggal);
+            isi("curingMesin", curing.mesin);
+            isi("curingGrupShift", curing.shift);
+            isi("curingNama", curing.nama);
+        }
+
+        if(washing){
+            isi("washingTanggal", washing.tanggal);
+            isi("washingMesin", washing.mesin);
+            isi("washingGrupShift", washing.shift);
+            isi("washingNama", washing.nama);
+        }
+
+        hasil.style.display = "block";
+    }catch(error){
+        console.error("Supabase cek_roll_id:", error);
+        alert(
+            "Gagal mencari Roll ID.\n\n" +
+            (error.message || "Periksa koneksi dan hak akses RLS.")
+        );
+        hasil.style.display = "none";
+    }finally{
+        loading.style.display = "none";
+    }
+};
+
+/* =====================================================
+   EVENT INPUT ROLL ID & DROPDOWN
+===================================================== */
+
+const rollInputEl = document.getElementById("rollID");
+rollInputEl.addEventListener("input", showRollSuggestions);
+rollInputEl.addEventListener("focus", function(){
+    hydrateRollCache();
+    showRollSuggestions();
+    if(window.supabaseClient){
+        window.loadRollOptions();
+    }
+});
+rollInputEl.addEventListener("keydown", function(event){
+    const box = document.getElementById("rollDropdown");
+    const isOpen = box && box.classList.contains("show");
+    if(event.key === "ArrowDown" && isOpen){
+        event.preventDefault();
+        moveRollSelection(1);
+        return;
+    }
+    if(event.key === "ArrowUp" && isOpen){
+        event.preventDefault();
+        moveRollSelection(-1);
+        return;
+    }
+    if(event.key === "Enter"){
+        if(isOpen && activeRollIndex >= 0){
+            event.preventDefault();
+            const items = box.querySelectorAll(".roll-option");
+            if(items[activeRollIndex]){
+                chooseRoll(items[activeRollIndex].textContent);
+            }
+            return;
+        }
+        closeRollDropdown();
+        window.cariRoll();
+        return;
+    }
+    if(event.key === "Escape"){
+        closeRollDropdown();
+    }
+});
+document.addEventListener("click", function(event){
+    if(!event.target.closest(".roll-input-wrap")){
+        closeRollDropdown();
+    }
+});
+
+/* =====================================================
+   PENGATURAN
+===================================================== */
+
+window.bukaPengaturan = function(){
+    const pengaturanArea = document.getElementById("pengaturanArea");
+    const searchArea = document.getElementById("searchArea");
+    const hasil = document.getElementById("hasil");
+    if(!pengaturanArea) return;
+
+    if(searchArea) searchArea.style.display = "none";
+    if(hasil) hasil.style.display = "none";
+    closeRollDropdown();
+
+    const sedangTerbuka = pengaturanArea.style.display === "block";
+    if(sedangTerbuka){
+        pengaturanArea.style.display = "none";
+        return;
+    }
+
+    pengaturanArea.style.display = "block";
+    setTimeout(function(){
+        pengaturanArea.scrollIntoView({ behavior:"smooth", block:"start" });
+    }, 50);
+};
+
+window.tutupPengaturan = function(){
+    const pengaturanArea = document.getElementById("pengaturanArea");
+    if(!pengaturanArea) return;
+    pengaturanArea.style.display = "none";
+    window.scrollTo({ top:0, behavior:"smooth" });
+};
+
+window.refreshAplikasi = function(){
+    window.location.reload();
+};
+
+window.hapusRollTerakhir = function(){
+    const roll = localStorage.getItem("LAST_ROLL_ID");
+    if(!roll){
+        alert("Belum ada Roll ID yang tersimpan.");
+        return;
+    }
+
+    if(!confirm("Hapus Roll ID terakhir?\n\n" + roll)) return;
+
+    localStorage.removeItem("LAST_ROLL_ID");
+    const input = document.getElementById("rollID");
+    if(input) input.value = "";
+    alert("Roll ID terakhir berhasil dihapus.");
+};
+
+window.informasiAplikasi = function(){
+    alert(
+        "DEPARTMENT PRINTING\n\n" +
+        "PT BEHAESTEX\n\n" +
+        "Menu utama untuk mengakses:\n" +
+        "• Produksi\n" +
+        "• Defect Flat\n" +
+        "• Cuci\n" +
+        "• Laporan Harian\n" +
+        "• Cek Serian\n" +
+        "• Cek Roll ID\n\n" +
+        "Versi aplikasi: PWA"
+    );
+};
+
+window.cekModeAplikasi = function(){
+    const lebar = window.innerWidth;
+    if(lebar <= 600){
+        alert(
+            "PERANGKAT SAAT INI\n\n" +
+            "📱 HP / Layar kecil\n\n" +
+            "Tampilan otomatis menggunakan mode HP."
+        );
+    }else{
+        alert(
+            "PERANGKAT SAAT INI\n\n" +
+            "💻 DESKTOP / KOMPUTER\n\n" +
+            "Tampilan otomatis menggunakan mode Desktop."
+        );
+    }
+};
+
+/* =====================================================
+   SERVICE WORKER & AUTH SUPABASE
+===================================================== */
+
+if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+        navigator.serviceWorker.register("./sw.js")
+            .then(function(){ console.log("PWA Service Worker aktif"); })
+            .catch(function(error){ console.log("PWA Service Worker gagal:", error); });
+    });
+}
+
+const overlay = document.getElementById("aksesOverlay");
+const pesan = document.getElementById("aksesPesan");
+const tombol = document.getElementById("aksesTombol");
+const form = document.getElementById("formLoginSupabase");
+const inputEmail = document.getElementById("aksesEmail");
+const inputPassword = document.getElementById("aksesPassword");
+const tombolLogout = document.getElementById("tombolLogout");
+
+function tampilkanLogin(teks){
+    overlay.style.display = "flex";
+    pesan.textContent = teks || "Silakan login untuk melanjutkan.";
+    tombolLogout.style.display = "none";
+}
+
+function tampilkanAplikasi(){
+    overlay.style.display = "none";
+    tombolLogout.style.display = "block";
+    window.loadRollOptions();
+}
+
+if(!window.supabase || !window.supabase.createClient){
+    tampilkanLogin("Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang.");
+    return;
+}
+
+window.supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
+
+async function periksaSesi(){
+    pesan.textContent = "Memeriksa sesi login...";
+    const { data, error } = await window.supabaseClient.auth.getSession();
+    if(error){
+        tampilkanLogin("Gagal memeriksa sesi: " + error.message);
+        return;
+    }
+    if(data.session){
+        tampilkanAplikasi();
+    }else{
+        tampilkanLogin("Masukkan email dan password Supabase Auth.");
+    }
+}
+
+form.addEventListener("submit", async function(event){
+    event.preventDefault();
+    const email = inputEmail.value.trim();
+    const password = inputPassword.value;
+    if(!email || !password){
+        pesan.textContent = "Email dan password wajib diisi.";
+        return;
     }
 
     tombol.disabled = true;
-    tombol.textContent = 'MEMERIKSA...';
+    tombol.textContent = "MEMERIKSA...";
+    pesan.textContent = "Sedang memverifikasi akun...";
 
     try{
-      const data = await periksaAkses(email);
-
-      if(data.success && data.approved === true){
-        simpanIdentitas(email, nama);
-        simpanPersetujuan();
-        bukaAplikasi();
-        jadwalkanPemeriksaan(email);
-        return;
-      }
-
-      if(data.status === 'DITOLAK'){
-        hapusPersetujuan();
-        tampilkanOverlay('❌ Akses ditolak. Silakan hubungi admin.');
-        return;
-      }
-
-      if(data.status === 'MENUNGGU'){
-        tampilkanOverlay('⏳ Email sedang menunggu persetujuan admin.');
-        return;
-      }
-
-      const response = await fetch(API_AKSES, {
-        method: 'POST',
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({
-          action: 'requestAccess',
-          nama: nama,
-          email: email
-        })
-      });
-
-      const hasil = await response.json();
-
-      if(hasil.success && hasil.approved === true){
-        simpanIdentitas(email, nama);
-        simpanPersetujuan();
-        bukaAplikasi();
-        jadwalkanPemeriksaan(email);
-      }else{
-        tampilkanOverlay(hasil.message || 'Pengajuan akses belum berhasil.');
-      }
-
+        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+        if(error) throw error;
+        if(!data.session) throw new Error("Sesi login tidak terbentuk.");
+        inputPassword.value = "";
+        tampilkanAplikasi();
     }catch(error){
-      tampilkanOverlay('Gagal menghubungi server. Periksa koneksi internet.');
+        pesan.textContent = "Login gagal: " + (error.message || "Periksa email dan password.");
     }finally{
-      tombol.disabled = false;
-      tombol.textContent = 'AJUKAN / PERIKSA AKSES';
+        tombol.disabled = false;
+        tombol.textContent = "LOGIN";
     }
-  };
+});
 
-  document.addEventListener('DOMContentLoaded', function(){
-    const email = localStorage.getItem(KUNCI_EMAIL) || '';
-    const nama = localStorage.getItem(KUNCI_NAMA) || '';
+tombolLogout.addEventListener("click", async function(){
+    if(!confirm("Keluar dari aplikasi?")) return;
+    tombolLogout.disabled = true;
+    try{
+        const { error } = await window.supabaseClient.auth.signOut();
+        if(error) throw error;
+        tampilkanLogin("Anda sudah logout. Silakan login kembali.");
+        document.getElementById("hasil").style.display = "none";
+        closeRollDropdown();
+        window.resetTampilan();
+    }catch(error){
+        alert("Logout gagal: " + (error.message || "Kesalahan tidak diketahui."));
+    }finally{
+        tombolLogout.disabled = false;
+    }
+});
 
-    inputEmail.value = email;
-    inputNama.value = nama;
-
-    if(email && persetujuanMasihBerlaku()){
-      // Akses tersimpan: tidak memanggil server saat membuka home.
-      bukaAplikasi();
-      jadwalkanPemeriksaan(email);
-    }else if(email){
-      prosesPemeriksaan(email);
+window.supabaseClient.auth.onAuthStateChange(function(event, session){
+    if(session){
+        tampilkanAplikasi();
     }else{
-      tampilkanOverlay('Masukkan nama dan email untuk memulai pengajuan akses.');
+        tampilkanLogin(event === "SIGNED_OUT" ? "Anda sudah logout. Silakan login kembali." : "Silakan login untuk melanjutkan.");
     }
-  });
+});
 
+hydrateRollCache();
+periksaSesi();
 })();
-</script>   
+</script>
 
 </body>
 
