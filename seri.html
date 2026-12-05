@@ -12,6 +12,12 @@ body{margin:0;padding:18px;font-family:Arial,Helvetica,sans-serif;color:#fff;min
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,rgba(25,12,5,.48),rgba(35,18,8,.32),rgba(10,10,10,.48))}
 .container{width:100%;max-width:1500px;margin:auto}
 .header{display:flex;align-items:center;gap:16px;padding:8px 10px 18px}
+.header-toggle{display:flex;align-items:center;gap:16px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;width:100%;border-radius:12px}
+.header-toggle:focus-visible{outline:3px solid #ffe7a4;outline-offset:5px}
+.info-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.info-heading .section-title{margin:0}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:76px;padding:7px 12px;border:1px solid #ffffff70;border-radius:10px;background:linear-gradient(145deg,#84512b,#593019);color:#ffe7a4;text-decoration:none;font-size:14px;font-weight:900;box-shadow:3px 3px 7px #0005}
+.home-btn:active{transform:translateY(1px)}
 .logo{width:76px;height:76px;object-fit:contain;filter:drop-shadow(2px 3px 4px #0009)}
 .brand{font-size:clamp(23px,4vw,36px);font-weight:900;letter-spacing:2px;color:#fff4d2;text-shadow:2px 3px 5px #000}
 .sub{font-size:clamp(13px,2vw,19px);font-weight:bold;color:#ffe7a4;letter-spacing:2px;margin-top:5px}
@@ -78,11 +84,13 @@ tfoot td{background:#f5dfad;color:#4b260e;font-weight:900}
 <body>
 <div class="container">
  <header class="header">
-  <img class="logo" src="https://images.glints.com/unsafe/glints-dashboard.oss-ap-southeast-1.aliyuncs.com/company-logo/e941d780b6d2d89e5607fcab43672a3b.png" alt="Logo PT BEHAESTEX" onerror="this.style.display='none'">
-  <div><div class="brand">PT BEHAESTEX</div><div class="sub">DEPARTMENT PRINTING • CEK SERIAN</div></div>
+  <button class="header-toggle" id="togglePencarian" type="button" aria-controls="panelPencarian" aria-expanded="true" aria-label="Tampilkan atau sembunyikan pencarian motif">
+   <img class="logo" src="https://images.glints.com/unsafe/glints-dashboard.oss-ap-southeast-1.aliyuncs.com/company-logo/e941d780b6d2d89e5607fcab43672a3b.png" alt="Logo PT BEHAESTEX" onerror="this.style.display='none'">
+   <span><span class="brand">PT BEHAESTEX</span><span class="sub" style="display:block">DEPARTMENT PRINTING • CEK SERIAN</span></span>
+  </button>
  </header>
  <button class="btn logout" id="tombolLogout" type="button">LOGOUT</button>
- <section class="panel">
+ <section class="panel" id="panelPencarian">
   <div class="title">🔎 PENCARIAN MOTIF</div>
   <div class="search-row">
    <div class="search-box">
@@ -97,7 +105,10 @@ tfoot td{background:#f5dfad;color:#4b260e;font-weight:900}
  </section>
  <div id="hasil" class="hidden">
   <section class="panel">
-   <div class="section-title">📦 INFORMASI PRODUK</div>
+   <div class="info-heading">
+    <div class="section-title">📦 INFORMASI PRODUK</div>
+    <a class="home-btn" href="cek.html" aria-label="Kembali ke halaman Home"><span aria-hidden="true">🏚️</span> HOME</a>
+   </div>
    <div class="motif-heading">MOTIF: <span id="labelMotif">-</span></div>
    <div class="product-grid">
     <div class="product-item serian-item"><span class="product-label">Serian Warna</span><div class="product-value" id="infoSerianWarna">-</div></div>
@@ -109,7 +120,7 @@ tfoot td{background:#f5dfad;color:#4b260e;font-weight:900}
    <div class="section-title">📊 REKAP DETAIL PRODUK PER SERIAN / WARNA</div>
    <div class="small" style="margin:0 0 10px">Akumulasi QTY (PCS) dari masing-masing proses produksi.</div>
    <div class="table-title">REKAP PRODUKSI PER WARNA</div>
-   <div class="table-wrap"><table id="tabelRekap"><thead><tr><th>SERIAN</th><th>FLATBED</th><th>STEAM</th><th>CURING</th><th>WASHING</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+   <div class="table-wrap"><table id="tabelRekap"><thead><tr><th>SERIAN (WARNA)</th><th>FLATBED</th><th>STEAM</th><th>CURING</th><th>WASHING</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
   </section>
   <section class="panel">
    <div class="section-head"><div class="section-title">📋 DETAIL SELURUH DATA PRODUKSI</div><button class="btn secondary" id="btnXls" type="button">⬇ UNDUH XLS</button></div>
@@ -322,6 +333,13 @@ $('inputMotif').addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.search-box'))closeMotifDropdown()});
 $('btnCari').addEventListener('click',search);
+const togglePencarian=$('togglePencarian'),panelPencarian=$('panelPencarian');
+togglePencarian.addEventListener('click',()=>{
+ const akanDitampilkan=panelPencarian.classList.contains('hidden');
+ panelPencarian.classList.toggle('hidden',!akanDitampilkan);
+ togglePencarian.setAttribute('aria-expanded',String(akanDitampilkan));
+ if(akanDitampilkan)$('inputMotif').focus();
+});
 $('btnXls').addEventListener('click',()=>{
  if(!hasilData){alert('Belum ada data untuk diunduh.');return}
  if(!window.XLSX){alert('Library XLS gagal dimuat. Periksa koneksi internet.');return}
