@@ -56,7 +56,11 @@ tfoot td{background:#f5dfad;color:#4b260e;font-weight:900}
 .detail-table-scroll{max-height:430px;overflow:auto;border-radius:0 0 14px 14px}
 .empty{padding:22px;text-align:center;color:#ffe5a1;font-weight:800}
 .badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#065f46;color:#fff;font-size:12px;font-weight:bold;margin-left:5px}
-#tabelRekap tbody td,#tabelRekap tfoot td{font-size:16px;font-weight:900}
+#tabelRekap{width:100%;min-width:0;table-layout:fixed}
+#tabelRekap th,#tabelRekap td{width:20%;overflow-wrap:anywhere}
+#tabelRekap tbody td{font-size:16px;font-weight:900}
+#tabelRekap tfoot td{font-size:22px!important;font-weight:900}
+#infoKodeProduk{font-size:10px;line-height:1.25;font-weight:900}
 #aksesOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071426,#123c35,#071426);font-family:Arial,sans-serif}
 #aksesOverlay .akses-card{width:100%;max-width:390px;padding:26px 22px;border-radius:18px;background:#fff;box-shadow:0 15px 45px #0008;text-align:center;color:#0f172a}
 #aksesOverlay h2{margin:0 0 8px;color:#064e3b}
