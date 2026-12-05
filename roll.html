@@ -3248,7 +3248,7 @@ window.cekModeAplikasi = function(){
 
 if("serviceWorker" in navigator){
     window.addEventListener("load", function(){
-        navigator.serviceWorker.register("./sw.js")
+        navigator.serviceWorker.register("./sw-roll.js")
             .then(function(){ console.log("PWA Service Worker aktif"); })
             .catch(function(error){ console.log("PWA Service Worker gagal:", error); });
     });
