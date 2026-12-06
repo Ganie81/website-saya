@@ -2814,13 +2814,13 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
 
-// Dashboard membaca hanya snapshot terbaru dari tabel append-only.
+// Dashboard membaca seluruh isi CURRENT (append-only), bukan snapshot terbaru.
 const SUPABASE_TABLE = "data_defect_fp_current";
 const SUPABASE_PAGE_SIZE = 1000;
 
 // Cache baru agar data dari tabel arsip lama tidak tercampur.
 const DATA_CACHE_KEY =
-"DEFECT_FLAT_DATA_CACHE_CURRENT_V1";
+"DEFECT_FLAT_DATA_CACHE_CURRENT_V2";
 
 const FILTER_CACHE_KEY =
 "DEFECT_FLAT_FILTER_V2";
@@ -3018,7 +3018,7 @@ function clearSingleMultiFilter(id){
 
 const DEFECT_CACHE_DB = "DEFECT_FLAT_CACHE_DB";
 const DEFECT_CACHE_STORE = "dashboard_data";
-const DEFECT_CACHE_ID = "latest_current_snapshot_v1";
+const DEFECT_CACHE_ID = "all_current_rows_v2";
 
 function openDefectCacheDB(){
     return new Promise(function(resolve,reject){
@@ -3077,42 +3077,8 @@ async function loadDefectData(){
             "Accept":"application/json"
         };
 
-        // 1. Cari snapshot paling baru berdasarkan waktu snapshot.
-        // current_id menjadi pemecah seri jika snapshot_at sama.
-        const latestUrl =
-            `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
-            `?select=snapshot_id,snapshot_at` +
-            `&snapshot_id=not.is.null` +
-            `&order=snapshot_at.desc,current_id.desc` +
-            `&limit=1`;
-
-        const latestResponse = await fetch(latestUrl,{
-            method:"GET",
-            cache:"no-store",
-            headers:headersAuth
-        });
-
-        if(!latestResponse.ok){
-            const detail = await latestResponse.text();
-            throw new Error(
-                "Gagal mencari snapshot terbaru (HTTP " +
-                latestResponse.status + "): " + detail.slice(0,500)
-            );
-        }
-
-        const latestRows = await latestResponse.json();
-
-        if(!Array.isArray(latestRows) || latestRows.length === 0 ||
-           !latestRows[0].snapshot_id){
-            throw new Error(
-                "Snapshot terbaru tidak ditemukan atau snapshot_id masih kosong"
-            );
-        }
-
-        const latestSnapshotId = String(latestRows[0].snapshot_id);
-
-        // 2. Ambil hanya baris yang termasuk snapshot terbaru.
-        // current_id adalah primary key tabel baru dan urutan stabil.
+        // CURRENT bersifat append-only: ambil seluruh baris tanpa filter snapshot_id.
+        // Pagination 1.000 baris, 10 halaman paralel per putaran.
         const sourceColumns = [
             {id:"current_id", label:"ID"},
             {id:"tgl_p1", label:"TGL P1"},
@@ -3131,7 +3097,6 @@ async function loadDefectData(){
         const baseUrl =
             `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}` +
             `?select=${encodeURIComponent(selectStr)}` +
-            `&snapshot_id=eq.${encodeURIComponent(latestSnapshotId)}` +
             `&order=current_id.asc`;
 
         const totalPagesPerBatch = 10;
@@ -3167,7 +3132,6 @@ async function loadDefectData(){
         }
 
         while(!selesai){
-
             const offsets = [];
             for(let i=0; i<totalPagesPerBatch; i++){
                 offsets.push(offset + (i * SUPABASE_PAGE_SIZE));
@@ -3177,13 +3141,7 @@ async function loadDefectData(){
 
             for(let i=0; i<pages.length; i++){
                 const page = pages[i];
-
-                if(page.length > 0){
-                    for(let j=0; j<page.length; j++){
-                        records.push(page[j]);
-                    }
-                }
-
+                if(page.length > 0) records.push(...page);
                 if(page.length < SUPABASE_PAGE_SIZE){
                     selesai = true;
                     break;
@@ -3215,7 +3173,7 @@ async function loadDefectData(){
         cacheData(data);
         setDefectData(data,true);
         setStatus(
-            "✅ Supabase terhubung • snapshot terbaru • " +
+            "✅ Supabase terhubung • seluruh CURRENT • " +
             formatNumber(records.length) + " baris data"
         );
 
