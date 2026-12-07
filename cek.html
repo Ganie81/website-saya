@@ -3445,7 +3445,10 @@ async function siapkanAksesAplikasi(){
     overlay.style.display = "none";
     tombolLogout.style.display = "block";
 
-    if(profil.role === "admin") await muatPermintaanPerangkat();
+    if(profil.role === "admin"){
+        await muatPermintaanPerangkat();
+        await muatPengaturanHakMenu();
+    }
     if(hak.has("cek_roll_id")) window.loadRollOptions();
     return true;
 }
@@ -3486,6 +3489,141 @@ async function muatPermintaanPerangkat(){
         item.append(detail, setuju, tolak);
         panel.appendChild(item);
     });
+}
+
+async function muatPengaturanHakMenu(){
+    if(!profilAktif || profilAktif.role !== "admin" || !perangkatDisetujui) return;
+
+    const box = document.querySelector("#pengaturanArea .settings-box");
+    if(!box) return;
+
+    let panel = document.getElementById("panelHakMenuUser");
+    if(!panel){
+        panel = document.createElement("section");
+        panel.id = "panelHakMenuUser";
+        panel.style.cssText = "margin:20px auto 16px;padding:18px;max-width:100%;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.97);color:#263244;box-shadow:0 8px 22px rgba(0,0,0,.18)";
+        const tombolKembali = box.querySelector(".settings-back");
+        if(tombolKembali) box.insertBefore(panel, tombolKembali);
+        else box.appendChild(panel);
+    }
+
+    panel.innerHTML = "";
+    const kepala = document.createElement("div");
+    kepala.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px";
+    const judul = document.createElement("div");
+    judul.innerHTML = "<div style='font-size:17px;font-weight:900;color:#172554'>🔐 HAK AKSES MENU USER</div><div style='font-size:12px;color:#64748b;margin-top:4px'>Centang menu yang boleh dibuka oleh masing-masing user.</div>";
+    const muatUlang = document.createElement("button");
+    muatUlang.type = "button";
+    muatUlang.textContent = "↻ MUAT ULANG";
+    muatUlang.style.cssText = "border:0;border-radius:9px;padding:9px 12px;background:#e2e8f0;color:#1e293b;font-weight:800;cursor:pointer";
+    muatUlang.onclick = muatPengaturanHakMenu;
+    kepala.append(judul, muatUlang);
+    const info = document.createElement("div");
+    info.style.cssText = "font-size:12px;line-height:1.5;color:#475569;background:#f1f5f9;border-radius:10px;padding:10px;margin:10px 0 14px";
+    info.textContent = "Perubahan tersimpan langsung ke Supabase. PENGATURAN hanya untuk Admin. Admin utama memiliki akses penuh otomatis.";
+    const daftar = document.createElement("div");
+    daftar.id = "daftarHakMenuUser";
+    daftar.textContent = "Memuat daftar user dan menu...";
+    panel.append(kepala, info, daftar);
+
+    const [profilRes, menuRes, hakRes] = await Promise.all([
+        window.supabaseClient.from("app_user_profiles").select("user_id,nama,role,status").order("nama", {ascending:true}),
+        window.supabaseClient.from("app_menus").select("id,menu_code,menu_name,is_active").eq("app_code", "printing").eq("item_type", "application").eq("is_active", true).order("id", {ascending:true}),
+        window.supabaseClient.from("user_menu_access").select("user_id,menu_id,is_allowed")
+    ]);
+
+    if(profilRes.error || menuRes.error || hakRes.error){
+        daftar.textContent = "Gagal memuat pengaturan hak menu: " + ((profilRes.error || menuRes.error || hakRes.error).message || "Kesalahan tidak diketahui");
+        return;
+    }
+
+    const profiles = profilRes.data || [];
+    const menus = menuRes.data || [];
+    const akses = new Map();
+    (hakRes.data || []).forEach(row => {
+        if(row.is_allowed) akses.set(row.user_id + "|" + row.menu_id, true);
+    });
+
+    daftar.innerHTML = "";
+    if(!profiles.length){
+        daftar.textContent = "Belum ada user pada app_user_profiles.";
+        return;
+    }
+
+    profiles.forEach(user => {
+        const kartu = document.createElement("div");
+        kartu.style.cssText = "border:1px solid #dbe3ef;border-radius:13px;padding:13px;margin:10px 0;background:#fff";
+
+        const barisAtas = document.createElement("div");
+        barisAtas.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px";
+        const identitas = document.createElement("div");
+        const nama = document.createElement("div");
+        nama.style.cssText = "font-weight:900;font-size:14px;color:#0f172a";
+        nama.textContent = user.nama || "USER TANPA NAMA";
+        const detail = document.createElement("div");
+        detail.style.cssText = "font-size:11px;color:#64748b;margin-top:3px;overflow-wrap:anywhere";
+        detail.textContent = user.user_id;
+        identitas.append(nama, detail);
+        const status = document.createElement("span");
+        status.style.cssText = "font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:" + (user.status === "active" ? "#dcfce7;color:#166534" : "#fee2e2;color:#991b1b");
+        status.textContent = String(user.role || "user").toUpperCase() + " • " + String(user.status || "unknown").toUpperCase();
+        barisAtas.append(identitas, status);
+        kartu.appendChild(barisAtas);
+
+        if(user.role === "admin"){
+            const adminInfo = document.createElement("div");
+            adminInfo.style.cssText = "padding:10px;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800";
+            adminInfo.textContent = "✓ AKSES PENUH OTOMATIS — hak menu tidak dapat dicabut dari panel ini.";
+            kartu.appendChild(adminInfo);
+        }else{
+            const grid = document.createElement("div");
+            grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:7px";
+            menus.forEach(menu => {
+                const label = document.createElement("label");
+                label.style.cssText = "display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;font-size:12px;font-weight:700;color:#334155;cursor:pointer";
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.checked = menu.menu_code === "pengaturan" ? false : (akses.get(user.user_id + "|" + menu.id) === true);
+                cb.disabled = menu.menu_code === "pengaturan" || user.status !== "active";
+                cb.style.cssText = "width:17px;height:17px;accent-color:#2563eb;flex:0 0 auto";
+                cb.addEventListener("change", () => simpanHakMenuUser(user.user_id, menu.id, cb));
+                const teks = document.createElement("span");
+                teks.textContent = menu.menu_name + (menu.menu_code === "pengaturan" ? " (ADMIN)" : "");
+                label.append(cb, teks);
+                grid.appendChild(label);
+            });
+            kartu.appendChild(grid);
+            if(user.status !== "active"){
+                const catatan = document.createElement("div");
+                catatan.style.cssText = "font-size:11px;color:#b45309;margin-top:8px";
+                catatan.textContent = "Akun tidak aktif; pengaturan menu dikunci sampai status akun diaktifkan.";
+                kartu.appendChild(catatan);
+            }
+        }
+        daftar.appendChild(kartu);
+    });
+}
+
+async function simpanHakMenuUser(userId, menuId, checkbox){
+    if(!profilAktif || profilAktif.role !== "admin" || !perangkatDisetujui){
+        checkbox.checked = !checkbox.checked;
+        alert("Hanya Admin dengan perangkat disetujui yang dapat mengubah hak menu.");
+        return;
+    }
+    const nilaiBaru = checkbox.checked;
+    checkbox.disabled = true;
+    try{
+        const { error } = await window.supabaseClient
+            .from("user_menu_access")
+            .upsert({user_id:userId, menu_id:menuId, is_allowed:nilaiBaru}, {onConflict:"user_id,menu_id"});
+        if(error) throw error;
+        checkbox.title = "Tersimpan di Supabase";
+    }catch(error){
+        checkbox.checked = !nilaiBaru;
+        alert("Gagal menyimpan hak menu: " + (error.message || error));
+    }finally{
+        checkbox.disabled = false;
+    }
 }
 
 async function prosesPermintaanPerangkat(id, keputusan){
