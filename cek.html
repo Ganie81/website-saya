@@ -3163,6 +3163,10 @@ document.addEventListener("click", function(event){
 ===================================================== */
 
 window.bukaPengaturan = function(){
+    if(!profilAktif || profilAktif.role !== "admin" || !perangkatDisetujui){
+        alert("Menu Pengaturan hanya untuk Admin yang perangkatnya sudah disetujui.");
+        return;
+    }
     const pengaturanArea = document.getElementById("pengaturanArea");
     const searchArea = document.getElementById("searchArea");
     const hasil = document.getElementById("hasil");
@@ -3262,16 +3266,176 @@ const inputEmail = document.getElementById("aksesEmail");
 const inputPassword = document.getElementById("aksesPassword");
 const tombolLogout = document.getElementById("tombolLogout");
 
+let profilAktif = null;
+let perangkatDisetujui = false;
+const DEVICE_STORAGE_KEY = "BEHAESTEX_PRINTING_DEVICE_ID_V1";
+const KODE_MENU_PRINTING = [
+    "produksi", "defect_flat", "cuci", "laporan_harian",
+    "layout", "formasi", "kalkulator", "planning_1",
+    "cek_inputan", "cek_serian", "cek_roll_id", "pengaturan"
+];
+
+function dapatkanDeviceId(){
+    let id = localStorage.getItem(DEVICE_STORAGE_KEY);
+    if(!id){
+        if(window.crypto && typeof crypto.randomUUID === "function"){
+            id = crypto.randomUUID();
+        }else{
+            id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+                const r = Math.random()*16|0;
+                return (c === "x" ? r : (r&3|8)).toString(16);
+            });
+        }
+        localStorage.setItem(DEVICE_STORAGE_KEY, id);
+    }
+    return id;
+}
+
+function namaPerangkat(){
+    const ua = navigator.userAgent || "Browser";
+    let jenis = /Android/i.test(ua) ? "Android" : (/iPhone|iPad/i.test(ua) ? "iPhone/iPad" : (/Windows/i.test(ua) ? "Windows" : (/Mac/i.test(ua) ? "Mac" : "Perangkat")));
+    let browser = /Edg\//i.test(ua) ? "Edge" : (/Chrome\//i.test(ua) ? "Chrome" : (/Firefox\//i.test(ua) ? "Firefox" : (/Safari\//i.test(ua) ? "Safari" : "Browser")));
+    return jenis + " - " + browser;
+}
+
 function tampilkanLogin(teks){
     overlay.style.display = "flex";
     pesan.textContent = teks || "Silakan login untuk melanjutkan.";
     tombolLogout.style.display = "none";
+    document.querySelectorAll(".app-menu-item").forEach(b => b.style.display = "none");
+    const grid = document.querySelector(".app-menu-grid");
+    if(grid) grid.style.visibility = "hidden";
+    const pengaturan = document.getElementById("pengaturanArea");
+    if(pengaturan) pengaturan.style.display = "none";
+    const search = document.getElementById("searchArea");
+    if(search) search.style.display = "none";
+    const hasil = document.getElementById("hasil");
+    if(hasil) hasil.style.display = "none";
 }
 
-function tampilkanAplikasi(){
+function tampilkanStatusAkses(teks){
+    overlay.style.display = "flex";
+    document.getElementById("formLoginSupabase").style.display = "none";
+    pesan.textContent = teks;
+    tombolLogout.style.display = "block";
+}
+
+async function siapkanAksesAplikasi(){
+    const { data: userData, error: userError } = await window.supabaseClient.auth.getUser();
+    if(userError || !userData.user) throw new Error("Sesi login tidak valid. Silakan login kembali.");
+
+    const { data: profil, error: profilError } = await window.supabaseClient
+        .from("app_user_profiles")
+        .select("user_id,nama,role,status")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+    if(profilError) throw new Error("Gagal memeriksa profil: " + profilError.message);
+    if(!profil) throw new Error("Profil aplikasi belum tersedia. Hubungi Admin.");
+    if(profil.status !== "active") throw new Error("Akun Anda belum aktif atau telah dinonaktifkan Admin.");
+    profilAktif = profil;
+
+    const { data: deviceResult, error: deviceError } = await window.supabaseClient.rpc("request_or_check_device", {
+        p_device_id: dapatkanDeviceId(),
+        p_device_name: namaPerangkat()
+    });
+    if(deviceError) throw new Error("Pemeriksaan perangkat gagal: " + deviceError.message);
+
+    if(!deviceResult || deviceResult.status !== "approved"){
+        const info = deviceResult && deviceResult.status === "pending"
+            ? "PERANGKAT MENUNGGU PERSETUJUAN ADMIN.\n\nPerangkat: " + namaPerangkat() + "\nPermintaan sudah tercatat. Silakan hubungi Admin."
+            : (deviceResult && deviceResult.message ? deviceResult.message : "Akses perangkat belum disetujui.");
+        perangkatDisetujui = false;
+        tampilkanStatusAkses(info);
+        return false;
+    }
+    perangkatDisetujui = true;
+
+    const { data: menus, error: menuError } = await window.supabaseClient
+        .from("app_menus")
+        .select("id,menu_code,menu_name,is_active")
+        .eq("app_code", "printing")
+        .eq("item_type", "application")
+        .eq("is_active", true);
+    if(menuError) throw new Error("Gagal mengambil daftar menu: " + menuError.message);
+
+    const hak = new Set();
+    for(const menu of (menus || [])){
+        if(profil.role === "admin"){
+            hak.add(menu.menu_code);
+        }else{
+            const { data: boleh, error: hakError } = await window.supabaseClient.rpc("can_access_menu", { p_menu_id: menu.id });
+            if(hakError) throw new Error("Gagal memeriksa hak menu " + menu.menu_name + ": " + hakError.message);
+            if(boleh === true) hak.add(menu.menu_code);
+        }
+    }
+
+    const buttons = Array.from(document.querySelectorAll(".app-menu-grid > button"));
+    buttons.forEach((button, index) => {
+        const kode = KODE_MENU_PRINTING[index];
+        const diizinkan = !!kode && hak.has(kode) && (kode !== "pengaturan" || profil.role === "admin");
+        button.dataset.menuCode = kode || "";
+        button.style.display = diizinkan ? "block" : "none";
+    });
+
+    const grid = document.querySelector(".app-menu-grid");
+    if(grid) grid.style.visibility = "visible";
+    document.getElementById("formLoginSupabase").style.display = "block";
     overlay.style.display = "none";
     tombolLogout.style.display = "block";
-    window.loadRollOptions();
+
+    if(profil.role === "admin") await muatPermintaanPerangkat();
+    if(hak.has("cek_roll_id")) window.loadRollOptions();
+    return true;
+}
+
+async function muatPermintaanPerangkat(){
+    let panel = document.getElementById("panelPersetujuanPerangkat");
+    if(!panel){
+        panel = document.createElement("div");
+        panel.id = "panelPersetujuanPerangkat";
+        panel.style.cssText = "margin:18px auto;padding:16px;max-width:900px;border-radius:14px;background:#fff8e8;color:#422b17;box-shadow:0 5px 16px #0004";
+        const target = document.querySelector("#pengaturanArea .settings-box");
+        if(target) target.insertBefore(panel, target.firstChild.nextSibling);
+    }
+    if(!panel) return;
+    panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b><div style='padding:10px'>Memuat permintaan...</div>";
+    const { data, error } = await window.supabaseClient
+        .from("device_requests")
+        .select("id,user_id,device_name,requested_at,status")
+        .eq("status", "pending")
+        .order("requested_at", { ascending: true });
+    if(error){ panel.textContent = "Gagal memuat permintaan: " + error.message; return; }
+    if(!data || !data.length){ panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b><p>Tidak ada permintaan perangkat yang menunggu.</p>"; return; }
+    panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b>";
+    data.forEach(req => {
+        const item = document.createElement("div");
+        item.style.cssText = "padding:12px;margin-top:10px;border:1px solid #d8c5a4;border-radius:10px;background:#fff";
+        const detail = document.createElement("div");
+        detail.style.cssText = "font-size:13px;line-height:1.6;overflow-wrap:anywhere";
+        detail.textContent = "User: " + req.user_id + " | Perangkat: " + (req.device_name || "Tidak diketahui") + " | ID: " + req.id;
+        const setuju = document.createElement("button");
+        setuju.textContent = "SETUJUI";
+        setuju.style.cssText = "padding:9px 12px;margin:8px 8px 0 0;background:#047857;color:white;border:0;border-radius:7px;font-weight:bold";
+        setuju.onclick = () => prosesPermintaanPerangkat(req.id, "approved");
+        const tolak = document.createElement("button");
+        tolak.textContent = "TOLAK";
+        tolak.style.cssText = "padding:9px 12px;margin-top:8px;background:#b91c1c;color:white;border:0;border-radius:7px;font-weight:bold";
+        tolak.onclick = () => prosesPermintaanPerangkat(req.id, "rejected");
+        item.append(detail, setuju, tolak);
+        panel.appendChild(item);
+    });
+}
+
+async function prosesPermintaanPerangkat(id, keputusan){
+    const kata = keputusan === "approved" ? "menyetujui" : "menolak";
+    if(!confirm("Yakin " + kata + " permintaan perangkat ini?")) return;
+    const { data, error } = await window.supabaseClient.rpc("admin_review_device_request", {
+        p_request_id: id,
+        p_decision: keputusan
+    });
+    if(error){ alert("Gagal memproses: " + error.message); return; }
+    alert(data && data.message ? data.message : "Permintaan berhasil diproses.");
+    await muatPermintaanPerangkat();
 }
 
 if(!window.supabase || !window.supabase.createClient){
@@ -3299,7 +3463,8 @@ async function periksaSesi(){
         return;
     }
     if(data.session){
-        tampilkanAplikasi();
+        try{ await siapkanAksesAplikasi(); }
+        catch(e){ tampilkanStatusAkses(e.message || "Gagal memeriksa hak akses."); }
     }else{
         tampilkanLogin("Masukkan email dan password Supabase Auth.");
     }
@@ -3326,7 +3491,7 @@ form.addEventListener("submit", async function(event){
         if(error) throw error;
         if(!data.session) throw new Error("Sesi login tidak terbentuk.");
         inputPassword.value = "";
-        tampilkanAplikasi();
+        await siapkanAksesAplikasi();
     }catch(error){
         pesan.textContent = "Login gagal: " + (error.message || "Periksa email dan password.");
     }finally{
@@ -3341,6 +3506,9 @@ tombolLogout.addEventListener("click", async function(){
     try{
         const { error } = await window.supabaseClient.auth.signOut();
         if(error) throw error;
+        profilAktif = null;
+        perangkatDisetujui = false;
+        document.getElementById("formLoginSupabase").style.display = "block";
         tampilkanLogin("Anda sudah logout. Silakan login kembali.");
         document.getElementById("hasil").style.display = "none";
         closeRollDropdown();
@@ -3353,13 +3521,20 @@ tombolLogout.addEventListener("click", async function(){
 });
 
 window.supabaseClient.auth.onAuthStateChange(function(event, session){
-    if(session){
-        tampilkanAplikasi();
-    }else{
-        tampilkanLogin(event === "SIGNED_OUT" ? "Anda sudah logout. Silakan login kembali." : "Silakan login untuk melanjutkan.");
+    if(event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){
+        setTimeout(async function(){
+            try{ await siapkanAksesAplikasi(); }
+            catch(e){ tampilkanStatusAkses(e.message || "Gagal memeriksa hak akses."); }
+        }, 0);
+    }else if(event === "SIGNED_OUT"){
+        profilAktif = null;
+        perangkatDisetujui = false;
+        document.getElementById("formLoginSupabase").style.display = "block";
+        tampilkanLogin("Anda sudah logout. Silakan login kembali.");
     }
 });
 
+tampilkanLogin("Memeriksa sesi login dan keamanan perangkat...");
 hydrateRollCache();
 periksaSesi();
 })();
