@@ -3527,13 +3527,13 @@ async function muatPengaturanHakMenu(){
     panel.append(kepala, info, daftar);
 
     const [profilRes, menuRes, hakRes] = await Promise.all([
-        window.supabaseClient.from("app_user_profiles").select("user_id,nama,role,status").order("nama", {ascending:true}),
+        window.supabaseClient.rpc("admin_list_app_users"),
         window.supabaseClient.from("app_menus").select("id,menu_code,menu_name,is_active").eq("app_code", "printing").eq("item_type", "application").eq("is_active", true).order("id", {ascending:true}),
         window.supabaseClient.from("user_menu_access").select("user_id,menu_id,is_allowed")
     ]);
 
     if(profilRes.error || menuRes.error || hakRes.error){
-        daftar.textContent = "Gagal memuat pengaturan hak menu: " + ((profilRes.error || menuRes.error || hakRes.error).message || "Kesalahan tidak diketahui");
+        daftar.textContent = "Gagal memuat pengaturan hak menu: " + ((profilRes.error || menuRes.error || hakRes.error).message || "Kesalahan tidak diketahui") + (profilRes.error ? " Pastikan SQL admin_list_app_users sudah dijalankan." : "");
         return;
     }
 
@@ -3558,12 +3558,9 @@ async function muatPengaturanHakMenu(){
         barisAtas.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px";
         const identitas = document.createElement("div");
         const nama = document.createElement("div");
-        nama.style.cssText = "font-weight:900;font-size:14px;color:#0f172a";
-        nama.textContent = user.nama || "USER TANPA NAMA";
-        const detail = document.createElement("div");
-        detail.style.cssText = "font-size:11px;color:#64748b;margin-top:3px;overflow-wrap:anywhere";
-        detail.textContent = user.user_id;
-        identitas.append(nama, detail);
+        nama.style.cssText = "font-weight:900;font-size:14px;color:#0f172a;overflow-wrap:anywhere";
+        nama.textContent = user.email || "EMAIL TIDAK TERSEDIA";
+        identitas.append(nama);
         const status = document.createElement("span");
         status.style.cssText = "font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:" + (user.status === "active" ? "#dcfce7;color:#166534" : "#fee2e2;color:#991b1b");
         status.textContent = String(user.role || "user").toUpperCase() + " • " + String(user.status || "unknown").toUpperCase();
