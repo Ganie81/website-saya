@@ -3465,10 +3465,7 @@ async function muatPermintaanPerangkat(){
     if(!panel) return;
     panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b><div style='padding:10px'>Memuat permintaan...</div>";
     const { data, error } = await window.supabaseClient
-        .from("device_requests")
-        .select("id,user_id,device_name,requested_at,status")
-        .eq("status", "pending")
-        .order("requested_at", { ascending: true });
+        .rpc("admin_list_device_requests");
     if(error){ panel.textContent = "Gagal memuat permintaan: " + error.message; return; }
     if(!data || !data.length){ panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b><p>Tidak ada permintaan perangkat yang menunggu.</p>"; return; }
     panel.innerHTML = "<b>PERSETUJUAN PERANGKAT USER</b>";
@@ -3477,7 +3474,8 @@ async function muatPermintaanPerangkat(){
         item.style.cssText = "padding:12px;margin-top:10px;border:1px solid #d8c5a4;border-radius:10px;background:#fff";
         const detail = document.createElement("div");
         detail.style.cssText = "font-size:13px;line-height:1.6;overflow-wrap:anywhere";
-        detail.textContent = "User: " + req.user_id + " | Perangkat: " + (req.device_name || "Tidak diketahui") + " | ID: " + req.id;
+        const waktu = req.requested_at ? new Date(req.requested_at).toLocaleString("id-ID") : "Waktu tidak tersedia";
+        detail.textContent = "Email: " + (req.email || "EMAIL TIDAK TERSEDIA") + " | Perangkat: " + (req.device_name || "Tidak diketahui") + " | Diminta: " + waktu;
         const setuju = document.createElement("button");
         setuju.textContent = "SETUJUI";
         setuju.style.cssText = "padding:9px 12px;margin:8px 8px 0 0;background:#047857;color:white;border:0;border-radius:7px;font-weight:bold";
@@ -3520,7 +3518,7 @@ async function muatPengaturanHakMenu(){
     kepala.append(judul, muatUlang);
     const info = document.createElement("div");
     info.style.cssText = "font-size:12px;line-height:1.5;color:#475569;background:#f1f5f9;border-radius:10px;padding:10px;margin:10px 0 14px";
-    info.textContent = "Perubahan tersimpan langsung ke Supabase. PENGATURAN hanya untuk Admin. Admin utama memiliki akses penuh otomatis.";
+    info.textContent = "CENTANG = user DIIZINKAN membuka menu. KOSONG = user TIDAK DIIZINKAN. Perubahan tersimpan langsung ke Supabase. PENGATURAN hanya untuk Admin; Admin utama memiliki akses penuh otomatis.";
     const daftar = document.createElement("div");
     daftar.id = "daftarHakMenuUser";
     daftar.textContent = "Memuat daftar user dan menu...";
