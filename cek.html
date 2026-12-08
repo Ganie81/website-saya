@@ -1892,12 +1892,42 @@ body::before{
 <style>
 /* SLIDESHOW POSTER DRIVE — tambahan mandiri, tidak mengubah menu/login */
 .poster-slideshow{
-    width:100%;margin:0 0 20px;padding:15px;
+    position:relative;width:100%;margin:0 0 20px;padding:15px;
     border:1px solid rgba(255,255,255,.22);border-radius:20px;
     background:linear-gradient(135deg,rgba(15,35,48,.94),rgba(24,54,68,.91));
     box-shadow:0 14px 32px rgba(0,0,0,.28);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
+.poster-fullscreen-toggle{
+    display:block;margin:0 auto 12px;padding:9px 15px;
+    border:1px solid rgba(255,255,255,.3);border-radius:10px;
+    background:#0b2530;color:#fff;font-size:13px;font-weight:800;
+    cursor:pointer;
+}
+.poster-slideshow.poster-fullscreen{
+    position:fixed;inset:0;z-index:90000;
+    display:flex;flex-direction:column;
+    width:100%;height:100vh;height:100dvh;
+    margin:0;padding:0;border:0;border-radius:0;
+    background:#000;box-shadow:none;backdrop-filter:none;
+    -webkit-backdrop-filter:none;overflow:hidden;
+}
+.poster-fullscreen .poster-slideshow-title,
+.poster-fullscreen .poster-caption,
+.poster-fullscreen .poster-dots{display:none}
+.poster-fullscreen .poster-fullscreen-toggle{
+    position:absolute;top:10px;right:10px;z-index:5;
+    margin:0;padding:8px 12px;background:rgba(0,0,0,.58);
+    border:1px solid rgba(255,255,255,.55);border-radius:8px;
+}
+.poster-fullscreen .poster-frame{
+    flex:1;min-height:0;width:100%;height:auto;
+    border:0;border-radius:0;background:#000;
+}
+.poster-fullscreen .poster-frame img{
+    width:100%;height:100%;object-fit:contain;
+}
+body.poster-view-open{overflow:hidden}
 .poster-slideshow-title{
     margin:0 0 12px;text-align:center;color:#f4e2b4;
     font-size:17px;font-weight:900;letter-spacing:1px;
@@ -1935,6 +1965,8 @@ body::before{
 }
 @media(max-width:600px){
     .poster-slideshow{margin:0 0 14px;padding:12px;border-radius:16px}
+    .poster-fullscreen-toggle{font-size:12px;padding:8px 12px}
+    .poster-slideshow.poster-fullscreen{margin:0;padding:0;border-radius:0}
     .poster-slideshow-title{font-size:15px;margin-bottom:10px}
     .poster-frame{height:clamp(190px,66vw,390px);border-radius:11px}
     .poster-control{width:34px;height:34px;font-size:20px}
@@ -2206,6 +2238,7 @@ body::before{
 
 <!-- SLIDESHOW POSTER DARI GOOGLE DRIVE -->
 <section id="posterSlideshow" class="poster-slideshow" aria-label="Poster informasi Department Printing">
+    <button type="button" class="poster-fullscreen-toggle" id="posterFullscreenToggle" aria-pressed="false">⛶ TAMPILKAN PENUH</button>
     <h2 class="poster-slideshow-title">📢 INFORMASI &amp; MOTIVASI DEPARTMENT PRINTING</h2>
     <div class="poster-frame" id="posterFrame">
         <div class="poster-status" id="posterStatus">⏳ Memuat poster dari Google Drive...</div>
@@ -3863,7 +3896,24 @@ periksaSesi();
     const status = document.getElementById("posterStatus");
     const caption = document.getElementById("posterCaption");
     const dotsBox = document.getElementById("posterDots");
-    if(!frame || !status || !caption || !dotsBox) return;
+    const slideshow = document.getElementById("posterSlideshow");
+    const fullscreenToggle = document.getElementById("posterFullscreenToggle");
+    if(!frame || !status || !caption || !dotsBox || !slideshow || !fullscreenToggle) return;
+
+    function setTampilanPenuh(aktif){
+        slideshow.classList.toggle("poster-fullscreen", aktif);
+        document.body.classList.toggle("poster-view-open", aktif);
+        fullscreenToggle.textContent = aktif ? "✕ TUTUP TAMPILAN PENUH" : "⛶ TAMPILKAN PENUH";
+        fullscreenToggle.setAttribute("aria-pressed", aktif ? "true" : "false");
+    }
+    fullscreenToggle.addEventListener("click", function(){
+        setTampilanPenuh(!slideshow.classList.contains("poster-fullscreen"));
+    });
+    document.addEventListener("keydown", function(event){
+        if(event.key === "Escape" && slideshow.classList.contains("poster-fullscreen")){
+            setTampilanPenuh(false);
+        }
+    });
 
     let posters = [];
     let current = 0;
