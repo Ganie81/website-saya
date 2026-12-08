@@ -1888,6 +1888,62 @@ body::before{
 }
 </style>
 
+
+<style>
+/* SLIDESHOW POSTER DRIVE — tambahan mandiri, tidak mengubah menu/login */
+.poster-slideshow{
+    width:100%;margin:0 0 20px;padding:15px;
+    border:1px solid rgba(255,255,255,.22);border-radius:20px;
+    background:linear-gradient(135deg,rgba(15,35,48,.94),rgba(24,54,68,.91));
+    box-shadow:0 14px 32px rgba(0,0,0,.28);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.poster-slideshow-title{
+    margin:0 0 12px;text-align:center;color:#f4e2b4;
+    font-size:17px;font-weight:900;letter-spacing:1px;
+}
+.poster-frame{
+    position:relative;width:100%;height:clamp(190px,48vw,520px);
+    overflow:hidden;border-radius:14px;background:#07131b;
+    display:flex;align-items:center;justify-content:center;
+    touch-action:pan-y;
+}
+.poster-frame img{
+    display:block;width:100%;height:100%;object-fit:contain;
+    opacity:1;transition:opacity .35s ease;
+}
+.poster-frame img.poster-fade{opacity:0}
+.poster-control{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border:1px solid #ffffff80;border-radius:50%;
+    background:#07131bcc;color:#fff;font-size:23px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.poster-prev{left:10px}.poster-next{right:10px}
+.poster-caption{
+    min-height:20px;margin:10px 4px 5px;text-align:center;
+    color:#f8fafc;font-size:13px;font-weight:700;overflow-wrap:anywhere;
+}
+.poster-dots{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.poster-dot{
+    width:8px;height:8px;padding:0;border:0;border-radius:50%;
+    background:#82929b;cursor:pointer;
+}
+.poster-dot.active{width:22px;border-radius:8px;background:#e7cf91}
+.poster-status{
+    padding:18px;text-align:center;color:#e5e7eb;font-size:13px;font-weight:700
+}
+@media(max-width:600px){
+    .poster-slideshow{margin:0 0 14px;padding:12px;border-radius:16px}
+    .poster-slideshow-title{font-size:15px;margin-bottom:10px}
+    .poster-frame{height:clamp(190px,66vw,390px);border-radius:11px}
+    .poster-control{width:34px;height:34px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+    .poster-frame img{transition:none}
+}
+</style>
+
 </head>
 
 <body>
@@ -2148,6 +2204,15 @@ body::before{
 
 </div>
 
+<!-- SLIDESHOW POSTER DARI GOOGLE DRIVE -->
+<section id="posterSlideshow" class="poster-slideshow" aria-label="Poster informasi Department Printing">
+    <h2 class="poster-slideshow-title">📢 INFORMASI &amp; MOTIVASI DEPARTMENT PRINTING</h2>
+    <div class="poster-frame" id="posterFrame">
+        <div class="poster-status" id="posterStatus">⏳ Memuat poster dari Google Drive...</div>
+    </div>
+    <div class="poster-caption" id="posterCaption">Poster informasi</div>
+    <div class="poster-dots" id="posterDots" aria-label="Pilih poster"></div>
+</section>
 
 <!-- =================================================
      PENGATURAN APLIKASI
@@ -3784,6 +3849,132 @@ window.supabaseClient.auth.onAuthStateChange(function(event, session){
 tampilkanLogin("Memeriksa sesi login dan keamanan perangkat...");
 hydrateRollCache();
 periksaSesi();
+})();
+</script>
+
+
+<script>
+/* SLIDESHOW POSTER GOOGLE DRIVE — rotasi otomatis 6 detik */
+(function(){
+    "use strict";
+    const POSTER_API = "https://script.google.com/macros/s/AKfycbzLYqwFfSFtl6Y0GQxUrS0Tneqh2qe3QOH7TJVKBoz14bPl8kMddsfRXMkZB8zXpFH6hA/exec";
+    const INTERVAL_MS = 6000;
+    const frame = document.getElementById("posterFrame");
+    const status = document.getElementById("posterStatus");
+    const caption = document.getElementById("posterCaption");
+    const dotsBox = document.getElementById("posterDots");
+    if(!frame || !status || !caption || !dotsBox) return;
+
+    let posters = [];
+    let current = 0;
+    let timer = null;
+    let touchStartX = 0;
+
+    function tampilkan(index){
+        if(!posters.length) return;
+        current = (index + posters.length) % posters.length;
+        const poster = posters[current];
+        const img = frame.querySelector("img");
+        if(img){
+            img.classList.add("poster-fade");
+            window.setTimeout(function(){
+                img.src = poster.url;
+                img.alt = poster.name || ("Poster " + (current + 1));
+                img.onload = function(){ img.classList.remove("poster-fade"); };
+                img.onerror = function(){ img.classList.remove("poster-fade"); };
+            }, 180);
+        }
+        caption.textContent = poster.name || ("Poster " + (current + 1));
+        dotsBox.querySelectorAll(".poster-dot").forEach(function(dot, i){
+            dot.classList.toggle("active", i === current);
+            dot.setAttribute("aria-current", i === current ? "true" : "false");
+        });
+    }
+
+    function mulaiOtomatis(){
+        if(timer) window.clearInterval(timer);
+        if(posters.length > 1){
+            timer = window.setInterval(function(){ tampilkan(current + 1); }, INTERVAL_MS);
+        }
+    }
+
+    function pindah(index){
+        tampilkan(index);
+        mulaiOtomatis();
+    }
+
+    function buatKontrol(){
+        const prev = document.createElement("button");
+        prev.type = "button"; prev.className = "poster-control poster-prev";
+        prev.textContent = "‹"; prev.setAttribute("aria-label","Poster sebelumnya");
+        prev.addEventListener("click", function(){ pindah(current - 1); });
+
+        const next = document.createElement("button");
+        next.type = "button"; next.className = "poster-control poster-next";
+        next.textContent = "›"; next.setAttribute("aria-label","Poster berikutnya");
+        next.addEventListener("click", function(){ pindah(current + 1); });
+
+        frame.append(prev, next);
+    }
+
+    async function muatPoster(){
+        try{
+            const response = await fetch(POSTER_API, {cache:"no-store"});
+            if(!response.ok) throw new Error("HTTP " + response.status);
+            const data = await response.json();
+            if(!data || data.ok !== true || !Array.isArray(data.posters) || !data.posters.length){
+                throw new Error(data && data.message ? data.message : "Belum ada poster di folder Drive.");
+            }
+            posters = data.posters.filter(function(item){
+                return item && typeof item.url === "string" && /^https:\/\/drive\.google\.com\//i.test(item.url);
+            });
+            if(!posters.length) throw new Error("URL gambar poster tidak ditemukan.");
+
+            frame.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = posters[0].url;
+            img.alt = posters[0].name || "Poster Department Printing";
+            img.loading = "eager";
+            frame.appendChild(img);
+
+            dotsBox.innerHTML = "";
+            posters.forEach(function(poster, i){
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "poster-dot";
+                dot.setAttribute("aria-label","Tampilkan poster " + (i + 1));
+                dot.addEventListener("click", function(){ pindah(i); });
+                dotsBox.appendChild(dot);
+            });
+
+            if(posters.length > 1) buatKontrol();
+            tampilkan(0);
+            mulaiOtomatis();
+        }catch(error){
+            status.textContent = "⚠️ Poster belum dapat dimuat. Periksa koneksi atau akses Google Drive. (" + (error.message || "Gagal memuat") + ")";
+            caption.textContent = "Poster akan dimuat otomatis saat halaman dibuka kembali.";
+        }
+    }
+
+    frame.addEventListener("touchstart", function(event){
+        if(event.touches && event.touches.length) touchStartX = event.touches[0].clientX;
+    }, {passive:true});
+    frame.addEventListener("touchend", function(event){
+        if(!touchStartX || !event.changedTouches || !event.changedTouches.length) return;
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if(Math.abs(delta) > 45) pindah(current + (delta < 0 ? 1 : -1));
+        touchStartX = 0;
+    }, {passive:true});
+
+    document.addEventListener("visibilitychange", function(){
+        if(document.hidden){
+            if(timer) window.clearInterval(timer);
+            timer = null;
+        }else{
+            mulaiOtomatis();
+        }
+    });
+    muatPoster();
 })();
 </script>
 
