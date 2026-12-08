@@ -1890,13 +1890,11 @@ body::before{
 
 
 <style>
-/* SLIDESHOW POSTER DRIVE — tambahan mandiri, tidak mengubah menu/login */
+/* SLIDESHOW POSTER DRIVE — dengan dukungan zoom pada tampilan penuh */
 .poster-slideshow{
-    position:relative;width:100%;margin:0 0 20px;padding:15px;
-    border:1px solid rgba(255,255,255,.22);border-radius:20px;
-    background:linear-gradient(135deg,rgba(15,35,48,.94),rgba(24,54,68,.91));
-    box-shadow:0 14px 32px rgba(0,0,0,.28);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    position:relative;width:100%;margin:0 0 18px;padding:0;
+    border:0;border-radius:0;background:transparent;
+    box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 .poster-fullscreen-toggle{
     display:block;margin:0 auto 12px;padding:9px 15px;
@@ -1904,47 +1902,24 @@ body::before{
     background:#0b2530;color:#fff;font-size:13px;font-weight:800;
     cursor:pointer;
 }
-.poster-slideshow.poster-fullscreen{
-    position:fixed;inset:0;z-index:90000;
-    display:flex;flex-direction:column;
-    width:100%;height:100vh;height:100dvh;
-    margin:0;padding:0;border:0;border-radius:0;
-    background:#000;box-shadow:none;backdrop-filter:none;
-    -webkit-backdrop-filter:none;overflow:hidden;
-}
-.poster-fullscreen .poster-slideshow-title,
-.poster-fullscreen .poster-caption,
-.poster-fullscreen .poster-dots{display:none}
-.poster-fullscreen .poster-fullscreen-toggle{
-    position:absolute;top:10px;right:10px;z-index:5;
-    margin:0;padding:8px 12px;background:rgba(0,0,0,.58);
-    border:1px solid rgba(255,255,255,.55);border-radius:8px;
-}
-.poster-fullscreen .poster-frame{
-    flex:1;min-height:0;width:100%;height:auto;
-    border:0;border-radius:0;background:#000;
-}
-.poster-fullscreen .poster-frame img{
-    width:100%;height:100%;object-fit:contain;
-}
-body.poster-view-open{overflow:hidden}
 .poster-slideshow-title{
-    margin:0 0 12px;text-align:center;color:#f4e2b4;
+    display:block;margin:0 0 10px;text-align:center;color:#f4e2b4;
     font-size:17px;font-weight:900;letter-spacing:1px;
 }
 .poster-frame{
-    position:relative;width:100%;height:clamp(190px,48vw,520px);
-    overflow:hidden;border-radius:14px;background:#07131b;
+    position:relative;width:100%;height:clamp(320px,62vh,760px);
+    overflow:hidden;border:0;border-radius:0;background:transparent;
     display:flex;align-items:center;justify-content:center;
-    touch-action:pan-y;
+    touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
 .poster-frame img{
     display:block;width:100%;height:100%;object-fit:contain;
     opacity:1;transition:opacity .35s ease;
+    transform-origin:center center;will-change:transform;
 }
 .poster-frame img.poster-fade{opacity:0}
 .poster-control{
-    position:absolute;top:50%;transform:translateY(-50%);
+    position:absolute;top:50%;transform:translateY(-50%);z-index:4;
     width:38px;height:38px;border:1px solid #ffffff80;border-radius:50%;
     background:#07131bcc;color:#fff;font-size:23px;font-weight:900;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -1963,49 +1938,74 @@ body.poster-view-open{overflow:hidden}
 .poster-status{
     padding:18px;text-align:center;color:#e5e7eb;font-size:13px;font-weight:700
 }
-@media(max-width:600px){
-    .poster-slideshow{margin:0 0 14px;padding:12px;border-radius:16px}
-    .poster-fullscreen-toggle{font-size:12px;padding:8px 12px}
-    .poster-slideshow.poster-fullscreen{margin:0;padding:0;border-radius:0}
-    .poster-slideshow-title{font-size:15px;margin-bottom:10px}
-    .poster-frame{height:clamp(190px,66vw,390px);border-radius:11px}
-    .poster-control{width:34px;height:34px;font-size:20px}
-}
-/* REVISI KONSEP: poster tanpa bingkai/kartu, memanfaatkan area kosong */
-.poster-slideshow{
-    width:100%;margin:0 0 18px;padding:0;
-    border:0;border-radius:0;background:transparent;
-    box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
-}
-.poster-frame{
-    width:100%;height:clamp(320px,62vh,760px);
-    border:0;border-radius:0;background:transparent;
-    box-shadow:none;overflow:hidden;
-}
-.poster-frame img{
-    width:100%;height:100%;object-fit:contain;
-}
-.poster-slideshow-title{
-    display:block;margin:0 0 10px;text-align:center;
-}
+
+/* MODE TAMPILAN PENUH & ZOOM */
 .poster-slideshow.poster-fullscreen{
-    padding:10px 0 0;background:#000;
+    position:fixed;inset:0;z-index:90000;
+    display:flex;flex-direction:column;
+    width:100%;height:100vh;height:100dvh;
+    margin:0;padding:10px 0 0;border:0;border-radius:0;
+    background:#000;box-shadow:none;backdrop-filter:none;
+    -webkit-backdrop-filter:none;overflow:hidden;
 }
 .poster-fullscreen .poster-slideshow-title{
-    display:block;flex:0 0 auto;margin:0 12px 8px;
+    display:block;flex:0 0 auto;margin:40px 12px 8px;
     color:#f4e2b4;text-align:center;
+}
+.poster-fullscreen .poster-caption,
+.poster-fullscreen .poster-dots{display:none}
+.poster-fullscreen .poster-fullscreen-toggle{
+    position:absolute;top:10px;right:10px;z-index:10;
+    margin:0;padding:8px 12px;background:rgba(0,0,0,.72);
+    border:1px solid rgba(255,255,255,.55);border-radius:8px;
 }
 .poster-fullscreen .poster-frame{
     flex:1;min-height:0;width:100%;height:auto;
     border:0;border-radius:0;background:#000;
+    touch-action:none;cursor:zoom-in;
 }
-.poster-fullscreen .poster-caption,
-.poster-fullscreen .poster-dots{display:none}
+.poster-fullscreen .poster-frame.is-zoomed{
+    cursor:grab;
+}
+.poster-fullscreen .poster-frame.is-dragging{
+    cursor:grabbing;
+}
+.poster-zoom-controls{
+    display:none;
+    position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+    z-index:10;gap:8px;align-items:center;
+    padding:6px 10px;border-radius:999px;
+    background:rgba(10,15,22,.82);
+    border:1px solid rgba(255,255,255,.35);
+    backdrop-filter:blur(6px);
+}
+.poster-fullscreen .poster-zoom-controls{
+    display:flex;
+}
+.poster-zoom-btn{
+    min-width:36px;height:36px;padding:0 10px;
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;
+    background:rgba(255,255,255,.12);color:#fff;
+    font-size:16px;font-weight:900;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+}
+.poster-zoom-btn:active{
+    background:rgba(255,255,255,.28);
+}
+.poster-zoom-level{
+    color:#ffe7a4;font-size:13px;font-weight:800;
+    min-width:46px;text-align:center;
+}
+body.poster-view-open{overflow:hidden}
+
 @media(max-width:600px){
     .poster-slideshow{margin:0 0 14px;padding:0;border:0;border-radius:0;background:transparent}
-    .poster-frame{height:clamp(300px,62vh,680px);border:0;border-radius:0;background:transparent}
+    .poster-fullscreen-toggle{font-size:12px;padding:8px 12px}
+    .poster-slideshow.poster-fullscreen{margin:0;padding:10px 0 0;border-radius:0}
     .poster-slideshow-title{font-size:15px;margin:0 0 8px}
-    .poster-fullscreen .poster-slideshow-title{font-size:15px;margin:0 10px 8px}
+    .poster-fullscreen .poster-slideshow-title{font-size:15px;margin:38px 10px 8px}
+    .poster-frame{height:clamp(300px,62vh,680px);border:0;border-radius:0;background:transparent}
+    .poster-control{width:34px;height:34px;font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){
     .poster-frame img{transition:none}
@@ -2278,6 +2278,12 @@ body.poster-view-open{overflow:hidden}
     <h2 class="poster-slideshow-title">📢 INFORMASI &amp; MOTIVASI DEPARTMENT PRINTING</h2>
     <div class="poster-frame" id="posterFrame">
         <div class="poster-status" id="posterStatus">⏳ Memuat poster dari Google Drive...</div>
+    </div>
+    <div class="poster-zoom-controls" id="posterZoomControls" aria-label="Kontrol perbesaran gambar">
+        <button type="button" class="poster-zoom-btn" id="posterZoomOut" aria-label="Perkecil">−</button>
+        <span class="poster-zoom-level" id="posterZoomLevel">100%</span>
+        <button type="button" class="poster-zoom-btn" id="posterZoomIn" aria-label="Perbesar">+</button>
+        <button type="button" class="poster-zoom-btn" id="posterZoomReset" aria-label="Reset ukuran" style="font-size:12px;">RESET</button>
     </div>
     <div class="poster-caption" id="posterCaption">Poster informasi</div>
     <div class="poster-dots" id="posterDots" aria-label="Pilih poster"></div>
@@ -2861,7 +2867,6 @@ body.poster-view-open{overflow:hidden}
 
 /* =====================================================
    PENYEGARAN VISUAL MENU — MODERN RESPONSIVE
-   Hanya mengubah tampilan menu; fungsi dan tautan tetap.
 ===================================================== */
 .app-menu{
     padding:22px;
@@ -3923,7 +3928,7 @@ periksaSesi();
 
 
 <script>
-/* SLIDESHOW POSTER GOOGLE DRIVE — rotasi otomatis 6 detik */
+/* SLIDESHOW POSTER GOOGLE DRIVE — dengan fitur Zoom & Pan saat Tampilan Penuh */
 (function(){
     "use strict";
     const POSTER_API = "https://script.google.com/macros/s/AKfycbzLYqwFfSFtl6Y0GQxUrS0Tneqh2qe3QOH7TJVKBoz14bPl8kMddsfRXMkZB8zXpFH6hA/exec";
@@ -3934,19 +3939,73 @@ periksaSesi();
     const dotsBox = document.getElementById("posterDots");
     const slideshow = document.getElementById("posterSlideshow");
     const fullscreenToggle = document.getElementById("posterFullscreenToggle");
+    const zoomInBtn = document.getElementById("posterZoomIn");
+    const zoomOutBtn = document.getElementById("posterZoomOut");
+    const zoomResetBtn = document.getElementById("posterZoomReset");
+    const zoomLevelEl = document.getElementById("posterZoomLevel");
     if(!frame || !status || !caption || !dotsBox || !slideshow || !fullscreenToggle) return;
+
+    // State Zoom & Pan
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 5;
+
+    function isFullscreen(){
+        return slideshow.classList.contains("poster-fullscreen");
+    }
+
+    function applyZoomTransform(){
+        const img = frame.querySelector("img");
+        if(zoomLevelEl) zoomLevelEl.textContent = Math.round(zoomScale * 100) + "%";
+        frame.classList.toggle("is-zoomed", zoomScale > 1);
+        if(!img) return;
+        if(zoomScale <= 1){
+            panX = 0;
+            panY = 0;
+            img.style.transform = "";
+        }else{
+            img.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + zoomScale + ")";
+        }
+    }
+
+    function setZoom(newScale){
+        zoomScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newScale));
+        if(zoomScale === 1){
+            panX = 0;
+            panY = 0;
+        }
+        applyZoomTransform();
+        mulaiOtomatis(); // Jeda auto-slide saat di-zoom
+    }
+
+    function resetZoom(){
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomTransform();
+    }
+
+    if(zoomInBtn) zoomInBtn.addEventListener("click", function(e){ e.stopPropagation(); setZoom(zoomScale + 0.5); });
+    if(zoomOutBtn) zoomOutBtn.addEventListener("click", function(e){ e.stopPropagation(); setZoom(zoomScale - 0.5); });
+    if(zoomResetBtn) zoomResetBtn.addEventListener("click", function(e){ e.stopPropagation(); resetZoom(); mulaiOtomatis(); });
 
     function setTampilanPenuh(aktif){
         slideshow.classList.toggle("poster-fullscreen", aktif);
         document.body.classList.toggle("poster-view-open", aktif);
         fullscreenToggle.textContent = aktif ? "✕ TUTUP TAMPILAN PENUH" : "⛶ TAMPILKAN PENUH";
         fullscreenToggle.setAttribute("aria-pressed", aktif ? "true" : "false");
+        resetZoom();
+        mulaiOtomatis();
     }
+
     fullscreenToggle.addEventListener("click", function(){
-        setTampilanPenuh(!slideshow.classList.contains("poster-fullscreen"));
+        setTampilanPenuh(!isFullscreen());
     });
+
     document.addEventListener("keydown", function(event){
-        if(event.key === "Escape" && slideshow.classList.contains("poster-fullscreen")){
+        if(event.key === "Escape" && isFullscreen()){
             setTampilanPenuh(false);
         }
     });
@@ -3954,10 +4013,10 @@ periksaSesi();
     let posters = [];
     let current = 0;
     let timer = null;
-    let touchStartX = 0;
 
     function tampilkan(index){
         if(!posters.length) return;
+        resetZoom();
         current = (index + posters.length) % posters.length;
         const poster = posters[current];
         const img = frame.querySelector("img");
@@ -3979,7 +4038,9 @@ periksaSesi();
 
     function mulaiOtomatis(){
         if(timer) window.clearInterval(timer);
-        if(posters.length > 1){
+        timer = null;
+        // Jangan geser otomatis jika gambar sedang diperbesar (zoom > 1)
+        if(posters.length > 1 && zoomScale === 1){
             timer = window.setInterval(function(){ tampilkan(current + 1); }, INTERVAL_MS);
         }
     }
@@ -3993,12 +4054,12 @@ periksaSesi();
         const prev = document.createElement("button");
         prev.type = "button"; prev.className = "poster-control poster-prev";
         prev.textContent = "‹"; prev.setAttribute("aria-label","Poster sebelumnya");
-        prev.addEventListener("click", function(){ pindah(current - 1); });
+        prev.addEventListener("click", function(e){ e.stopPropagation(); pindah(current - 1); });
 
         const next = document.createElement("button");
         next.type = "button"; next.className = "poster-control poster-next";
         next.textContent = "›"; next.setAttribute("aria-label","Poster berikutnya");
-        next.addEventListener("click", function(){ pindah(current + 1); });
+        next.addEventListener("click", function(e){ e.stopPropagation(); pindah(current + 1); });
 
         frame.append(prev, next);
     }
@@ -4021,6 +4082,7 @@ periksaSesi();
             img.src = posters[0].url;
             img.alt = posters[0].name || "Poster Department Printing";
             img.loading = "eager";
+            img.draggable = false;
             frame.appendChild(img);
 
             dotsBox.innerHTML = "";
@@ -4042,15 +4104,129 @@ periksaSesi();
         }
     }
 
-    frame.addEventListener("touchstart", function(event){
-        if(event.touches && event.touches.length) touchStartX = event.touches[0].clientX;
+    // =====================================================
+    // INTERAKSI ZOOM & GESER (TOUCH, MOUSE DRAG, WHEEL, DOUBLE-CLICK)
+    // =====================================================
+    let touchStartX = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startPanX = 0;
+    let startPanY = 0;
+    let initialPinchDist = 0;
+    let initialPinchZoom = 1;
+    let lastTapTime = 0;
+
+    function getTouchDist(touches){
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.hypot(dx, dy);
+    }
+
+    // Touch Start (1 jari = geser/swipe, 2 jari = pinch zoom)
+    frame.addEventListener("touchstart", function(e){
+        if(e.target.closest(".poster-control")) return;
+        if(e.touches.length === 2 && isFullscreen()){
+            initialPinchDist = getTouchDist(e.touches);
+            initialPinchZoom = zoomScale;
+            isDragging = false;
+        }else if(e.touches.length === 1){
+            touchStartX = e.touches[0].clientX;
+            if(isFullscreen() && zoomScale > 1){
+                isDragging = true;
+                dragStartX = e.touches[0].clientX;
+                dragStartY = e.touches[0].clientY;
+                startPanX = panX;
+                startPanY = panY;
+                frame.classList.add("is-dragging");
+            }
+        }
     }, {passive:true});
-    frame.addEventListener("touchend", function(event){
-        if(!touchStartX || !event.changedTouches || !event.changedTouches.length) return;
-        const delta = event.changedTouches[0].clientX - touchStartX;
-        if(Math.abs(delta) > 45) pindah(current + (delta < 0 ? 1 : -1));
+
+    // Touch Move
+    frame.addEventListener("touchmove", function(e){
+        if(!isFullscreen()) return;
+        if(e.touches.length === 2 && initialPinchDist > 0){
+            e.preventDefault();
+            const currentDist = getTouchDist(e.touches);
+            setZoom(initialPinchZoom * (currentDist / initialPinchDist));
+        }else if(e.touches.length === 1 && isDragging && zoomScale > 1){
+            e.preventDefault();
+            panX = startPanX + (e.touches[0].clientX - dragStartX);
+            panY = startPanY + (e.touches[0].clientY - dragStartY);
+            applyZoomTransform();
+        }
+    }, {passive:false});
+
+    // Touch End (Swipe pindah slide hanya jika zoom == 1 + Double Tap Zoom)
+    frame.addEventListener("touchend", function(e){
+        if(e.target.closest(".poster-control")) return;
+        if(e.touches.length < 2) initialPinchDist = 0;
+        if(isDragging){
+            isDragging = false;
+            frame.classList.remove("is-dragging");
+            return;
+        }
+        if(zoomScale === 1 && touchStartX && e.changedTouches && e.changedTouches.length){
+            const delta = e.changedTouches[0].clientX - touchStartX;
+            if(Math.abs(delta) > 45){
+                pindah(current + (delta < 0 ? 1 : -1));
+                touchStartX = 0;
+                return;
+            }
+        }
         touchStartX = 0;
+
+        // Deteksi ketuk 2x (double-tap) di HP saat tampilan penuh
+        if(isFullscreen() && e.changedTouches.length === 1){
+            const now = Date.now();
+            if(now - lastTapTime < 300){
+                setZoom(zoomScale > 1 ? 1 : 2.5);
+                lastTapTime = 0;
+            }else{
+                lastTapTime = now;
+            }
+        }
     }, {passive:true});
+
+    // Scroll Mouse untuk Zoom di PC/Laptop
+    frame.addEventListener("wheel", function(e){
+        if(!isFullscreen()) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.35 : -0.35;
+        setZoom(zoomScale + delta);
+    }, {passive:false});
+
+    // Double-Click untuk Zoom di PC/Laptop
+    frame.addEventListener("dblclick", function(e){
+        if(!isFullscreen() || e.target.closest(".poster-control")) return;
+        setZoom(zoomScale > 1 ? 1 : 2.5);
+    });
+
+    // Drag dengan Mouse saat di-zoom
+    frame.addEventListener("mousedown", function(e){
+        if(!isFullscreen() || zoomScale <= 1 || e.target.closest(".poster-control")) return;
+        e.preventDefault();
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        startPanX = panX;
+        startPanY = panY;
+        frame.classList.add("is-dragging");
+    });
+
+    window.addEventListener("mousemove", function(e){
+        if(!isDragging) return;
+        panX = startPanX + (e.clientX - dragStartX);
+        panY = startPanY + (e.clientY - dragStartY);
+        applyZoomTransform();
+    });
+
+    window.addEventListener("mouseup", function(){
+        if(!isDragging) return;
+        isDragging = false;
+        frame.classList.remove("is-dragging");
+    });
 
     document.addEventListener("visibilitychange", function(){
         if(document.hidden){
