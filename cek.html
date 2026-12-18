@@ -3356,6 +3356,12 @@ window.cariRoll = async function(){
         input.focus();
         return;
     }
+    if(/^#?\s*(N\/?A|NULL|UNDEFINED)$/i.test(rollID)){
+        input.value="";
+        alert("Hasil tersebut bukan Nomor Roll ID yang valid. Silakan scan label kembali atau ketik nomor Roll ID.");
+        input.focus();
+        return;
+    }
 
     if(!window.supabaseClient){
         alert("Koneksi Supabase belum siap. Muat ulang halaman.");
@@ -3764,29 +3770,23 @@ function rollEditDistance(a,b){
 function findRollCandidates(text){
     const raw=String(text||"").toUpperCase();
     const found=new Map();
-    const tokens=raw.match(/[A-Z][A-Z0-9\s-]{7,18}/g)||[];
-    tokens.forEach(function(token){
-        const normalized=rollOcrNormalize(token);
-        const compact=normalized.replace(/-/g,"");
-        if(!/^[A-Z]\d{9,11}$/.test(compact))return;
-        const exact=rollIds.find(function(id){return rollOcrNormalize(id).replace(/-/g,"")===compact;});
-        if(exact){found.set(exact,{id:exact,exact:true});return;}
-        // Kandidat satu karakter berbeda hanya ditawarkan untuk dikonfirmasi pengguna.
-        rollIds.forEach(function(id){
-            const known=rollOcrNormalize(id).replace(/-/g,"");
-            if(known.length===compact.length && rollEditDistance(known,compact)<=1)
-                found.set(id,{id:id,exact:false});
-        });
-        if(!found.size && /^[A-Z]\d{9}$/.test(compact)){
-            const id=compact.slice(0,10)+"-1";
-            found.set(id,{id:id,exact:false});
-        }
-    });
-    // Pencocokan database langsung juga dilakukan pada seluruh teks OCR.
-    const all=rollOcrNormalize(raw).replace(/-/g,"");
+    // Cocokkan seluruh nomor yang memang ada di daftar Supabase terlebih dahulu.
+    const all=rollOcrNormalize(raw);
     rollIds.forEach(function(id){
-        const code=rollOcrNormalize(id).replace(/-/g,"");
+        const code=rollOcrNormalize(id);
         if(code && all.includes(code))found.set(id,{id:id,exact:true});
+    });
+    if(found.size) return Array.from(found.values()).slice(0,12);
+
+    // Format label Roll ID: huruf + 9-11 angka, diikuti kelompok akhiran seperti -1-R-R.
+    // Jangan pernah menganggap N/A, #N/A, atau teks acak sebagai nomor Roll ID.
+    const matches=raw.match(/[A-Z]\s*\d{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){1,4}/g)||[];
+    matches.forEach(function(token){
+        const id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+        if(!/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){1,4}$/.test(id))return;
+        const known=rollIds.find(function(item){return rollOcrNormalize(item)===rollOcrNormalize(id);});
+        const value=known||id;
+        found.set(value,{id:value,exact:!!known});
     });
     return Array.from(found.values()).slice(0,12);
 }
@@ -3818,19 +3818,10 @@ async function runRollImageScan(){
         }
 
         const input=document.getElementById("rollID");
-        const candidates=findRollCandidates(allText);
-        let resultText="";
-        // Prioritaskan Roll ID yang cocok dengan daftar Supabase.
-        if(candidates.length){
-            const exact=candidates.find(function(x){return x.exact;});
-            resultText=(exact||candidates[0]).id;
-        }else{
-            // Jika belum cocok dengan daftar, tetap tampilkan teks OCR yang terbaca
-            // agar pengguna dapat memeriksa/mengeditnya di kotak pencarian.
-            const lines=String(allText||"").split(/[\r\n]+/).map(function(x){return x.trim();}).filter(Boolean);
-            const codeLine=lines.find(function(line){return /[A-Z][A-Z0-9\s-]{7,}/i.test(line);});
-            resultText=(codeLine||lines[0]||"").replace(/\s+/g," ").trim();
-        }
+        // Tampilkan hasil OCR mentah apa adanya agar pengguna bisa mengeditnya manual.
+        // Jangan validasi, normalisasi, atau mengganti hasil seperti #N/A dengan string kosong.
+        // Input pencarian satu baris, jadi jeda/baris baru OCR dirapikan menjadi spasi saja.
+        const resultText=String(allText||"").replace(/[\r\n\t]+/g," ").replace(/\s{2,}/g," ").trim();
 
         if(input){
             input.value=resultText;
@@ -3838,12 +3829,11 @@ async function runRollImageScan(){
         }
         closeRollPreview();
         if(resultText){
-            setRollScanStatus("Hasil OCR sudah dimasukkan ke kotak PENELUSURAN ROLL ID. Periksa kodenya, lalu tekan CARI.");
-            if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
+            setRollScanStatus("Hasil OCR mentah sudah dimasukkan ke kotak PENELUSURAN ROLL ID. Silakan edit manual bila perlu, lalu tekan CARI.");
         }else{
-            setRollScanStatus("Tulisan pada foto belum terbaca. Kotak pencarian tetap bisa diisi manual.");
-            if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
+            setRollScanStatus("OCR belum menghasilkan tulisan. Kotak pencarian tetap bisa diisi manual.");
         }
+        if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
     }catch(error){
         console.error("Scan Roll ID:",error);
         setRollScanStatus("OCR tidak berhasil: "+(error.message||"Terjadi kesalahan")+". Kotak pencarian tetap bisa diisi manual.");
