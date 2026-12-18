@@ -3709,28 +3709,43 @@ function updateCropBox(a,b){
     box.style.width=rollCropRect.width+"px";box.style.height=rollCropRect.height+"px";
 }
 function buildRollOcrVariants(file){
-    // Satu gambar kerja sahaja: batasi resolusi agar HP tidak berat.
+    // Fokus hanya pada baris Roll ID yang dicetak paling besar dan tebal.
+    // Foto portrait otomatis diputar 90 derajat agar tulisan yang menyamping menjadi mendatar.
     return new Promise(function(resolve,reject){
         const image=new Image();
         const url=URL.createObjectURL(file);
         image.onload=function(){
             try{
                 const w=image.naturalWidth,h=image.naturalHeight;
-                // Fokus pada area dominan bagian tengah, tetapi tetap mencakup sebagian besar label.
-                const sx=Math.round(w*.04), sy=Math.round(h*.18);
-                const sw=Math.max(1,Math.round(w*.92)), sh=Math.max(1,Math.round(h*.64));
-                const scale=Math.min(2.2,1600/Math.max(sw,sh));
+                const rotated=h>w;
+                const base=document.createElement("canvas");
+                base.width=rotated?h:w;
+                base.height=rotated?w:h;
+                const bctx=base.getContext("2d");
+                if(rotated){
+                    bctx.translate(0,base.height);
+                    bctx.rotate(-Math.PI/2);
+                    bctx.drawImage(image,0,0);
+                }else{
+                    bctx.drawImage(image,0,0);
+                }
+                // Baris kode besar berada di bagian bawah-tengah label; abaikan barcode,
+                // catatan tangan, nomor kecil, dan keterangan produksi di sekelilingnya.
+                const sx=Math.round(base.width*.10);
+                const sy=Math.round(base.height*.56);
+                const sw=Math.max(1,Math.round(base.width*.58));
+                const sh=Math.max(1,Math.round(base.height*.17));
+                const scale=Math.min(2.2,1800/Math.max(sw,sh));
                 const canvas=document.createElement("canvas");
                 canvas.width=Math.max(1,Math.round(sw*scale));
                 canvas.height=Math.max(1,Math.round(sh*scale));
                 const ctx=canvas.getContext("2d",{willReadFrequently:true});
                 ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-                // Kontras ringan langsung saat menggambar, tanpa loop manipulasi jutaan pixel.
-                ctx.filter="grayscale(1) contrast(1.45) brightness(1.08)";
-                ctx.drawImage(image,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+                ctx.filter="grayscale(1)";
+                ctx.drawImage(base,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
                 ctx.filter="none";
                 URL.revokeObjectURL(url);
-                resolve([{name:"area label",src:canvas}]);
+                resolve([{name:"baris Roll ID dominan",src:canvas}]);
             }catch(e){URL.revokeObjectURL(url);reject(e);}
         };
         image.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Foto tidak dapat diproses."));};
@@ -3807,7 +3822,7 @@ async function getRollOcrWorker(){
         await loadTesseract();
         const worker=await window.Tesseract.createWorker("eng",1);
         await worker.setParameters({
-            tessedit_pageseg_mode:"6",
+            tessedit_pageseg_mode:"13",
             tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",
             preserve_interword_spaces:"1"
         });
@@ -3827,7 +3842,7 @@ async function runRollImageScan(){
     try{
         const worker=await getRollOcrWorker();
         const variants=await buildRollOcrVariants(file);
-        setRollScanStatus("Membaca satu kali area nomor Roll ID...");
+        setRollScanStatus("Membaca baris Roll ID yang paling besar...");
         const result=await worker.recognize(variants[0].src);
         const allText=String(result&&result.data?result.data.text:"").trim();
         const detectedId=extractRollIdFromOcr(allText);
