@@ -3819,8 +3819,16 @@ async function runRollImageScan(){
         const candidates=findRollCandidates(allText);
         if(!candidates.length){
             // Jangan tempelkan teks OCR acak ke kotak pencarian.
-            setRollScanStatus("Tulisan belum terbaca sebagai format Roll ID. Hasil OCR mentah tidak dimasukkan agar kotak pencarian tidak terisi teks acak. Potong lebih dekat pada tulisan A...-... lalu tekan SCAN OCR HASIL CROP.");
+            setRollScanStatus("Tulisan belum terbaca sebagai format Roll ID. Hasil OCR mentah tidak dimasukkan agar kotak pencarian tidak terisi teks acak. Perjelas/potong tulisan label, lalu coba lagi.");
             btn.disabled=false;btn.textContent="SCAN OCR";return;
+        }
+        // Satu kandidat berarti langsung cari ke Supabase; jangan meminta pengguna scan ulang.
+        if(candidates.length===1){
+            const id=candidates[0].id;
+            btn.disabled=true;btn.textContent="MENCARI...";
+            setRollScanStatus("Roll ID terbaca: "+id+". Langsung mencari data di Supabase...");
+            chooseRollCandidate(id);
+            return;
         }
         candidatesBox.innerHTML="<div style='font-weight:800;margin:2px 0 7px'>PILIH ROLL ID YANG SESUAI DENGAN LABEL:</div>";
         candidates.forEach(function(item){
@@ -3832,7 +3840,7 @@ async function runRollImageScan(){
         });
         candidatesBox.style.display="block";
         setRollScanStatus(candidates.length===1?"Ditemukan kandidat Roll ID. Cocokkan dengan label, lalu pilih.":"Ditemukan "+candidates.length+" kandidat. Pilih yang sama persis dengan label.");
-        btn.disabled=false;btn.textContent="SCAN OCR LAGI";
+        btn.disabled=false;btn.textContent="PILIH HASIL DI BAWAH";
     }catch(error){
         console.error("Scan Roll ID:",error);
         setRollScanStatus("OCR gagal: "+(error.message||"Terjadi kesalahan")+". Pastikan internet aktif, lalu coba lagi.");
