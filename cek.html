@@ -3779,12 +3779,13 @@ function findRollCandidates(text){
     });
     if(found.size) return Array.from(found.values()).slice(0,12);
 
-    // Format label Roll ID: huruf + 9-11 angka, diikuti kelompok akhiran seperti -1-R-R.
+    // Format Roll ID: satu huruf + 9-11 angka; akhiran strip/angka/huruf bersifat OPSIONAL.
+    // Contoh valid: A260504547, A260504547-1, A260504547-1-R-R.
     // Jangan pernah menganggap N/A, #N/A, atau teks acak sebagai nomor Roll ID.
-    const matches=raw.match(/[A-Z]\s*\d{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){1,4}/g)||[];
+    const matches=raw.match(/[A-Z]\s*\d{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){0,4}/g)||[];
     matches.forEach(function(token){
         const id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
-        if(!/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){1,4}$/.test(id))return;
+        if(!/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){0,4}$/.test(id))return;
         const known=rollIds.find(function(item){return rollOcrNormalize(item)===rollOcrNormalize(id);});
         const value=known||id;
         found.set(value,{id:value,exact:!!known});
@@ -3793,16 +3794,16 @@ function findRollCandidates(text){
 }
 function extractRollIdFromOcr(text){
     const raw=String(text||"").toUpperCase().replace(/[–—]/g,"-");
-    // Ambil pola kode lengkap, termasuk akhiran seperti -1-R-R.
-    const matches=raw.match(/[A-Z]\s*[0-9OQDIL|]{8,12}(?:\s*-\s*[A-Z0-9]{1,8}){1,5}/g)||[];
+    // Akhiran seperti -1-R-R boleh ada, boleh tidak. Inti kode tetap 1 huruf + 9-11 angka.
+    const matches=raw.match(/[A-Z]\s*[0-9OQDIL|]{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){0,4}/g)||[];
     const candidates=[];
     matches.forEach(function(token){
         let id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
         // Koreksi karakter OCR yang umum tertukar khusus pada bagian angka.
-        id=id.replace(/^([A-Z])([0-9OQDIL|]{8,12})/,function(_,prefix,digits){
+        id=id.replace(/^([A-Z])([0-9OQDIL|]{9,11})/,function(_,prefix,digits){
             return prefix+digits.replace(/[OQD]/g,"0").replace(/[IL|]/g,"1");
         });
-        if(/^[A-Z]\d{8,12}(?:-[A-Z0-9]{1,8}){1,5}$/.test(id)) candidates.push(id);
+        if(/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){0,4}$/.test(id)) candidates.push(id);
     });
     // Utamakan kode yang benar-benar terdaftar di data Roll ID lokal hasil Supabase.
     for(const id of candidates){
@@ -3846,20 +3847,16 @@ async function runRollImageScan(){
         }
 
         const input=document.getElementById("rollID");
-        // Bila pola Roll ID terbaca, masukkan kode lengkapnya. Jika tidak, tampilkan OCR mentah apa adanya.
-        const rawText=String(allText||"").replace(/[\r\n\t]+/g," ").replace(/\s{2,}/g," ").trim();
-        const resultText=detectedId||rawText;
-        if(input){
-            input.value=resultText;
+        // Hanya masukkan kandidat yang sesuai pola Roll ID. Jangan isi teks OCR acak/NA.
+        if(input && detectedId){
+            input.value=detectedId;
             input.dispatchEvent(new Event("input",{bubbles:true}));
         }
         closeRollPreview();
         if(detectedId){
             setRollScanStatus("Nomor Roll ID terbaca: "+detectedId+". Sudah dimasukkan ke kotak pencarian. Periksa lalu tekan CARI.");
-        }else if(resultText){
-            setRollScanStatus("Teks OCR dimasukkan apa adanya ke kotak pencarian. Nomor belum terdeteksi sebagai pola Roll ID; silakan edit manual lalu tekan CARI.");
         }else{
-            setRollScanStatus("OCR belum menghasilkan tulisan. Kotak pencarian tetap bisa diisi manual.");
+            setRollScanStatus("Pola Roll ID belum ditemukan. Kotak pencarian tidak diisi teks sembarang; silakan crop bagian nomor atau isi manual.");
         }
         if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
     }catch(error){
