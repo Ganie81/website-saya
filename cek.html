@@ -733,7 +733,8 @@ body::before{
 #rollPreviewModal.show{display:flex}
 .roll-preview-panel{width:min(100%,760px);max-height:94vh;background:#17251f;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .roll-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
-.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain}\n#rollCropBox{display:none;position:absolute;border:2px dashed #ffe36e;background:rgba(255,227,110,.12);pointer-events:none;z-index:3;box-shadow:0 0 0 9999px rgba(0,0,0,.32)}\n#rollCropHint{display:none;color:#ffe89a;font-size:12px;font-weight:700}
+.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain}
+#rollCropBox{display:none;position:absolute;border:2px dashed #ffe36e;background:rgba(255,227,110,.12);pointer-events:none;z-index:3;box-shadow:0 0 0 9999px rgba(0,0,0,.32)}\n#rollCropHint{display:none;color:#ffe89a;font-size:12px;font-weight:700}
 #rollPreviewImage{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
 .roll-preview-tools,.roll-preview-actions{display:flex;gap:8px;flex-wrap:wrap}
 .roll-preview-tools button,.roll-preview-actions button{flex:1;min-width:75px;border:0;border-radius:9px;padding:10px 8px;font-weight:800;cursor:pointer}
@@ -2526,9 +2527,12 @@ body.poster-view-open{overflow:hidden}
           <button type="button" onclick="changeRollZoom(0.25)">＋ BESAR</button>
           <button type="button" onclick="rotateRollImage(-90)">↶ PUTAR</button>
           <button type="button" onclick="rotateRollImage(90)">PUTAR ↻</button>
-          <button type="button" onclick="resetRollZoom()">RESET</button>\n          <button type="button" onclick="startRollCrop()">✂ POTONG AREA</button>
+          <button type="button" onclick="resetRollZoom()">RESET</button>
+          <button type="button" onclick="startRollCrop()">✂ POTONG AREA</button>
         </div>
-        <div style="font-size:12px;opacity:.85">Cubit dua jari untuk zoom, putar dua jari untuk memutar foto, dan geser untuk melihat label.</div>\n        <div id="rollCropHint">Tarik jari/mouse pada area label yang ingin dipotong.</div>\n        <div id="rollCropActions" class="roll-preview-tools" style="display:none"><button type="button" onclick="cancelRollCrop()">BATAL POTONG</button><button type="button" onclick="applyRollCrop()">GUNAKAN HASIL POTONG</button></div>
+        <div style="font-size:12px;opacity:.85">Cubit dua jari untuk zoom, putar dua jari untuk memutar foto, dan geser untuk melihat label.</div>
+        <div id="rollCropHint">Tarik jari/mouse pada area label yang ingin dipotong.</div>
+        <div id="rollCropActions" class="roll-preview-tools" style="display:none"><button type="button" onclick="cancelRollCrop()">BATAL POTONG</button><button type="button" onclick="applyRollCrop()">GUNAKAN HASIL POTONG</button></div>
         <div id="rollOcrCandidates"></div>
         <div class="roll-preview-actions">
           <button type="button" class="secondary" onclick="closeRollPreview()">BATAL</button>
@@ -4314,6 +4318,16 @@ window.supabaseClient.auth.onAuthStateChange(function(event, session){
 tampilkanLogin("Memeriksa sesi login dan keamanan perangkat...");
 hydrateRollCache();
 periksaSesi();
+
+// Fungsi yang dipanggil dari atribut onclick HTML harus tersedia di window.
+window.closeRollPreview = closeRollPreview;
+window.changeRollZoom = changeRollZoom;
+window.rotateRollImage = rotateRollImage;
+window.resetRollZoom = resetRollZoom;
+window.startRollCrop = startRollCrop;
+window.cancelRollCrop = cancelRollCrop;
+window.applyRollCrop = applyRollCrop;
+window.runRollImageScan = runRollImageScan;
 })();
 </script>
 
