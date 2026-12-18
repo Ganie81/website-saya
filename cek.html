@@ -3463,6 +3463,7 @@ window.cariRoll = async function(){
 let rollScanBusy = false;
 let zxingLoadPromise = null;
 let tesseractLoadPromise = null;
+let rollOcrWorkerPromise = null;
 let rollPreviewFile = null;
 let rollPreviewUrl = "";
 let rollZoom = 1;
@@ -3708,49 +3709,28 @@ function updateCropBox(a,b){
     box.style.width=rollCropRect.width+"px";box.style.height=rollCropRect.height+"px";
 }
 function buildRollOcrVariants(file){
+    // Satu gambar kerja sahaja: batasi resolusi agar HP tidak berat.
     return new Promise(function(resolve,reject){
         const image=new Image();
         const url=URL.createObjectURL(file);
         image.onload=function(){
             try{
-                const variants=[];
-                function makeVariant(sx,sy,sw,sh,label,scale){
-                    const factor=scale||4;
-                    const canvas=document.createElement("canvas");
-                    canvas.width=Math.max(1,Math.round(sw*factor));
-                    canvas.height=Math.max(1,Math.round(sh*factor));
-                    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-                    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-                    ctx.drawImage(image,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-                    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-                    const d=pixels.data;
-                    for(let i=0;i<d.length;i+=4){
-                        const gray=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114);
-                        // Tingkatkan kontras secara adaptif untuk tulisan gelap pada label terang.
-                        const value=gray>178?255:(gray<125?0:Math.max(0,Math.min(255,(gray-125)*4.8)));
-                        d[i]=d[i+1]=d[i+2]=value;
-                    }
-                    ctx.putImageData(pixels,0,0);
-                    variants.push({name:label,src:canvas.toDataURL("image/png")});
-                }
                 const w=image.naturalWidth,h=image.naturalHeight;
-                // OCR diarahkan ke area tengah dan beberapa pita horizontal karena label biasanya memanjang.
-                makeVariant(0,0,w,h,"foto penuh",3);
-                // Versi putar membantu label yang difoto menyamping/terbalik.
-                [90,270].forEach(function(deg){
-                    const rotated=document.createElement("canvas");
-                    rotated.width=h;rotated.height=w;
-                    const rctx=rotated.getContext("2d");
-                    rctx.translate(rotated.width/2,rotated.height/2);
-                    rctx.rotate(deg*Math.PI/180);
-                    rctx.drawImage(image,-w/2,-h/2);
-                    variants.push({name:"foto diputar "+deg+"°",src:rotated.toDataURL("image/png")});
-                });
-                makeVariant(0,Math.round(h*.25),w,Math.round(h*.55),"area tengah",4);
-                makeVariant(0,Math.round(h*.38),w,Math.round(h*.30),"pita label",5);
-                makeVariant(0,Math.round(h*.45),w,Math.round(h*.22),"baris nomor",6);
+                // Fokus pada area dominan bagian tengah, tetapi tetap mencakup sebagian besar label.
+                const sx=Math.round(w*.04), sy=Math.round(h*.18);
+                const sw=Math.max(1,Math.round(w*.92)), sh=Math.max(1,Math.round(h*.64));
+                const scale=Math.min(2.2,1600/Math.max(sw,sh));
+                const canvas=document.createElement("canvas");
+                canvas.width=Math.max(1,Math.round(sw*scale));
+                canvas.height=Math.max(1,Math.round(sh*scale));
+                const ctx=canvas.getContext("2d",{willReadFrequently:true});
+                ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+                // Kontras ringan langsung saat menggambar, tanpa loop manipulasi jutaan pixel.
+                ctx.filter="grayscale(1) contrast(1.45) brightness(1.08)";
+                ctx.drawImage(image,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+                ctx.filter="none";
                 URL.revokeObjectURL(url);
-                resolve(variants);
+                resolve([{name:"area label",src:canvas}]);
             }catch(e){URL.revokeObjectURL(url);reject(e);}
         };
         image.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Foto tidak dapat diproses."));};
@@ -3789,13 +3769,12 @@ function findRollCandidates(text){
     });
     if(found.size) return Array.from(found.values()).slice(0,12);
 
-    // Format Roll ID: satu huruf + 9-11 angka; akhiran strip/angka/huruf bersifat OPSIONAL.
-    // Contoh valid: A260504547, A260504547-1, A260504547-1-R-R.
+    // Format label Roll ID: huruf + 9-11 angka, diikuti kelompok akhiran seperti -1-R-R.
     // Jangan pernah menganggap N/A, #N/A, atau teks acak sebagai nomor Roll ID.
-    const matches=raw.match(/[A-Z]\s*\d{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){0,4}/g)||[];
+    const matches=raw.match(/[A-Z]\s*\d{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){1,4}/g)||[];
     matches.forEach(function(token){
         const id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
-        if(!/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){0,4}$/.test(id))return;
+        if(!/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){1,4}$/.test(id))return;
         const known=rollIds.find(function(item){return rollOcrNormalize(item)===rollOcrNormalize(id);});
         const value=known||id;
         found.set(value,{id:value,exact:!!known});
@@ -3804,45 +3783,37 @@ function findRollCandidates(text){
 }
 function extractRollIdFromOcr(text){
     const raw=String(text||"").toUpperCase().replace(/[–—]/g,"-");
-    const matches=raw.match(/[A-Z]\s*[0-9OQDIL|]{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){0,4}/g)||[];
+    // Ambil pola kode lengkap, termasuk akhiran seperti -1-R-R.
+    const matches=raw.match(/[A-Z]\s*[0-9OQDIL|]{8,12}(?:\s*-\s*[A-Z0-9]{1,8}){1,5}/g)||[];
     const candidates=[];
     matches.forEach(function(token){
         let id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
-        id=id.replace(/^([A-Z])([0-9OQDIL|]{9,11})/,function(_,prefix,digits){
+        // Koreksi karakter OCR yang umum tertukar khusus pada bagian angka.
+        id=id.replace(/^([A-Z])([0-9OQDIL|]{8,12})/,function(_,prefix,digits){
             return prefix+digits.replace(/[OQD]/g,"0").replace(/[IL|]/g,"1");
         });
-        if(/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){0,4}$/.test(id)) candidates.push(id);
+        if(/^[A-Z]\d{8,12}(?:-[A-Z0-9]{1,8}){1,5}$/.test(id)) candidates.push(id);
     });
+    // Utamakan kode yang benar-benar terdaftar di data Roll ID lokal hasil Supabase.
     for(const id of candidates){
         const known=exactKnownRoll(id);
         if(known)return known;
     }
     return candidates.sort(function(a,b){return b.length-a.length;})[0]||"";
 }
-
-/* Ambil kandidat dari BARIS OCR, bukan gabungan seluruh tulisan.
-   Baris dengan tinggi huruf paling besar diprioritaskan agar tulisan kecil,
-   catatan tangan, barcode, dan teks keterangan tidak mengalahkan Roll ID utama. */
-function extractDominantRollFromOcrData(data){
-    const rows=[];
-    const lines=Array.isArray(data&&data.lines)?data.lines:[];
-    lines.forEach(function(line){
-        const id=extractRollIdFromOcr(line.text||"");
-        if(!id)return;
-        const box=line.bbox||{};
-        const height=Math.max(0,(box.y1||0)-(box.y0||0));
-        const width=Math.max(0,(box.x1||0)-(box.x0||0));
-        rows.push({id:id,height:height,width:width,confidence:Number(line.confidence)||0});
-    });
-    if(!rows.length){
-        const id=extractRollIdFromOcr(data&&data.text||"");
-        return id?{id:id,height:0,width:0,confidence:0}:null;
-    }
-    rows.sort(function(a,b){
-        // Ukuran baris dominan adalah faktor utama; confidence hanya pemecah seri.
-        return (b.height-a.height) || (b.width-a.width) || (b.confidence-a.confidence);
-    });
-    return rows[0];
+async function getRollOcrWorker(){
+    if(rollOcrWorkerPromise)return rollOcrWorkerPromise;
+    rollOcrWorkerPromise=(async function(){
+        await loadTesseract();
+        const worker=await window.Tesseract.createWorker("eng",1);
+        await worker.setParameters({
+            tessedit_pageseg_mode:"6",
+            tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",
+            preserve_interword_spaces:"1"
+        });
+        return worker;
+    })().catch(function(error){rollOcrWorkerPromise=null;throw error;});
+    return rollOcrWorkerPromise;
 }
 async function runRollImageScan(){
     const file=rollPreviewFile;
@@ -3852,64 +3823,30 @@ async function runRollImageScan(){
     btn.disabled=true;btn.textContent="MEMBACA...";
     const candidatesBox=document.getElementById("rollOcrCandidates");
     candidatesBox.style.display="none";candidatesBox.innerHTML="";
-    setRollScanStatus("OCR mencari rangkaian huruf/angka yang paling besar dan dominan...");
+    setRollScanStatus("Menyiapkan OCR cepat...");
     try{
-        await loadTesseract();
+        const worker=await getRollOcrWorker();
         const variants=await buildRollOcrVariants(file);
-        const found=[];
-        // Baca semua orientasi/area, lalu pilih kandidat dari baris dengan huruf terbesar.
-        for(let i=0;i<variants.length;i++){
-            for(const psm of [11,7,6]){
-                setRollScanStatus("Membaca "+variants[i].name+"... "+Math.round((i*3+(psm===11?0:psm===7?1:2))/(variants.length*3)*100)+"%");
-                const result=await window.Tesseract.recognize(variants[i].src,"eng",{
-                    logger:function(info){
-                        if(info&&info.status==="recognizing text")
-                            setRollScanStatus("OCR membaca "+variants[i].name+"... "+Math.round((info.progress||0)*100)+"%");
-                    },
-                    tessedit_pageseg_mode:psm,
-                    tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",
-                    preserve_interword_spaces:"1"
-                });
-                const best=extractDominantRollFromOcrData(result&&result.data);
-                if(best){
-                    // Simpan ukuran relatif agar kandidat dari crop/rotasi dapat dibandingkan.
-                    best.variant=variants[i].name;
-                    best.score=best.height*(1+Math.min(100,Math.max(0,best.confidence))/500);
-                    found.push(best);
-                }
-            }
-        }
-        // Pilih hasil yang paling sering terbaca; jika seri, pilih teks dengan tinggi terbesar.
-        let detectedId="";
-        if(found.length){
-            const grouped=new Map();
-            found.forEach(function(item){
-                const key=item.id;
-                if(!grouped.has(key))grouped.set(key,{id:key,count:0,maxHeight:0,score:0});
-                const g=grouped.get(key);g.count++;g.maxHeight=Math.max(g.maxHeight,item.height);g.score=Math.max(g.score,item.score);
-            });
-            const ranked=Array.from(grouped.values()).sort(function(a,b){
-                return (b.count-a.count)||(b.maxHeight-a.maxHeight)||(b.score-a.score);
-            });
-            detectedId=ranked[0].id;
-        }
-
+        setRollScanStatus("Membaca satu kali area nomor Roll ID...");
+        const result=await worker.recognize(variants[0].src);
+        const allText=String(result&&result.data?result.data.text:"").trim();
+        const detectedId=extractRollIdFromOcr(allText);
         const input=document.getElementById("rollID");
-        // OCR hanya mengisi kotak pencarian. Tidak menjalankan pencarian otomatis.
-        if(input && detectedId){
-            input.value=detectedId;
-            input.dispatchEvent(new Event("input",{bubbles:true}));
-        }
+        const rawText=allText.replace(/[\r\n\t]+/g," ").replace(/\s{2,}/g," ").trim();
+        const resultText=detectedId||rawText;
+        if(input){input.value=resultText;input.dispatchEvent(new Event("input",{bubbles:true}));}
         closeRollPreview();
         if(detectedId){
-            setRollScanStatus("Hasil OCR dominan: "+detectedId+". Periksa/edit dahulu di kotak pencarian, lalu tekan CARI jika sudah benar.");
+            setRollScanStatus("Nomor Roll ID terbaca: "+detectedId+". Periksa dahulu, lalu tekan CARI.");
+        }else if(resultText){
+            setRollScanStatus("Hasil OCR ditempel apa adanya. Silakan edit bila perlu, lalu tekan CARI.");
         }else{
-            setRollScanStatus("Rangkaian huruf/angka utama belum terbaca. Coba putar foto atau potong area tulisan besar. Kotak pencarian tidak diubah.");
+            setRollScanStatus("Tulisan belum terbaca. Coba crop tepat pada baris Roll ID, lalu scan kembali.");
         }
         if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
     }catch(error){
         console.error("Scan Roll ID:",error);
-        setRollScanStatus("OCR tidak berhasil: "+(error.message||"Terjadi kesalahan")+". Kotak pencarian tetap bisa diisi manual.");
+        setRollScanStatus("OCR tidak berhasil: "+(error.message||"Terjadi kesalahan")+". Silakan coba lagi.");
         closeRollPreview();
         const input=document.getElementById("rollID");
         if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
@@ -3918,6 +3855,7 @@ async function runRollImageScan(){
         btn.disabled=false;btn.textContent="SCAN OCR";
     }
 }
+
 ["rollCameraInput","rollGalleryInput"].forEach(function(id){
     const el=document.getElementById(id);
     if(!el)return;
