@@ -733,7 +733,7 @@ body::before{
 #rollPreviewModal.show{display:flex}
 .roll-preview-panel{width:min(100%,760px);max-height:94vh;background:#17251f;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .roll-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
-.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain}
+.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain}\n#rollCropBox{display:none;position:absolute;border:2px dashed #ffe36e;background:rgba(255,227,110,.12);pointer-events:none;z-index:3;box-shadow:0 0 0 9999px rgba(0,0,0,.32)}\n#rollCropHint{display:none;color:#ffe89a;font-size:12px;font-weight:700}
 #rollPreviewImage{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
 .roll-preview-tools,.roll-preview-actions{display:flex;gap:8px;flex-wrap:wrap}
 .roll-preview-tools button,.roll-preview-actions button{flex:1;min-width:75px;border:0;border-radius:9px;padding:10px 8px;font-weight:800;cursor:pointer}
@@ -2520,15 +2520,15 @@ body.poster-view-open{overflow:hidden}
     <div id="rollPreviewModal" aria-modal="true" role="dialog" aria-label="Pratinjau foto label Roll ID">
       <div class="roll-preview-panel">
         <div class="roll-preview-head"><span>PERIKSA LABEL ROLL ID</span><button type="button" class="secondary" onclick="closeRollPreview()">✕ TUTUP</button></div>
-        <div class="roll-preview-stage" id="rollPreviewStage"><img id="rollPreviewImage" alt="Foto label Roll ID"></div>
+        <div class="roll-preview-stage" id="rollPreviewStage"><img id="rollPreviewImage" alt="Foto label Roll ID"><div id="rollCropBox"></div></div>
         <div class="roll-preview-tools">
           <button type="button" onclick="changeRollZoom(-0.25)">− KECIL</button>
           <button type="button" onclick="changeRollZoom(0.25)">＋ BESAR</button>
           <button type="button" onclick="rotateRollImage(-90)">↶ PUTAR</button>
           <button type="button" onclick="rotateRollImage(90)">PUTAR ↻</button>
-          <button type="button" onclick="resetRollZoom()">RESET</button>
+          <button type="button" onclick="resetRollZoom()">RESET</button>\n          <button type="button" onclick="startRollCrop()">✂ POTONG AREA</button>
         </div>
-        <div style="font-size:12px;opacity:.85">Cubit dua jari untuk zoom, putar dua jari untuk memutar foto, dan geser untuk melihat label.</div>
+        <div style="font-size:12px;opacity:.85">Cubit dua jari untuk zoom, putar dua jari untuk memutar foto, dan geser untuk melihat label.</div>\n        <div id="rollCropHint">Tarik jari/mouse pada area label yang ingin dipotong.</div>\n        <div id="rollCropActions" class="roll-preview-tools" style="display:none"><button type="button" onclick="cancelRollCrop()">BATAL POTONG</button><button type="button" onclick="applyRollCrop()">GUNAKAN HASIL POTONG</button></div>
         <div id="rollOcrCandidates"></div>
         <div class="roll-preview-actions">
           <button type="button" class="secondary" onclick="closeRollPreview()">BATAL</button>
@@ -3530,7 +3530,10 @@ function resetRollZoom(){rollZoom=1;rollRotation=0;rollPanX=0;rollPanY=0;updateR
 function openRollPreview(file){
     if(!file || !file.type || !file.type.startsWith("image/")) return;
     closeRollPreview();
-    rollPreviewFile=file; rollZoom=1;rollRotation=0;rollPanX=0;rollPanY=0;
+    rollPreviewFile=file; rollZoom=1;rollRotation=0;rollPanX=0;rollPanY=0;rollCropMode=false;rollCropRect=null;
+    document.getElementById("rollCropHint").style.display="none";
+    document.getElementById("rollCropActions").style.display="none";
+    document.getElementById("rollCropBox").style.display="none";
     rollPreviewUrl=URL.createObjectURL(file);
     const img=document.getElementById("rollPreviewImage");
     img.src=rollPreviewUrl;
@@ -3544,6 +3547,7 @@ function openRollPreview(file){
 function closeRollPreview(){
     const modal=document.getElementById("rollPreviewModal");
     if(modal) modal.classList.remove("show");
+    rollCropMode=false;rollCropStart=null;rollCropRect=null;
     if(rollPreviewUrl){URL.revokeObjectURL(rollPreviewUrl);rollPreviewUrl="";}
     rollPreviewFile=null;
 }
@@ -3571,10 +3575,23 @@ function chooseRollCandidate(id){
     stage.addEventListener("pointerdown",function(e){
         e.preventDefault();
         try{stage.setPointerCapture(e.pointerId);}catch(_){ }
+        if(rollCropMode){
+            const r=stage.getBoundingClientRect();
+            rollCropStart={x:e.clientX-r.left,y:e.clientY-r.top};
+            rollCropRect=null;
+            updateCropBox(rollCropStart,rollCropStart);
+            return;
+        }
         rollPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
         beginGesture();
     });
     stage.addEventListener("pointermove",function(e){
+        if(rollCropMode && rollCropStart){
+            e.preventDefault();
+            const r=stage.getBoundingClientRect();
+            updateCropBox(rollCropStart,{x:e.clientX-r.left,y:e.clientY-r.top});
+            return;
+        }
         if(!rollPointers.has(e.pointerId))return;
         e.preventDefault();
         rollPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -3594,11 +3611,92 @@ function chooseRollCandidate(id){
         }
     });
     function endPointer(e){
+        if(rollCropMode && rollCropStart){
+            const r=stage.getBoundingClientRect();
+            updateCropBox(rollCropStart,{x:e.clientX-r.left,y:e.clientY-r.top});
+            rollCropStart=null;
+            return;
+        }
         rollPointers.delete(e.pointerId);
         beginGesture();
     }
     ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){stage.addEventListener(ev,endPointer);});
 })();
+let rollCropMode=false;
+let rollCropStart=null;
+let rollCropRect=null;
+
+function getRollImageFitRect(){
+    const stage=document.getElementById("rollPreviewStage");
+    const img=document.getElementById("rollPreviewImage");
+    const sr=stage.getBoundingClientRect();
+    const nw=img.naturalWidth||1, nh=img.naturalHeight||1;
+    const scale=Math.min(sr.width/nw,sr.height/nh);
+    const w=nw*scale, h=nh*scale;
+    return {left:(sr.width-w)/2,top:(sr.height-h)/2,width:w,height:h,scale:scale};
+}
+function startRollCrop(){
+    if(!rollPreviewFile)return;
+    resetRollZoom();
+    rollCropMode=true;rollCropRect=null;rollCropStart=null;
+    document.getElementById("rollCropBox").style.display="none";
+    document.getElementById("rollCropHint").style.display="block";
+    document.getElementById("rollCropActions").style.display="flex";
+    document.getElementById("rollDoScan").disabled=true;
+    setRollScanStatus("Mode potong aktif. Tarik kotak mengelilingi tulisan Roll ID.");
+}
+function cancelRollCrop(){
+    rollCropMode=false;rollCropStart=null;rollCropRect=null;
+    document.getElementById("rollCropBox").style.display="none";
+    document.getElementById("rollCropHint").style.display="none";
+    document.getElementById("rollCropActions").style.display="none";
+    document.getElementById("rollDoScan").disabled=false;
+    setRollScanStatus("Mode potong dibatalkan.");
+}
+function applyRollCrop(){
+    if(!rollCropRect||rollCropRect.width<12||rollCropRect.height<12){
+        setRollScanStatus("Area crop terlalu kecil. Tarik kotak lebih besar mengelilingi Roll ID.");
+        return;
+    }
+    const img=document.getElementById("rollPreviewImage");
+    const fit=getRollImageFitRect();
+    const x=Math.max(0,rollCropRect.x-fit.left), y=Math.max(0,rollCropRect.y-fit.top);
+    const w=Math.min(fit.width-x,rollCropRect.width), h=Math.min(fit.height-y,rollCropRect.height);
+    if(w<8||h<8){setRollScanStatus("Area crop tidak berada di atas foto.");return;}
+    const sx=Math.round(x/fit.scale), sy=Math.round(y/fit.scale);
+    const sw=Math.max(1,Math.round(w/fit.scale)), sh=Math.max(1,Math.round(h/fit.scale));
+    const canvas=document.createElement("canvas");
+    canvas.width=sw;canvas.height=sh;
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+    canvas.toBlob(function(blob){
+        if(!blob){setRollScanStatus("Gagal membuat hasil crop. Coba lagi.");return;}
+        const cropped=new File([blob],"roll-id-crop.jpg",{type:"image/jpeg"});
+        if(rollPreviewUrl)URL.revokeObjectURL(rollPreviewUrl);
+        rollPreviewFile=cropped;rollPreviewUrl=URL.createObjectURL(cropped);
+        img.src=rollPreviewUrl;
+        resetRollZoom();
+        rollCropMode=false;rollCropStart=null;rollCropRect=null;
+        document.getElementById("rollCropBox").style.display="none";
+        document.getElementById("rollCropHint").style.display="none";
+        document.getElementById("rollCropActions").style.display="none";
+        document.getElementById("rollDoScan").disabled=false;
+        document.getElementById("rollDoScan").textContent="SCAN OCR HASIL CROP";
+        setRollScanStatus("Area label berhasil dipotong. Tekan SCAN OCR HASIL CROP.");
+    },"image/jpeg",0.94);
+}
+function updateCropBox(a,b){
+    const box=document.getElementById("rollCropBox");
+    const fit=getRollImageFitRect();
+    const left=Math.max(fit.left,Math.min(a.x,b.x));
+    const top=Math.max(fit.top,Math.min(a.y,b.y));
+    const right=Math.min(fit.left+fit.width,Math.max(a.x,b.x));
+    const bottom=Math.min(fit.top+fit.height,Math.max(a.y,b.y));
+    rollCropRect={x:left,y:top,width:right-left,height:bottom-top};
+    box.style.display="block";
+    box.style.left=rollCropRect.x+"px";box.style.top=rollCropRect.y+"px";
+    box.style.width=rollCropRect.width+"px";box.style.height=rollCropRect.height+"px";
+}
 async function runRollImageScan(){
     const file=rollPreviewFile;
     if(!file || rollScanBusy)return;
@@ -3607,37 +3705,25 @@ async function runRollImageScan(){
     btn.disabled=true;btn.textContent="MEMBACA...";
     const candidatesBox=document.getElementById("rollOcrCandidates");
     candidatesBox.style.display="none";candidatesBox.innerHTML="";
-    setRollScanStatus("Membaca barcode dan tulisan pada foto...");
+    setRollScanStatus("Menyiapkan OCR... Jika pertama kali, mesin OCR perlu mengunduh data bahasa.");
     try{
-        let detected="";
-        try{
-            await loadZXing();
-            const img=new Image();img.src=rollPreviewUrl;
-            await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=()=>reject(new Error("Foto tidak dapat dibuka."));});
-            const reader=new window.ZXingBrowser.BrowserMultiFormatReader();
-            const result=await reader.decodeFromImageElement(img);
-            if(result)detected=result.getText?result.getText():String(result.text||"");
-        }catch(e){console.log("Barcode belum terbaca, lanjut OCR:",e.message);}
-        let candidates=[];
-        if(detected){
-            const known=exactKnownRoll(detected);
-            const cleaned=cleanRollCode(detected);
-            const valid=known||(/^[A-Z]\d{9}-?\d$/.test(cleaned)?cleaned.replace(/^(\w\d{9})(\d)$/,"$1-$2"):"");
-            if(valid)candidates.push({id:valid,exact:!!known});
-        }
-        if(!candidates.length){
-            await loadTesseract();
-            const result=await window.Tesseract.recognize(file,"eng",{
+        await loadTesseract();
+        setRollScanStatus("OCR mulai membaca foto. Mohon tunggu...");
+        const result=await Promise.race([
+            window.Tesseract.recognize(file,"eng",{
                 logger:function(info){
-                    if(info&&info.status==="recognizing text"){
-                        setRollScanStatus("OCR membaca tulisan label... "+Math.round((info.progress||0)*100)+"%");
+                    if(info){
+                        const pct=Math.round((info.progress||0)*100);
+                        if(info.status==="recognizing text")setRollScanStatus("OCR membaca tulisan... "+pct+"%");
+                        else if(info.status)setRollScanStatus("Menyiapkan OCR: "+info.status.replace(/-/g," ")+" "+(pct?pct+"%":""));
                     }
                 }
-            });
-            candidates=findRollCandidates(result&&result.data?result.data.text:"");
-        }
+            }),
+            new Promise(function(_,reject){setTimeout(function(){reject(new Error("Waktu OCR terlalu lama. Coba potong bagian label lebih dekat atau gunakan foto yang lebih jelas."));},90000);})
+        ]);
+        const candidates=findRollCandidates(result&&result.data?result.data.text:"");
         if(!candidates.length){
-            setRollScanStatus("Roll ID belum dikenali. Perbesar foto, pastikan label jelas, lalu coba SCAN OCR lagi.");
+            setRollScanStatus("Tulisan belum terbaca. Coba potong lebih rapat pada Roll ID, putar foto agar tegak, lalu scan ulang.");
             btn.disabled=false;btn.textContent="ULANGI SCAN OCR";return;
         }
         candidatesBox.innerHTML="<div style='font-weight:800;margin:2px 0 7px'>PILIH ROLL ID YANG SESUAI DENGAN LABEL:</div>";
@@ -3649,11 +3735,11 @@ async function runRollImageScan(){
             candidatesBox.appendChild(b);
         });
         candidatesBox.style.display="block";
-        setRollScanStatus(candidates.length===1?"✓ Satu kemungkinan ditemukan. Pastikan sesuai label, lalu pilih kode di bawah.":"Ditemukan "+candidates.length+" kemungkinan. Periksa foto dan pilih Roll ID yang benar.");
-        btn.textContent="SCAN ULANG";
+        setRollScanStatus(candidates.length===1?"Satu kemungkinan ditemukan. Periksa lalu pilih kode di bawah.":"Ditemukan "+candidates.length+" kemungkinan. Pilih Roll ID yang benar.");
+        btn.disabled=false;btn.textContent="SCAN ULANG";
     }catch(error){
         console.error("Scan Roll ID:",error);
-        setRollScanStatus("Scan gagal: "+(error.message||"Terjadi kesalahan")+". Pastikan internet aktif.");
+        setRollScanStatus("OCR gagal: "+(error.message||"Terjadi kesalahan")+". Pastikan internet aktif, lalu coba lagi.");
         btn.disabled=false;btn.textContent="ULANGI SCAN OCR";
     }finally{rollScanBusy=false;}
 }
