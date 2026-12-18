@@ -693,6 +693,42 @@ body::before{
 
 }
 
+.roll-scan-actions{
+    display:flex;
+    gap:9px;
+    margin-top:10px;
+    flex-wrap:wrap;
+}
+
+.btn-scan{
+    min-height:43px;
+    flex:1;
+    min-width:130px;
+    padding:8px 13px;
+    border:1px solid rgba(255,255,255,.55);
+    border-radius:11px;
+    color:#fff8e8;
+    background:rgba(255,255,255,.13);
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.btn-scan:active{ transform:translateY(1px); }
+
+#rollScanStatus{
+    display:none;
+    margin-top:9px;
+    padding:9px 11px;
+    border-radius:9px;
+    background:rgba(0,0,0,.22);
+    color:#fff8e8;
+    font-size:13px;
+    line-height:1.45;
+}
+
+.roll-file-input{ display:none; }
+
 
 /* =====================================================
    LOADING
@@ -1588,6 +1624,12 @@ body::before{
 
     }
 
+    .btn-scan{
+        min-width:calc(50% - 5px);
+        font-size:12px;
+        padding:8px 6px;
+    }
+
     .info-box{
 
         border-radius:0;
@@ -2451,6 +2493,14 @@ body.poster-view-open{overflow:hidden}
         </button>
 
     </div>
+
+    <div class="roll-scan-actions">
+        <button class="btn-scan" type="button" onclick="document.getElementById('rollCameraInput').click()">📷 FOTO DARI KAMERA</button>
+        <button class="btn-scan" type="button" onclick="document.getElementById('rollGalleryInput').click()">🖼️ PILIH DARI GALERI</button>
+    </div>
+    <input class="roll-file-input" id="rollCameraInput" type="file" accept="image/*" capture="environment">
+    <input class="roll-file-input" id="rollGalleryInput" type="file" accept="image/*">
+    <div id="rollScanStatus" role="status" aria-live="polite"></div>
 
     <div id="statusRollList" class="roll-status">
         Menyiapkan daftar Roll ID...
@@ -3361,6 +3411,161 @@ window.cariRoll = async function(){
         loading.style.display = "none";
     }
 };
+
+/* =====================================================
+   SCAN BARCODE + OCR ROLL ID
+   Barcode menjadi metode utama, OCR sebagai cadangan.
+===================================================== */
+let rollScanBusy = false;
+let zxingLoadPromise = null;
+let tesseractLoadPromise = null;
+
+function setRollScanStatus(message, show=true){
+    const el = document.getElementById("rollScanStatus");
+    if(!el) return;
+    el.textContent = message;
+    el.style.display = show ? "block" : "none";
+}
+
+function loadExternalScript(src, test, current){
+    if(test()) return Promise.resolve();
+    if(current) return current;
+    return new Promise(function(resolve, reject){
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = function(){ test() ? resolve() : reject(new Error("Library scan tidak tersedia.")); };
+        script.onerror = function(){ reject(new Error("Gagal memuat library scan. Periksa koneksi internet.")); };
+        document.head.appendChild(script);
+    });
+}
+
+function loadZXing(){
+    zxingLoadPromise = loadExternalScript(
+        "https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js",
+        function(){ return !!(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader); },
+        zxingLoadPromise
+    );
+    return zxingLoadPromise;
+}
+
+function loadTesseract(){
+    tesseractLoadPromise = loadExternalScript(
+        "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+        function(){ return !!window.Tesseract; },
+        tesseractLoadPromise
+    );
+    return tesseractLoadPromise;
+}
+
+function cleanRollCode(value){
+    return String(value || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").replace(/[–—]/g, "-");
+}
+
+function exactKnownRoll(value){
+    const target = cleanRollCode(value);
+    return rollIds.find(function(id){ return cleanRollCode(id) === target; }) || "";
+}
+
+function findRollCandidate(text){
+    const compact = String(text || "").toUpperCase();
+    const patterns = compact.match(/[A-Z]\s*\d(?:[\s\-–—]*\d){8,}\s*[-–—]?\s*\d/g) || [];
+    for(const raw of patterns){
+        const cleaned = cleanRollCode(raw).replace(/^([A-Z])(?=\d)/, "$1");
+        const known = exactKnownRoll(cleaned);
+        if(known) return { id:known, exact:true };
+        if(/^[A-Z]\d{9}-?\d$/.test(cleaned)){
+            return { id:cleaned.replace(/^(\w\d{9})(\d)$/, "$1-$2"), exact:false };
+        }
+    }
+    // Coba cocokkan kode yang dikenali OCR dengan daftar ID tersimpan.
+    for(const id of rollIds){
+        const compactId = cleanRollCode(id);
+        if(compactId && compact.includes(compactId)) return { id:id, exact:true };
+    }
+    return null;
+}
+
+async function runRollImageScan(file){
+    if(!file || rollScanBusy) return;
+    rollScanBusy = true;
+    closeRollDropdown();
+    setRollScanStatus("Membaca barcode pada label...");
+    try{
+        const imageUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = imageUrl;
+        await new Promise(function(resolve, reject){
+            img.onload = resolve;
+            img.onerror = function(){ reject(new Error("Foto tidak dapat dibuka.")); };
+        });
+
+        let detected = "";
+        try{
+            await loadZXing();
+            const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+            const result = await reader.decodeFromImageElement(img);
+            if(result) detected = result.getText ? result.getText() : String(result.text || "");
+        }catch(barcodeError){
+            console.log("Barcode belum terbaca, lanjut OCR:", barcodeError.message);
+        }
+
+        if(detected){
+            const cleanedBarcode = cleanRollCode(detected);
+            const knownBarcode = exactKnownRoll(detected);
+            const validBarcode = knownBarcode || (/^[A-Z]\d{9}-?\d$/.test(cleanedBarcode) ? cleanedBarcode : "");
+            if(validBarcode){
+                const found = knownBarcode || cleanedBarcode.replace(/^(\w\d{9})(\d)$/, "$1-$2");
+                document.getElementById("rollID").value = found;
+                setRollScanStatus("✓ Barcode terbaca: " + found + " • mencari data...");
+                URL.revokeObjectURL(imageUrl);
+                await window.cariRoll();
+                return;
+            }
+        }
+
+        setRollScanStatus("Barcode belum terbaca. Membaca tulisan Roll ID dengan OCR...");
+        await loadTesseract();
+        const resultOCR = await window.Tesseract.recognize(file, "eng", {
+            logger:function(info){
+                if(info && info.status === "recognizing text" && info.progress){
+                    setRollScanStatus("OCR membaca tulisan label... " + Math.round(info.progress * 100) + "%");
+                }
+            }
+        });
+        const candidate = findRollCandidate(resultOCR && resultOCR.data ? resultOCR.data.text : "");
+        URL.revokeObjectURL(imageUrl);
+
+        if(!candidate){
+            setRollScanStatus("Roll ID belum berhasil dikenali. Coba foto lebih dekat, lurus, dan pastikan tulisan/barcode jelas.");
+            return;
+        }
+
+        document.getElementById("rollID").value = candidate.id;
+        if(candidate.exact){
+            setRollScanStatus("✓ Roll ID terbaca: " + candidate.id + " • mencari data...");
+            await window.cariRoll();
+        }else{
+            setRollScanStatus("Tulisan terbaca: " + candidate.id + ". Periksa kode pada kolom pencarian, lalu tekan CARI agar tidak salah membaca.");
+            document.getElementById("rollID").focus();
+        }
+    }catch(error){
+        console.error("Scan Roll ID:", error);
+        setRollScanStatus("Scan gagal: " + (error.message || "Terjadi kesalahan") + ". Pastikan internet aktif, lalu coba lagi.");
+    }finally{
+        rollScanBusy = false;
+    }
+}
+
+["rollCameraInput", "rollGalleryInput"].forEach(function(id){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("change", function(){
+        const file = el.files && el.files[0];
+        if(file) runRollImageScan(file);
+        el.value = "";
+    });
+});
 
 /* =====================================================
    EVENT INPUT ROLL ID & DROPDOWN
