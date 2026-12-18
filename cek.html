@@ -3798,54 +3798,62 @@ async function runRollImageScan(){
     btn.disabled=true;btn.textContent="MEMBACA...";
     const candidatesBox=document.getElementById("rollOcrCandidates");
     candidatesBox.style.display="none";candidatesBox.innerHTML="";
-    setRollScanStatus("Menyiapkan foto label dan meningkatkan ketajaman tulisan...");
+    setRollScanStatus("OCR sedang membaca label Roll ID...");
     try{
         await loadTesseract();
         const variants=await buildRollOcrVariants(file);
         let allText="";
         for(let i=0;i<variants.length;i++){
-            setRollScanStatus("OCR membaca "+variants[i].name+" ("+(i+1)+"/"+variants.length+")...");
+            setRollScanStatus("Membaca tulisan label... "+(i+1)+"/"+variants.length);
             const result=await window.Tesseract.recognize(variants[i].src,"eng",{
                 logger:function(info){
                     if(info&&info.status==="recognizing text")
-                        setRollScanStatus("OCR "+variants[i].name+"... "+Math.round((info.progress||0)*100)+"%");
+                        setRollScanStatus("OCR membaca... "+Math.round((info.progress||0)*100)+"%");
                 }
             });
             const txt=String(result&&result.data?result.data.text:"").trim();
             if(txt)allText+="\n"+txt;
-            const candidates=findRollCandidates(allText);
-            if(candidates.some(function(x){return x.exact;}))break;
+            const found=findRollCandidates(allText);
+            if(found.length)break;
         }
+
+        const input=document.getElementById("rollID");
         const candidates=findRollCandidates(allText);
-        if(!candidates.length){
-            // Jangan tempelkan teks OCR acak ke kotak pencarian.
-            setRollScanStatus("Tulisan belum terbaca sebagai format Roll ID. Hasil OCR mentah tidak dimasukkan agar kotak pencarian tidak terisi teks acak. Perjelas/potong tulisan label, lalu coba lagi.");
-            btn.disabled=false;btn.textContent="SCAN OCR";return;
+        let resultText="";
+        // Prioritaskan Roll ID yang cocok dengan daftar Supabase.
+        if(candidates.length){
+            const exact=candidates.find(function(x){return x.exact;});
+            resultText=(exact||candidates[0]).id;
+        }else{
+            // Jika belum cocok dengan daftar, tetap tampilkan teks OCR yang terbaca
+            // agar pengguna dapat memeriksa/mengeditnya di kotak pencarian.
+            const lines=String(allText||"").split(/[\r\n]+/).map(function(x){return x.trim();}).filter(Boolean);
+            const codeLine=lines.find(function(line){return /[A-Z][A-Z0-9\s-]{7,}/i.test(line);});
+            resultText=(codeLine||lines[0]||"").replace(/\s+/g," ").trim();
         }
-        // Satu kandidat berarti langsung cari ke Supabase; jangan meminta pengguna scan ulang.
-        if(candidates.length===1){
-            const id=candidates[0].id;
-            btn.disabled=true;btn.textContent="MENCARI...";
-            setRollScanStatus("Roll ID terbaca: "+id+". Langsung mencari data di Supabase...");
-            chooseRollCandidate(id);
-            return;
+
+        if(input){
+            input.value=resultText;
+            input.dispatchEvent(new Event("input",{bubbles:true}));
         }
-        candidatesBox.innerHTML="<div style='font-weight:800;margin:2px 0 7px'>PILIH ROLL ID YANG SESUAI DENGAN LABEL:</div>";
-        candidates.forEach(function(item){
-            const b=document.createElement("button");
-            b.type="button";b.className="roll-candidate";
-            b.textContent=item.id+(item.exact?"  ✓ DATA ADA":"  • PERIKSA");
-            b.addEventListener("click",function(){chooseRollCandidate(item.id);});
-            candidatesBox.appendChild(b);
-        });
-        candidatesBox.style.display="block";
-        setRollScanStatus(candidates.length===1?"Ditemukan kandidat Roll ID. Cocokkan dengan label, lalu pilih.":"Ditemukan "+candidates.length+" kandidat. Pilih yang sama persis dengan label.");
-        btn.disabled=false;btn.textContent="PILIH HASIL DI BAWAH";
+        closeRollPreview();
+        if(resultText){
+            setRollScanStatus("Hasil OCR sudah dimasukkan ke kotak PENELUSURAN ROLL ID. Periksa kodenya, lalu tekan CARI.");
+            if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
+        }else{
+            setRollScanStatus("Tulisan pada foto belum terbaca. Kotak pencarian tetap bisa diisi manual.");
+            if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
+        }
     }catch(error){
         console.error("Scan Roll ID:",error);
-        setRollScanStatus("OCR gagal: "+(error.message||"Terjadi kesalahan")+". Pastikan internet aktif, lalu coba lagi.");
+        setRollScanStatus("OCR tidak berhasil: "+(error.message||"Terjadi kesalahan")+". Kotak pencarian tetap bisa diisi manual.");
+        closeRollPreview();
+        const input=document.getElementById("rollID");
+        if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
+    }finally{
+        rollScanBusy=false;
         btn.disabled=false;btn.textContent="SCAN OCR";
-    }finally{rollScanBusy=false;}
+    }
 }
 ["rollCameraInput","rollGalleryInput"].forEach(function(id){
     const el=document.getElementById(id);
