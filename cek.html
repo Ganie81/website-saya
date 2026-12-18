@@ -3736,6 +3736,16 @@ function buildRollOcrVariants(file){
                 const w=image.naturalWidth,h=image.naturalHeight;
                 // OCR diarahkan ke area tengah dan beberapa pita horizontal karena label biasanya memanjang.
                 makeVariant(0,0,w,h,"foto penuh",3);
+                // Versi putar membantu label yang difoto menyamping/terbalik.
+                [90,270].forEach(function(deg){
+                    const rotated=document.createElement("canvas");
+                    rotated.width=h;rotated.height=w;
+                    const rctx=rotated.getContext("2d");
+                    rctx.translate(rotated.width/2,rotated.height/2);
+                    rctx.rotate(deg*Math.PI/180);
+                    rctx.drawImage(image,-w/2,-h/2);
+                    variants.push({name:"foto diputar "+deg+"°",src:rotated.toDataURL("image/png")});
+                });
                 makeVariant(0,Math.round(h*.25),w,Math.round(h*.55),"area tengah",4);
                 makeVariant(0,Math.round(h*.38),w,Math.round(h*.30),"pita label",5);
                 makeVariant(0,Math.round(h*.45),w,Math.round(h*.22),"baris nomor",6);
@@ -3794,23 +3804,45 @@ function findRollCandidates(text){
 }
 function extractRollIdFromOcr(text){
     const raw=String(text||"").toUpperCase().replace(/[–—]/g,"-");
-    // Akhiran seperti -1-R-R boleh ada, boleh tidak. Inti kode tetap 1 huruf + 9-11 angka.
     const matches=raw.match(/[A-Z]\s*[0-9OQDIL|]{9,11}(?:\s*-\s*[A-Z0-9]{1,8}){0,4}/g)||[];
     const candidates=[];
     matches.forEach(function(token){
         let id=token.replace(/\s+/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
-        // Koreksi karakter OCR yang umum tertukar khusus pada bagian angka.
         id=id.replace(/^([A-Z])([0-9OQDIL|]{9,11})/,function(_,prefix,digits){
             return prefix+digits.replace(/[OQD]/g,"0").replace(/[IL|]/g,"1");
         });
         if(/^[A-Z]\d{9,11}(?:-[A-Z0-9]{1,8}){0,4}$/.test(id)) candidates.push(id);
     });
-    // Utamakan kode yang benar-benar terdaftar di data Roll ID lokal hasil Supabase.
     for(const id of candidates){
         const known=exactKnownRoll(id);
         if(known)return known;
     }
     return candidates.sort(function(a,b){return b.length-a.length;})[0]||"";
+}
+
+/* Ambil kandidat dari BARIS OCR, bukan gabungan seluruh tulisan.
+   Baris dengan tinggi huruf paling besar diprioritaskan agar tulisan kecil,
+   catatan tangan, barcode, dan teks keterangan tidak mengalahkan Roll ID utama. */
+function extractDominantRollFromOcrData(data){
+    const rows=[];
+    const lines=Array.isArray(data&&data.lines)?data.lines:[];
+    lines.forEach(function(line){
+        const id=extractRollIdFromOcr(line.text||"");
+        if(!id)return;
+        const box=line.bbox||{};
+        const height=Math.max(0,(box.y1||0)-(box.y0||0));
+        const width=Math.max(0,(box.x1||0)-(box.x0||0));
+        rows.push({id:id,height:height,width:width,confidence:Number(line.confidence)||0});
+    });
+    if(!rows.length){
+        const id=extractRollIdFromOcr(data&&data.text||"");
+        return id?{id:id,height:0,width:0,confidence:0}:null;
+    }
+    rows.sort(function(a,b){
+        // Ukuran baris dominan adalah faktor utama; confidence hanya pemecah seri.
+        return (b.height-a.height) || (b.width-a.width) || (b.confidence-a.confidence);
+    });
+    return rows[0];
 }
 async function runRollImageScan(){
     const file=rollPreviewFile;
@@ -3820,43 +3852,59 @@ async function runRollImageScan(){
     btn.disabled=true;btn.textContent="MEMBACA...";
     const candidatesBox=document.getElementById("rollOcrCandidates");
     candidatesBox.style.display="none";candidatesBox.innerHTML="";
-    setRollScanStatus("OCR sedang membaca baris nomor Roll ID...");
+    setRollScanStatus("OCR mencari rangkaian huruf/angka yang paling besar dan dominan...");
     try{
         await loadTesseract();
         const variants=await buildRollOcrVariants(file);
-        let allText="";
-        let detectedId="";
-        // Beberapa mode segmentasi: satu baris (7), blok teks (6), dan sparse text (11).
-        for(let i=0;i<variants.length && !detectedId;i++){
-            for(const psm of [7,6]){
-                setRollScanStatus("Membaca "+variants[i].name+"... mode "+psm);
+        const found=[];
+        // Baca semua orientasi/area, lalu pilih kandidat dari baris dengan huruf terbesar.
+        for(let i=0;i<variants.length;i++){
+            for(const psm of [11,7,6]){
+                setRollScanStatus("Membaca "+variants[i].name+"... "+Math.round((i*3+(psm===11?0:psm===7?1:2))/(variants.length*3)*100)+"%");
                 const result=await window.Tesseract.recognize(variants[i].src,"eng",{
                     logger:function(info){
                         if(info&&info.status==="recognizing text")
-                            setRollScanStatus("OCR membaca... "+Math.round((info.progress||0)*100)+"%");
+                            setRollScanStatus("OCR membaca "+variants[i].name+"... "+Math.round((info.progress||0)*100)+"%");
                     },
                     tessedit_pageseg_mode:psm,
                     tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",
                     preserve_interword_spaces:"1"
                 });
-                const txt=String(result&&result.data?result.data.text:"").trim();
-                if(txt)allText+="\n"+txt;
-                detectedId=extractRollIdFromOcr(txt)||extractRollIdFromOcr(allText);
-                if(detectedId)break;
+                const best=extractDominantRollFromOcrData(result&&result.data);
+                if(best){
+                    // Simpan ukuran relatif agar kandidat dari crop/rotasi dapat dibandingkan.
+                    best.variant=variants[i].name;
+                    best.score=best.height*(1+Math.min(100,Math.max(0,best.confidence))/500);
+                    found.push(best);
+                }
             }
+        }
+        // Pilih hasil yang paling sering terbaca; jika seri, pilih teks dengan tinggi terbesar.
+        let detectedId="";
+        if(found.length){
+            const grouped=new Map();
+            found.forEach(function(item){
+                const key=item.id;
+                if(!grouped.has(key))grouped.set(key,{id:key,count:0,maxHeight:0,score:0});
+                const g=grouped.get(key);g.count++;g.maxHeight=Math.max(g.maxHeight,item.height);g.score=Math.max(g.score,item.score);
+            });
+            const ranked=Array.from(grouped.values()).sort(function(a,b){
+                return (b.count-a.count)||(b.maxHeight-a.maxHeight)||(b.score-a.score);
+            });
+            detectedId=ranked[0].id;
         }
 
         const input=document.getElementById("rollID");
-        // Hanya masukkan kandidat yang sesuai pola Roll ID. Jangan isi teks OCR acak/NA.
+        // OCR hanya mengisi kotak pencarian. Tidak menjalankan pencarian otomatis.
         if(input && detectedId){
             input.value=detectedId;
             input.dispatchEvent(new Event("input",{bubbles:true}));
         }
         closeRollPreview();
         if(detectedId){
-            setRollScanStatus("Nomor Roll ID terbaca: "+detectedId+". Sudah dimasukkan ke kotak pencarian. Periksa lalu tekan CARI.");
+            setRollScanStatus("Hasil OCR dominan: "+detectedId+". Periksa/edit dahulu di kotak pencarian, lalu tekan CARI jika sudah benar.");
         }else{
-            setRollScanStatus("Pola Roll ID belum ditemukan. Kotak pencarian tidak diisi teks sembarang; silakan crop bagian nomor atau isi manual.");
+            setRollScanStatus("Rangkaian huruf/angka utama belum terbaca. Coba putar foto atau potong area tulisan besar. Kotak pencarian tidak diubah.");
         }
         if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}
     }catch(error){
@@ -3870,7 +3918,6 @@ async function runRollImageScan(){
         btn.disabled=false;btn.textContent="SCAN OCR";
     }
 }
-
 ["rollCameraInput","rollGalleryInput"].forEach(function(id){
     const el=document.getElementById(id);
     if(!el)return;
