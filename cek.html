@@ -3701,6 +3701,95 @@ function updateCropBox(a,b){
     box.style.left=rollCropRect.x+"px";box.style.top=rollCropRect.y+"px";
     box.style.width=rollCropRect.width+"px";box.style.height=rollCropRect.height+"px";
 }
+function buildRollOcrVariants(file){
+    return new Promise(function(resolve,reject){
+        const image=new Image();
+        const url=URL.createObjectURL(file);
+        image.onload=function(){
+            try{
+                const variants=[];
+                function makeVariant(sx,sy,sw,sh,label){
+                    const scale=3;
+                    const canvas=document.createElement("canvas");
+                    canvas.width=Math.max(1,Math.round(sw*scale));
+                    canvas.height=Math.max(1,Math.round(sh*scale));
+                    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+                    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+                    ctx.drawImage(image,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+                    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+                    const d=pixels.data;
+                    for(let i=0;i<d.length;i+=4){
+                        const gray=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114);
+                        // Kontras tinggi untuk tulisan hitam pada label putih.
+                        const value=gray>168?255:(gray<105?0:Math.max(0,Math.min(255,(gray-105)*4)));
+                        d[i]=d[i+1]=d[i+2]=value;
+                    }
+                    ctx.putImageData(pixels,0,0);
+                    variants.push({name:label,src:canvas.toDataURL("image/png")});
+                }
+                const w=image.naturalWidth,h=image.naturalHeight;
+                // Versi seluruh foto dan beberapa potongan horizontal untuk label yang berada di tengah foto.
+                makeVariant(0,0,w,h,"foto penuh");
+                makeVariant(0,Math.round(h*.25),w,Math.round(h*.55),"area tengah");
+                makeVariant(0,Math.round(h*.42),w,Math.round(h*.38),"area tulisan");
+                URL.revokeObjectURL(url);
+                resolve(variants);
+            }catch(e){URL.revokeObjectURL(url);reject(e);}
+        };
+        image.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Foto tidak dapat diproses."));};
+        image.src=url;
+    });
+}
+function rollOcrNormalize(value){
+    let v=String(value||"").toUpperCase().replace(/[–—]/g,"-").replace(/[^A-Z0-9]/g,"");
+    if(!v)return "";
+    // Huruf pertama adalah prefix Roll ID; koreksi karakter yang sering tertukar OCR pada bagian angka.
+    if(/^[A-Z]/.test(v)){
+        const head=v.charAt(0);
+        const tail=v.slice(1).replace(/[OQD]/g,"0").replace(/[IL|]/g,"1").replace(/[S]/g,"5").replace(/[BZ]/g,"8").replace(/[G]/g,"6");
+        v=head+tail;
+    }
+    return v;
+}
+function rollEditDistance(a,b){
+    if(Math.abs(a.length-b.length)>1)return 99;
+    let prev=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){
+        const cur=[i];
+        for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+        prev=cur;
+    }
+    return prev[b.length];
+}
+function findRollCandidates(text){
+    const raw=String(text||"").toUpperCase();
+    const found=new Map();
+    const tokens=raw.match(/[A-Z][A-Z0-9\s-]{7,18}/g)||[];
+    tokens.forEach(function(token){
+        const normalized=rollOcrNormalize(token);
+        const compact=normalized.replace(/-/g,"");
+        if(!/^[A-Z]\d{9,11}$/.test(compact))return;
+        const exact=rollIds.find(function(id){return rollOcrNormalize(id).replace(/-/g,"")===compact;});
+        if(exact){found.set(exact,{id:exact,exact:true});return;}
+        // Kandidat satu karakter berbeda hanya ditawarkan untuk dikonfirmasi pengguna.
+        rollIds.forEach(function(id){
+            const known=rollOcrNormalize(id).replace(/-/g,"");
+            if(known.length===compact.length && rollEditDistance(known,compact)<=1)
+                found.set(id,{id:id,exact:false});
+        });
+        if(!found.size && /^[A-Z]\d{9}$/.test(compact)){
+            const id=compact.slice(0,10)+"-1";
+            found.set(id,{id:id,exact:false});
+        }
+    });
+    // Pencocokan database langsung juga dilakukan pada seluruh teks OCR.
+    const all=rollOcrNormalize(raw).replace(/-/g,"");
+    rollIds.forEach(function(id){
+        const code=rollOcrNormalize(id).replace(/-/g,"");
+        if(code && all.includes(code))found.set(id,{id:id,exact:true});
+    });
+    return Array.from(found.values()).slice(0,12);
+}
 async function runRollImageScan(){
     const file=rollPreviewFile;
     if(!file || rollScanBusy)return;
@@ -3709,52 +3798,45 @@ async function runRollImageScan(){
     btn.disabled=true;btn.textContent="MEMBACA...";
     const candidatesBox=document.getElementById("rollOcrCandidates");
     candidatesBox.style.display="none";candidatesBox.innerHTML="";
-    setRollScanStatus("Menyiapkan OCR... Jika pertama kali, mesin OCR perlu mengunduh data bahasa.");
+    setRollScanStatus("Menyiapkan foto label dan meningkatkan ketajaman tulisan...");
     try{
         await loadTesseract();
-        setRollScanStatus("OCR mulai membaca foto. Mohon tunggu...");
-        const result=await Promise.race([
-            window.Tesseract.recognize(file,"eng",{
+        const variants=await buildRollOcrVariants(file);
+        let allText="";
+        for(let i=0;i<variants.length;i++){
+            setRollScanStatus("OCR membaca "+variants[i].name+" ("+(i+1)+"/"+variants.length+")...");
+            const result=await window.Tesseract.recognize(variants[i].src,"eng",{
                 logger:function(info){
-                    if(info){
-                        const pct=Math.round((info.progress||0)*100);
-                        if(info.status==="recognizing text")setRollScanStatus("OCR membaca tulisan... "+pct+"%");
-                        else if(info.status)setRollScanStatus("Menyiapkan OCR: "+info.status.replace(/-/g," ")+" "+(pct?pct+"%":""));
-                    }
+                    if(info&&info.status==="recognizing text")
+                        setRollScanStatus("OCR "+variants[i].name+"... "+Math.round((info.progress||0)*100)+"%");
                 }
-            }),
-            new Promise(function(_,reject){setTimeout(function(){reject(new Error("Waktu OCR terlalu lama. Coba potong bagian label lebih dekat atau gunakan foto yang lebih jelas."));},90000);})
-        ]);
-        const ocrText=String(result&&result.data?result.data.text:" ").trim().replace(/\s+/g," ");
-        const candidates=findRollCandidates(ocrText);
+            });
+            const txt=String(result&&result.data?result.data.text:"").trim();
+            if(txt)allText+="\n"+txt;
+            const candidates=findRollCandidates(allText);
+            if(candidates.some(function(x){return x.exact;}))break;
+        }
+        const candidates=findRollCandidates(allText);
         if(!candidates.length){
-            // Jangan mengulang OCR otomatis. Serahkan teks hasil baca ke kotak pencarian agar bisa diperiksa/diedit.
-            const searchInput=document.getElementById("rollID");
-            if(searchInput){
-                searchInput.value=ocrText;
-                searchInput.focus();
-                searchInput.dispatchEvent(new Event("input",{bubbles:true}));
-            }
-            setRollScanStatus(ocrText
-                ? "Kode Roll ID belum dikenali. Hasil OCR sudah ditempel di kotak pencarian; periksa atau edit, lalu tekan CARI."
-                : "Tulisan pada foto belum terbaca. Coba foto lebih dekat dan jelas.");
+            // Jangan tempelkan teks OCR acak ke kotak pencarian.
+            setRollScanStatus("Tulisan belum terbaca sebagai format Roll ID. Hasil OCR mentah tidak dimasukkan agar kotak pencarian tidak terisi teks acak. Potong lebih dekat pada tulisan A...-... lalu tekan SCAN OCR HASIL CROP.");
             btn.disabled=false;btn.textContent="SCAN OCR";return;
         }
         candidatesBox.innerHTML="<div style='font-weight:800;margin:2px 0 7px'>PILIH ROLL ID YANG SESUAI DENGAN LABEL:</div>";
         candidates.forEach(function(item){
             const b=document.createElement("button");
             b.type="button";b.className="roll-candidate";
-            b.textContent=item.id+(item.exact?"  ✓ DATA ADA":"  • hasil OCR");
+            b.textContent=item.id+(item.exact?"  ✓ DATA ADA":"  • PERIKSA");
             b.addEventListener("click",function(){chooseRollCandidate(item.id);});
             candidatesBox.appendChild(b);
         });
         candidatesBox.style.display="block";
-        setRollScanStatus(candidates.length===1?"Satu kemungkinan ditemukan. Periksa lalu pilih kode di bawah.":"Ditemukan "+candidates.length+" kemungkinan. Pilih Roll ID yang benar.");
-        btn.disabled=false;btn.textContent="SCAN ULANG";
+        setRollScanStatus(candidates.length===1?"Ditemukan kandidat Roll ID. Cocokkan dengan label, lalu pilih.":"Ditemukan "+candidates.length+" kandidat. Pilih yang sama persis dengan label.");
+        btn.disabled=false;btn.textContent="SCAN OCR LAGI";
     }catch(error){
         console.error("Scan Roll ID:",error);
         setRollScanStatus("OCR gagal: "+(error.message||"Terjadi kesalahan")+". Pastikan internet aktif, lalu coba lagi.");
-        btn.disabled=false;btn.textContent="ULANGI SCAN OCR";
+        btn.disabled=false;btn.textContent="SCAN OCR";
     }finally{rollScanBusy=false;}
 }
 ["rollCameraInput","rollGalleryInput"].forEach(function(id){
