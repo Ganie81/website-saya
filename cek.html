@@ -733,8 +733,8 @@ body::before{
 #rollPreviewModal.show{display:flex}
 .roll-preview-panel{width:min(100%,760px);max-height:94vh;background:#17251f;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .roll-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
-.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center}
-#rollPreviewImage{max-width:100%;max-height:100%;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.roll-preview-stage{height:min(58vh,560px);min-height:220px;background:#050807;border-radius:10px;overflow:hidden;position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain}
+#rollPreviewImage{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
 .roll-preview-tools,.roll-preview-actions{display:flex;gap:8px;flex-wrap:wrap}
 .roll-preview-tools button,.roll-preview-actions button{flex:1;min-width:75px;border:0;border-radius:9px;padding:10px 8px;font-weight:800;cursor:pointer}
 .roll-preview-tools button{background:#34483e;color:#fff}
@@ -2524,9 +2524,11 @@ body.poster-view-open{overflow:hidden}
         <div class="roll-preview-tools">
           <button type="button" onclick="changeRollZoom(-0.25)">− KECIL</button>
           <button type="button" onclick="changeRollZoom(0.25)">＋ BESAR</button>
+          <button type="button" onclick="rotateRollImage(-90)">↶ PUTAR</button>
+          <button type="button" onclick="rotateRollImage(90)">PUTAR ↻</button>
           <button type="button" onclick="resetRollZoom()">RESET</button>
         </div>
-        <div style="font-size:12px;opacity:.85">Geser foto untuk melihat label. Perbesar dahulu bila tulisan kecil.</div>
+        <div style="font-size:12px;opacity:.85">Cubit dua jari untuk zoom, putar dua jari untuk memutar foto, dan geser untuk melihat label.</div>
         <div id="rollOcrCandidates"></div>
         <div class="roll-preview-actions">
           <button type="button" class="secondary" onclick="closeRollPreview()">BATAL</button>
@@ -3454,7 +3456,10 @@ let tesseractLoadPromise = null;
 let rollPreviewFile = null;
 let rollPreviewUrl = "";
 let rollZoom = 1;
+let rollRotation = 0;
 let rollPanX = 0, rollPanY = 0, rollDrag = null;
+let rollPointers = new Map();
+let rollGesture = null;
 
 function setRollScanStatus(message, show=true){
     const el = document.getElementById("rollScanStatus");
@@ -3513,16 +3518,19 @@ function findRollCandidates(text){
 }
 function updateRollPreviewTransform(){
     const img=document.getElementById("rollPreviewImage");
-    if(img) img.style.transform="translate("+rollPanX+"px,"+rollPanY+"px) scale("+rollZoom+")";
+    if(img) img.style.transform="translate3d("+rollPanX+"px,"+rollPanY+"px,0) rotate("+rollRotation+"deg) scale("+rollZoom+")";
 }
 function changeRollZoom(delta){
-    rollZoom=Math.max(1,Math.min(5,rollZoom+delta)); updateRollPreviewTransform();
+    rollZoom=Math.max(1,Math.min(6,rollZoom+delta));
+    if(rollZoom===1){rollPanX=0;rollPanY=0;}
+    updateRollPreviewTransform();
 }
-function resetRollZoom(){rollZoom=1;rollPanX=0;rollPanY=0;updateRollPreviewTransform();}
+function rotateRollImage(degrees){rollRotation=(rollRotation+degrees)%360;updateRollPreviewTransform();}
+function resetRollZoom(){rollZoom=1;rollRotation=0;rollPanX=0;rollPanY=0;updateRollPreviewTransform();}
 function openRollPreview(file){
     if(!file || !file.type || !file.type.startsWith("image/")) return;
     closeRollPreview();
-    rollPreviewFile=file; rollZoom=1;rollPanX=0;rollPanY=0;
+    rollPreviewFile=file; rollZoom=1;rollRotation=0;rollPanX=0;rollPanY=0;
     rollPreviewUrl=URL.createObjectURL(file);
     const img=document.getElementById("rollPreviewImage");
     img.src=rollPreviewUrl;
@@ -3545,21 +3553,51 @@ function chooseRollCandidate(id){
     setRollScanStatus("Roll ID dipilih: "+id+" • mencari data di Supabase...");
     window.cariRoll();
 }
-(function setupRollPreviewPan(){
+(function setupRollPreviewGestures(){
     const stage=document.getElementById("rollPreviewStage");
     if(!stage) return;
+    function distance(a,b){return Math.hypot(b.x-a.x,b.y-a.y);}
+    function angle(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;}
+    function midpoint(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+    function beginGesture(){
+        const pts=Array.from(rollPointers.values());
+        if(pts.length>=2){
+            const mid=midpoint(pts[0],pts[1]);
+            rollGesture={type:"pinch",distance:Math.max(1,distance(pts[0],pts[1])),angle:angle(pts[0],pts[1]),zoom:rollZoom,rotation:rollRotation,mid:mid,panX:rollPanX,panY:rollPanY};
+        }else if(pts.length===1){
+            rollGesture={type:"pan",x:pts[0].x,y:pts[0].y,panX:rollPanX,panY:rollPanY};
+        }else rollGesture=null;
+    }
     stage.addEventListener("pointerdown",function(e){
-        if(rollZoom<=1)return;
-        rollDrag={x:e.clientX-rollPanX,y:e.clientY-rollPanY};
-        stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        try{stage.setPointerCapture(e.pointerId);}catch(_){ }
+        rollPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        beginGesture();
     });
     stage.addEventListener("pointermove",function(e){
-        if(!rollDrag)return;
-        rollPanX=e.clientX-rollDrag.x;rollPanY=e.clientY-rollDrag.y;updateRollPreviewTransform();
+        if(!rollPointers.has(e.pointerId))return;
+        e.preventDefault();
+        rollPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        const pts=Array.from(rollPointers.values());
+        if(pts.length>=2 && rollGesture && rollGesture.type==="pinch"){
+            const mid=midpoint(pts[0],pts[1]);
+            rollZoom=Math.max(1,Math.min(6,rollGesture.zoom*distance(pts[0],pts[1])/rollGesture.distance));
+            rollRotation=rollGesture.rotation+(angle(pts[0],pts[1])-rollGesture.angle);
+            rollPanX=rollGesture.panX+(mid.x-rollGesture.mid.x);
+            rollPanY=rollGesture.panY+(mid.y-rollGesture.mid.y);
+            if(rollZoom===1){rollPanX=0;rollPanY=0;}
+            updateRollPreviewTransform();
+        }else if(pts.length===1 && rollGesture && rollGesture.type==="pan" && rollZoom>1){
+            rollPanX=rollGesture.panX+(pts[0].x-rollGesture.x);
+            rollPanY=rollGesture.panY+(pts[0].y-rollGesture.y);
+            updateRollPreviewTransform();
+        }
     });
-    ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
-        stage.addEventListener(ev,function(){rollDrag=null;});
-    });
+    function endPointer(e){
+        rollPointers.delete(e.pointerId);
+        beginGesture();
+    }
+    ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){stage.addEventListener(ev,endPointer);});
 })();
 async function runRollImageScan(){
     const file=rollPreviewFile;
